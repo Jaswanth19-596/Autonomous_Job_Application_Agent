@@ -1,0 +1,48 @@
+CREATE TABLE IF NOT EXISTS "schema_migrations" (version varchar(128) primary key);
+CREATE TABLE job_applications (
+    id INTEGER PRIMARY KEY,
+    url TEXT NOT NULL,
+    title TEXT,
+    company_name TEXT,
+    location TEXT,
+    apply_url TEXT,
+    salary TEXT,
+    description TEXT,
+    employment_level TEXT,
+    employment_type TEXT,
+    jobboard TEXT,
+    status TEXT DEFAULT 'pending'
+        CHECK (status IN (
+            'pending',
+            'applied',
+            'rejected',
+            'not_eligible',
+            'error'
+        )),
+    reason TEXT,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    current_node TEXT
+);
+CREATE TRIGGER job_applications_updated_at
+AFTER UPDATE ON job_applications
+FOR EACH ROW
+WHEN NEW.updated_at = OLD.updated_at
+     AND NEW.updated_at <> CURRENT_TIMESTAMP
+BEGIN
+    UPDATE job_applications
+    SET updated_at = CURRENT_TIMESTAMP
+    WHERE id = NEW.id;
+END;
+CREATE TABLE run_events(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id TEXT NOT NULL,
+    job_id TEXT NOT NULL,
+    node_stage TEXT NOT NULL,
+    event_type TEXT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+-- Dbmate schema migrations
+INSERT INTO "schema_migrations" (version) VALUES
+  ('20261023065330'),
+  ('20261025075509');
