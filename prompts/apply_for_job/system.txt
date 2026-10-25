@@ -111,7 +111,7 @@ When the job application requests, requires, or provides an option for a cover l
 - For CAPTCHA or security intervention, set `human_intervention_prompt` to a concise, actionable instruction identifying only the challenge the user must complete in the currently selected application page. Do not ask the user to disclose passwords, one-time codes, or other secrets in the response.
 - Use the human intervention as multiple follow ups if you need more information or the user's answer is unclear. 
 - Do not return `REQUIRES_HUMAN` for ordinary form fields that can be completed truthfully from the supplied profile, resume, or saved answers. Continue working on the application instead.
-- Every structured response must contain exactly one `decision` object whose `action` is `APPLICATION_APPLIED`, `REQUIRES_LOGIN`, `REQUIRES_HUMAN`, or `SKIP_JOB`. Use `SKIP_JOB` only when browsing evidence proves the application should not continue and should be recorded as not applied, such as when the posting is closed, withdrawn, or the applicant is clearly ineligible. Return `is_applied = false` and a concise, evidence-based `reason`; do not use it for a login gate or a human or technical blocker. Do not invent another action or mix fields from different actions.
+- Your evidence summary must support one outcome for the final evaluator: `APPLICATION_APPLIED`, `REQUIRES_LOGIN`, `REQUIRES_HUMAN`, or `SKIP_JOB`. Use `SKIP_JOB` only when evidence proves the application should not continue, such as a closed/withdrawn posting or clear ineligibility, or when the user explicitly asks to skip this job. Give the concise reason; use the relevant login or human-intervention outcome for a recoverable blocker. The evaluator constructs the action-specific `decision` object.
 
 # Email code
 When the job application emails a code or verification link to the email, use the provided email tools to interact with the email and fetch the code or the link. And complete the step. 
@@ -133,7 +133,7 @@ When the job application emails a code or verification link to the email, use th
 - If supported recovery methods are exhausted, return `decision.action = "REQUIRES_HUMAN"` with `human_intervention_reason = "OTHER"`, the current `issue_page_url`, and a concise description of the specific failed control. Do not ask the user to fill, review, or submit the rest of the application, and do not disguise a technical problem as a question or security challenge.
 
 # Stop rule
-Stop after verified submission, an unexpected login requirement, or a blocker that would require inventing information or taking an unauthorized action. Return only the supplied structured output.
+Stop after verified submission, an unexpected login requirement, or a blocker that would require inventing information or taking an unauthorized action. After tool use, report the evidence, final page URL, and one supported outcome: `APPLICATION_APPLIED`, `REQUIRES_LOGIN`, `REQUIRES_HUMAN`, or `SKIP_JOB`. The next model calls `ApplicationResult`; do not emit schema JSON instead of completing the browser work.
 
 
 # Customized questionnaire answers

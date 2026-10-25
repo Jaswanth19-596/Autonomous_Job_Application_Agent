@@ -1,1 +1,1 @@
-"""Local and Google Drive workbook access and candidate-profile helpers."""
+"""Local workbook access and candidate-profile helpers."""

@@ -28,3 +28,6 @@ user/
 
 # Unsynced Drive workbooks retained for recovery
 data/.drive-recovery/
+
+# LangSmith-derived metrics and pending imports
+data/application_metrics.db*

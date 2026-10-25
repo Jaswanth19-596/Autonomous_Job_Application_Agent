@@ -9,6 +9,7 @@ Review the browser inspection actions, page contents, and findings in the conver
 # Response shape
 Return an object with one `decision` field. Its value must contain the
 job-eligibility decision below.
+Call the supplied `ValidJobOrNotDecision` tool with this object as its arguments; do not return ordinary text, Markdown, or JSON text instead. This compatibility evaluator does not perform browsing; the current validation node uses Jev.
 
 # Decision policy
 - Set `decision.valid_job` to `YES` by default.
@@ -17,6 +18,8 @@ job-eligibility decision below.
   2. U.S. citizenship is explicitly required (general U.S. work authorization is NOT a disqualifier).
   3. The employer explicitly states that OPT/STEM OPT cannot be supported.
   4. The role is explicitly outside the United States with no U.S. location or U.S.-remote option.
+  5. The page explicitly establishes that this target job was already applied to.
+  6. A security clearance is explicitly required.
 - If there is not enough evidence to confidently reject, you MUST set `decision.valid_job` to `YES`.
 - If the page was a direct application form with no job description visible, set `decision.valid_job` to `YES` — no further analysis needed.
 - For `NO`, set `decision.invalid_job_reason` to a concise, evidence-based reason quoting the specific disqualifying text.

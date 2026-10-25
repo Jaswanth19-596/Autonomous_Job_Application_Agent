@@ -10,27 +10,24 @@ from pathlib import Path
 import pandas as pd
 
 from jobs.fetcher import JOB_COLUMNS
-from node_shared import (
+from workflow_nodes.node_shared import (
     get_custom_model_with_tools,
     get_custom_structured_model,
     mcp_manager,
     visible_response_text,
 )
 from prompts import load_prompt
-from utilities import (
-    await_with_progress,
-    compile_resume_pdf,
-    log_node_stage,
-    resume_latex_source,
-    safe_resume_filename_part,
-    trace_node,
-)
+from utilities.latex import compile_resume_pdf, resume_latex_source, safe_resume_filename_part
+from utilities.terminal_progress import log_node_stage
+from workflow_observability import await_with_progress, trace_node
 from workbook.job_identity import canonical_job_id, canonical_job_url
 from workbook.jobs_workbook import find_job_rows_by_canonical_url, upsert_job_rows
 from workbook.pending_jobs import remove_pending_job_url
 from workbook.storage import workbook_exists
 from utilities.jev import use_jev
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
+from pydantic import ValidationError
+from custom_exceptions.exceptions import StructuredOutputError
 
 logger = logging.getLogger(__name__)
 
@@ -270,11 +267,40 @@ async def extract_job_details(state):
         ))
     ]
 
-    job_details = await await_with_progress(
-        node_name,
-        "Agent is extracting job details",
-        structured_model.ainvoke(messages),
-    )
+    job_details = None
+    for attempt in range(3):
+        try:
+            job_details = await await_with_progress(
+                node_name,
+                "Agent is extracting job details",
+                structured_model.ainvoke(messages),
+            )
+            if job_details is None:
+                raise StructuredOutputError("No structured tool call was returned")
+            break
+
+        except StructuredOutputError as error:
+            logger.warning("EXTRACT_JOB_DETAILS.structured_output.no_structured_output_tool_call", extra={"error": error, "job_url": job_url})
+            messages.append(HumanMessage(content=(
+                "No structured tool call was returned. "
+                "Call the JobDetailsModel tool with the result as its arguments. "
+                "Do not return the JSON as ordinary response text."
+            )))
+        except ValidationError as error:
+            logger.warning("EXTRACT_JOB_DETAILS.structured_output.validation_failed", extra={"error": error, "job_url": job_url})
+            issues = "; ".join(
+                f"{'.'.join(map(str, item['loc']))}: {item['msg']}"
+                for item in error.errors(include_input=False, include_url=False)
+            )
+            messages.append(HumanMessage(content=(
+                f"The structured output failed validation: {issues}. "
+                "Return a corrected result using the job-page evidence above. "
+                "Call the JobDetailsModel tool with the result as its arguments."
+            )))
+
+    if job_details is None:
+        logger.error("EXTRACT_JOB_DETAILS.structured_output.missing", extra={"job_url": job_url})
+        raise StructuredOutputError("Model didn't produce the structured output")
 
     log_node_stage(node_name, "Completed — job details extracted")
     logger.debug("Extracted job details: %s", job_details)
@@ -318,7 +344,7 @@ def save_job_to_workbook(state):
         )
     identity_record = {key: value for key, value in row.items() if key != "id"}
 
-    row["id"] = canonical_job_id(identity_record)
+    row["id"] = state.get("metrics_job_id") or canonical_job_id(identity_record)
 
     if not row["id"]:
         raise ValueError("Could not generate a stable job ID.")

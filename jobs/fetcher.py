@@ -19,6 +19,7 @@ from workbook.job_identity import (
     job_identity,
 )
 from workbook.storage import with_workbook
+from utilities.terminal_progress import print_message
 
 load_dotenv()
 
@@ -50,19 +51,6 @@ JOB_COLUMNS = (
     "fetched_at",
     "jobboard",
 )
-
-APPLICATION_METRIC_COLUMNS = (
-    "application_started_at",
-    "application_finished_at",
-    "application_elapsed_seconds",
-    "application_cost_usd",
-    "application_tool_calls",
-    "llm_call_count",
-    "total_tokens",
-    "human_intervention_count",
-    "applied_at",
-)
-
 
 def _get_apify_client():
     """Create the API client only when a remote fetch is requested."""
@@ -165,13 +153,13 @@ def save_jobs_to_excel(jobs: list[dict | str] | list[Any], file_path: Path = EXC
     combined_df.to_excel(file_path, index=False)
 
     if file_path.exists() and existing_records:
-        print(
+        print_message(
             f"✅ Kept {len(existing_records)} existing pending job(s) and appended "
             f"{len(new_rows)} new job(s) to {file_path} "
             f"(total: {len(combined_df)})"
         )
     else:
-        print(f"✅ Created {file_path} with {len(combined_df)} pending job(s)")
+        print_message(f"✅ Created {file_path} with {len(combined_df)} pending job(s)")
 
     return combined_df
 

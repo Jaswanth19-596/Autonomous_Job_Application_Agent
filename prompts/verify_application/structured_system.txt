@@ -5,8 +5,20 @@ Review the selected verification source in the conversation history and output a
 `ApplicationVerificationDecision`. Gmail is preferred; site evidence is used only when no
 qualifying confirmation email was found.
 
+# Output mechanism
+Call the supplied `ApplicationVerificationDecision` tool with the structured result as its arguments. Do not return ordinary text, Markdown, or JSON text in place of the tool call. Evaluate the existing evidence without more browser or email actions.
+
 # Field Rules
-- `application_status`:
-  - `"Applied"`: The chosen source explicitly confirms submission: a matching employer/ATS email, or the application page after Gmail did not find a qualifying email.
-  - `"Not Applied"`: The page confirms no application was submitted.
-- `evidence_source`: `"application_site"`, `"confirmation_email"`, or `"none"`. A confirmation email must match the target company or its ATS and, when available, the job title; generic or unrelated recruiting email is not enough. Do not combine sources.
+- Return exactly one top-level `decision` object. Select its variant using `decision.action` and return only that variant's fields.
+
+## `Applied`
+- Set `decision.action = "Applied"` only when the chosen source explicitly confirms submission: a matching employer/ATS email, or the application page after Gmail did not find a qualifying email.
+- Set `decision.evidence_source` to `"application_site"` or `"confirmation_email"`, according to the decisive evidence. Do not use `"none"` to claim success without evidence. A confirmation email must match the target company or its ATS and, when available, the job title; generic, older unrelated applications, or unrelated recruiting email is not enough. Do not combine sources.
+- Do not include `reason_for_not_applied` in this variant.
+
+## `Not Applied`
+- Set `decision.action = "Not Applied"` when the page confirms no submission, the application remains incomplete, or permitted verification sources cannot establish submission. Missing confirmation is an unverified outcome, not proof that submission never happened; say so in the reason and do not resubmit.
+- Include the required `decision.reason_for_not_applied` with a concise explanation based on the verification evidence.
+- Do not include `evidence_source` in this variant.
+
+Do not return `application_status`, omit `decision` or `action`, or combine fields from different variants.

@@ -9,6 +9,52 @@ each new conversation. IDs must contain printable ASCII characters without
 spaces. Direct callers of the model factories in `nodes.py` can pass
 `config={"configurable": {"thread_id": "your-conversation-id"}}` explicitly.
 
+### Metrics from LangSmith
+
+The CLI runner splits execution after job dispatch and browser cleanup, attaching
+`job_id` to each job's top-level run. Human resumes keep the
+same job identity and create another trace. Nodes no longer accumulate counters,
+estimate model prices, or write metric columns into workbooks.
+
+`utilities/langsmith_metrics.py` fetches roots by job metadata, then fetches all
+runs by trace ID. It groups descendants under their direct root child (the graph
+node), counts LLM/tool runs, and stores tokens, cost, start/end timestamps,
+execution status, and errors. Any child error marks the node aggregate as `error`,
+even if a later retry succeeds. Missing usage/cost remains SQL `NULL`.
+
+Metrics live in SQLite at `data/application_metrics.db`; override with
+`JOB_AGENT_METRICS_DB`. `application_metrics` has one row per `(job_id, node_name)`;
+`jobs` stores the root-total cost. This jobs table is a metrics summary; business
+job details and status remain in the existing workbook. Refreshes replace each
+job's rows in a single transaction, so importing again does not double-count.
+
+Enable LangSmith tracing and configure its API key as usual. Project selection is
+`LANGSMITH_PROJECT`, then `LANGCHAIN_PROJECT`, then `JobApplicationAgent`.
+After each job segment the runner flushes traces, retries for a stable snapshot,
+and imports metrics in a worker thread. Import errors are logged and saved in
+`pending_metrics`; they never fail an application. Retry pending work with:
+
+```bash
+uv run python -m scripts.collect_metrics
+uv run python -m scripts.collect_metrics --job-id JOB_ID
+```
+
+Collect before your LangSmith retention window expires. Two stable snapshots
+reduce upload races but cannot guarantee that delayed pricing has finished;
+rerun the job import to refresh unknown costs. Refreshing after traces expire
+cannot reconstruct expired history. Automatic boundaries apply to `app.py`;
+Studio/direct graph callers must use `invoke_job_segments` with the same
+`interrupt_after` boundaries to get automatic per-job collection.
+
+The explicit one-time reset is `uv run python -m scripts.reset_metrics`. It clears
+metric values in local `data/*.xlsx` workbooks, legacy
+checkpoint metric fields, dedicated metric logs, and the metrics database. It
+preserves job records and LangSmith source traces. Do not run it during a job.
+
+Application logging and terminal progress remain independent. `JOB_AGENT_LOG_LEVEL`
+controls file logging; `JOB_AGENT_VERBOSE_TOOL_LOGS` controls terminal tool panels.
+Run regression checks with `uv run python -m pytest -q`.
+
 ### Timed human intervention
 
 When running `app.py`, application intervention prompts display a 1:00 countdown.
@@ -25,60 +71,35 @@ intervention payloads include `timeout_seconds: 60`; resume with
 `{"human_input_timed_out": true}` on expiry. LangGraph Studio does not run the
 command-line input handler.
 
-### Job workbooks in Google Drive
+### Local job workbooks
 
-The agent can use Excel workbooks stored in Google Drive as its source of truth.
-It keeps the existing `.xlsx` format, sheets, and formatting. The three files are
-`pending_jobs.xlsx`, `applied_jobs.xlsx`, and `invalid_jobs.xlsx` (rejected jobs).
+The agent reads and writes Excel files directly in `data/`:
 
-After the current agent run finishes, stop it and run this once from the project:
+- `pending_jobs.xlsx`: queued job URLs.
+- `applied_jobs.xlsx`: job details and application status.
+- `invalid_jobs.xlsx`: rejected jobs and their reasons.
 
-```bash
-uv run python -m workbook.drive_setup
-```
-
-Approve Google access in the browser. Setup reuses `GOOGLE_CLIENT_ID` and
-`GOOGLE_CLIENT_SECRET` from `.env` (or the separate `GOOGLE_DRIVE_CLIENT_ID` and
-`GOOGLE_DRIVE_CLIENT_SECRET` overrides). Enable the **Google Drive API** in the
-Google Cloud project that owns this OAuth client if it is not already enabled.
-The app requests only the `drive.file` scope for files it creates/accesses; its
-separate Drive token is saved with owner-only permissions in `user/drive_token.json`.
-Existing Gmail authorization is unchanged. A Codex/ChatGPT Drive connection does
-not authorize this independent Python process.
-
-Setup creates a private `JobApplicationAgent` folder, copies and verifies all
-three workbooks, preserves local originals and a timestamped backup, and saves
-file IDs in `user/drive_workbooks.json`. It enables Drive storage only after all
-three copies succeed. Restart the agent for the next batch. Re-running setup
-verifies the existing Drive files without overwriting them with local copies.
-If interrupted, re-run setup to reuse matching uploaded files. For conflicting
-partial uploads, `--new-folder` copies current local data to a separate folder;
-it never deletes or replaces the conflicting files.
-
-Each workbook read downloads the latest Drive copy into a temporary working file.
-Each successful change is uploaded to the same Drive file before the operation
-returns. This covers searches, pending queue updates, duplicate checks, applied
-job rows/status/metrics, and rejected job records. Temporary files are removed
-after use; `data/*.xlsx` originals are not refreshed and are no longer the source
-of truth. Network, authorization, and upload failures surface as errors instead
-of silently reading or writing stale local workbooks.
-
-Writes are serialized between this checkout's processes. Version checks detect
-Drive edits made during an operation, with conditional uploads when Google
-returns an ETag. Use one agent writer across machines and avoid editing the Excel
-files in Drive while a batch is running; these are whole-file updates, not a
-distributed database or cross-workbook transaction. Failed rejected-job moves
-can be retried: the rejected record uploads before its pending row is removed.
-
-Check the connection with `uv run python -m workbook.drive_setup --status`.
-Storage defaults to local until setup succeeds, then automatically uses Drive.
-`JOB_AGENT_WORKBOOK_STORAGE=drive` requires Drive configuration and fails if it
-is missing. `JOB_AGENT_WORKBOOK_STORAGE=local` explicitly uses the old originals;
-it does **not** download current Drive data, so do not use it as an automatic
-offline fallback. `JOB_AGENT_DRIVE_CONFIG` and `JOB_AGENT_DRIVE_TOKEN_PATH` can
-override the configuration and token locations.
+The existing local files are the source of truth. Workbook operations require no
+cloud authentication or synchronization. Keep one writer active and avoid editing
+a workbook while the agent is saving it. Rejected jobs are saved before their
+pending entries are removed, so a failed save does not discard the queued job.
 
 ### Chrome DevTools MCP
+
+MCP code is grouped by responsibility in `mcp_connection/`:
+
+- `mcp_manager.py`: the workflow's entry point; starts sessions, returns tools,
+  resets the browser, and stops sessions. Each background task opens and closes
+  its own session so MCP's async context stays in the same task.
+- `config.py`: environment settings, project paths, and Chrome server arguments.
+- `chrome.py`: compatible Node discovery and dedicated Chrome startup/shutdown.
+- `stdio.py`: Chrome's MCP connection, workspace roots, and startup diagnostics.
+- `gmail_auth.py`: saved OAuth credentials, refresh/login, and Gmail server launch
+  configuration. Both the manager and Gmail server use this module directly.
+- `gmail_server.py`: the local MCP tools that call Gmail's REST API.
+
+The manager supports `chrome` and `gmail`. The unused SQLite MCP entry has been
+removed; database access continues through the application's existing tools.
 
 The agent uses Chrome DevTools MCP for navigation, page inspection, form filling,
 submission verification, and extension actions. All tools exposed by the

@@ -1,12 +1,8 @@
 """LangGraph routing helpers."""
 
-import logging
 from typing import Any
 
-from .diagnostics import log_workflow_event
-
-
-logger = logging.getLogger(__name__)
+from .terminal_progress import log_workflow_event
 
 
 def route_user_request(state: dict[str, Any]) -> str:

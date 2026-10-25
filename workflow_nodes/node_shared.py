@@ -22,13 +22,11 @@ from models.schemas import (
     UserRequestDecision,
     ValidJobOrNotDecision,
 )
-from utilities import (
-    await_with_progress,
-    get_applied_jobs,
-    get_pending_or_invalid_jobs,
-    log_node_stage,
-    log_tool_calls,
-)
+from utilities.job_search import get_applied_jobs
+from utilities.job_context import get_pending_or_invalid_jobs
+from utilities.terminal_progress import log_node_stage, log_tool_calls
+from utilities.timing import Stopwatch
+from workflow_observability import await_with_progress
 from utilities.application_answers import create_application_answer_tool
 from utilities.cover_letter import create_cover_letter_tool, create_cover_letter
 from utilities.form_fill import verified_fill
@@ -89,7 +87,7 @@ async def get_custom_model_with_tools(
 ):
     """Load requested MCP tools before binding them to the model."""
     headers = opencode_session_headers(config)
-    mcp_servers = [tool_name for tool_name in tool_list if tool_name in {"chrome", "gmail"}]
+    mcp_servers = [tool_name for tool_name in tool_list if tool_name in {"chrome", "gmail", "sqlite"}]
     mcp_tools = await mcp_manager.start(mcp_servers) if mcp_servers else []
 
     for tool in mcp_tools:
@@ -98,6 +96,8 @@ async def get_custom_model_with_tools(
     tools = [*mcp_tools]
     if "custom" in tool_list:
         tools.extend((get_applied_jobs, get_pending_or_invalid_jobs, store_job_urls))
+    elif "store_job_urls" in tool_list:
+        tools.append(store_job_urls)
     if "application_answers" in tool_list:
         if application_answer_source is None:
             raise ValueError("Application-answer tools require workflow source context")
@@ -162,7 +162,7 @@ def store_job_urls(job_urls: list[str]) -> list[str]:
 tools_by_name = {
     "store_job_urls": store_job_urls,
     "get_applied_jobs": get_applied_jobs,
-    "get_pending_or_invalid_jobs": get_pending_or_invalid_jobs,
+    # "get_pending_or_invalid_jobs": get_pending_or_invalid_jobs,
     "create_cover_letter": create_cover_letter,
     "generate_cover_letter": create_cover_letter,
 }
@@ -213,8 +213,7 @@ def is_http_job_url(value: str) -> bool:
     return parsed.scheme in {"http", "https"} and bool(parsed.netloc)
 
 async def tool_node(state):
-    import time
-    node_start = time.time()
+    node_timer = Stopwatch()
     origin_node = state.get("tool_call_origin", "unknown_node")
     node_name = f"{origin_node} → tool_node"
     log_node_stage(node_name, "Started — executing tools")
@@ -233,13 +232,6 @@ async def tool_node(state):
 
     tool_calls = last_message.tool_calls
     log_tool_calls(origin_node, tool_calls)
-
-    # Accumulate tool-call counts into application metrics
-    from utilities.application_metrics import record_node_timing, record_tool_call
-    from utilities.llm_logger import clear_active_metrics, set_active_metrics
-    metrics = dict(state.get("application_metrics") or {})
-    if metrics:
-        set_active_metrics(metrics)
 
     tool_messages = []
     queue_update = {}
@@ -265,10 +257,6 @@ async def tool_node(state):
                 ToolMessage(content=error, tool_call_id=tool_call_id, name=tool_name)
             )
             continue
-
-        # Record this tool call in metrics
-        if metrics:
-            record_tool_call(metrics, tool_name)
 
         try:
             if tool_name == "store_job_urls" and origin_node != "understand_user_request_node":
@@ -326,20 +314,14 @@ async def tool_node(state):
                 )
             )
 
-    if metrics:
-        clear_active_metrics()
-        record_node_timing(metrics, node_name, time.time() - node_start)
-
-    metrics_update = {"application_metrics": metrics} if metrics else {}
-
     if origin_node == "resolve_application_url":
-        return {"resolve_application_url_messages": tool_messages, **metrics_update}
+        return {"resolve_application_url_messages": tool_messages}
     elif origin_node == "perform_login":
-        return {"perform_login_messages": tool_messages, **metrics_update}
+        return {"perform_login_messages": tool_messages}
     elif origin_node == "is_job_valid":
-        return {"is_job_valid_messages": tool_messages, **metrics_update}
+        return {"is_job_valid_messages": tool_messages}
     elif origin_node == "submit_job_application":
-        return {"submit_job_application_messages": tool_messages, **metrics_update}
+        return {"submit_job_application_messages": tool_messages}
     elif origin_node == "verify_job_status":
-        return {"verify_job_status_messages": tool_messages, **metrics_update}
-    return {"messages": tool_messages, **queue_update, **metrics_update}
+        return {"verify_job_status_messages": tool_messages}
+    return {"messages": tool_messages, **queue_update}

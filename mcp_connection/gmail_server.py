@@ -20,7 +20,7 @@ from urllib.request import Request, urlopen
 
 from mcp.server.fastmcp import FastMCP
 
-from mcp_connection.mcp_manager import get_gmail_credentials
+from mcp_connection.gmail_auth import get_gmail_credentials
 import os
 from dotenv import load_dotenv
 load_dotenv()

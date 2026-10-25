@@ -36,7 +36,8 @@ class MyState(MessagesState):
     has_next_job: bool = False
 
     #customize resume phase
-    job_details: JobDetailsModel = None
+    # Extraction returns a model; workbook saving replaces it with an enriched row.
+    job_details: JobDetailsModel | dict[str, object] | None = None
     customized_resume_path: str = ""
     customized_resume: str = ""
     projects: str = ""
@@ -67,11 +68,9 @@ class MyState(MessagesState):
     human_response: str = ""
 
     # End-to-end wall time, including retries and human intervention.
-    application_started_at: float | None = None
-    application_elapsed_seconds: float | None = None
 
-    # Per-application metrics accumulator (serialized as dict for checkpointing).
-    application_metrics: dict = {}
+    # Stable identity shared by all LangSmith trace segments for this job.
+    metrics_job_id: str | None = None
 
     # Application completed fields
     validation_phase : Literal["NEEDS_TOOLS", "ELIGIBLE", "NOT_ELIGIBLE", "END"] = "ELIGIBLE"
@@ -79,7 +78,7 @@ class MyState(MessagesState):
     resolution_phase : Literal["NEEDS_TOOLS", "REQUIRES_LOGIN", "SUCCESS", "FAILED"] = "FAILED"
     login_phase: Literal["NEEDS_TOOLS", "SUCCESS", "FAILED", "REQUIRES_HUMAN"] = "FAILED"
     login_return_node: Literal["resolve_application_url", "submit_job_application"] = None
-    job_application_phase: Literal["NEEDS_TOOLS", "CONTINUE", "REQUIRES_LOGIN", "APPLIED", "NOT_APPLIED", "END"] = "NOT_APPLIED"
+    job_application_phase: Literal["NEEDS_TOOLS", "CONTINUE", "REQUIRES_LOGIN", "REQUIRES_HUMAN", "APPLIED", "NOT_APPLIED", "END"] = "NOT_APPLIED"
 
     is_applied: bool = False
     url_applied_on: str = ""

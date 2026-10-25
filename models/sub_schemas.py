@@ -31,7 +31,7 @@ class InvalidJobSubModel(BaseModel):
 class ApplicationUrlResolutionIssueSubModel(BaseModel):
     requires_human: bool = Field(default=False, description="")
     human_intervention_prompt: str = Field(default="", description="")
-    human_intervention_reason: Literal["CAPTCHA", "QUESTION", "SECURITY", "OTHER"] = Field(default=None, description="")
+    human_intervention_reason: Literal["CAPTCHA", "QUESTION", "SECURITY", "OTHER"] = Field(default="OTHER", description="")
     action: Literal["UNKNOWN_ISSUE"] = "UNKNOWN_ISSUE"
     issue_page_url: str = Field(default="", description="URL of the page that requires human intervention.")
 
@@ -69,6 +69,6 @@ class ApplicationRequiresHumanSubModel(BaseModel):
     is_applied: Literal[False] = False
     requires_human: Literal[True] = True
     action: Literal["REQUIRES_HUMAN"] = "REQUIRES_HUMAN"
-    human_intervention_reason: Literal["CAPTCHA", "QUESTION", "SECURITY", "OTHER"] = Field(default=None, description="")
+    human_intervention_reason: Literal["CAPTCHA", "QUESTION", "SECURITY", "OTHER"] = Field(default="OTHER", description="")
     human_intervention_prompt: str = Field(default="", description="")
     issue_page_url: str = Field(default="", description="URL of the page that requires human intervention.")

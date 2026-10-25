@@ -12,7 +12,7 @@ from workbook.storage import with_workbook
 def move_failed_job(pending_path: Path, invalid_path: Path, url: str, reason: str) -> None:
     """Upsert a failure by listing URL; retries safely finish pending removal."""
     _save_failed_job(invalid_path, url, reason)
-    # Finish the Drive upload before removing anything from the pending queue.
+    # Save the rejected job before removing it from the pending queue.
     remove_pending_job_url(pending_path, url)
 
 

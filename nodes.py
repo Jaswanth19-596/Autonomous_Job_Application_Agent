@@ -3,14 +3,14 @@
 import sys
 from types import ModuleType
 
-import application_nodes
-import job_nodes
-import node_shared
-import user_nodes
+from workflow_nodes import application_nodes
+from workflow_nodes import job_nodes
+from workflow_nodes import node_shared
+from workflow_nodes import user_nodes
 
 from langgraph.types import Overwrite, interrupt
 
-from application_nodes import (
+from workflow_nodes.application_nodes import (
     human_in_the_loop,
     perform_login,
     resolve_application_url,
@@ -18,13 +18,13 @@ from application_nodes import (
     update_job_status,
     verify_job_status,
 )
-from job_nodes import (
+from workflow_nodes.job_nodes import (
     customize_resume,
     extract_job_details,
     is_job_valid,
     save_job_to_workbook,
 )
-from node_shared import (
+from workflow_nodes.node_shared import (
     application_answer_source,
     get_custom_model_with_tools,
     get_custom_structured_model,
@@ -33,13 +33,13 @@ from node_shared import (
     tool_node,
     visible_response_text,
 )
-from user_nodes import (
+from workflow_nodes.user_nodes import (
     collect_user_request,
     dispatch_job,
     initialize_user_data,
     understand_user_request_node,
 )
-from utilities import await_with_progress
+from workflow_observability import await_with_progress
 
 
 __all__ = [

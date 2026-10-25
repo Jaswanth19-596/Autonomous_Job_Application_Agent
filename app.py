@@ -1,6 +1,10 @@
 from websockets.client import backoff
 from collections import deque
 import os
+from dotenv import load_dotenv
+from utilities.application_logging import setup_application_logging
+
+
 from langgraph.graph import StateGraph, START, END
 from nodes import (
     collect_user_request,
@@ -22,8 +26,9 @@ from nodes import (
 )
 from typing import Any
 from prompts import load_prompt
-from utilities import route_user_request
+from utilities.terminal_progress import timed_human_input
 from utilities.routing import (
+    route_user_request,
     submit_application_decision,
     route_after_dispatch,
     route_after_job_status_update,
@@ -41,8 +46,14 @@ from langgraph.types import RetryPolicy
 from langchain_core.exceptions import OutputParserException
 from langchain_openai.chat_models.base import OpenAIRateLimitError
 from workflow_state import MyState
-from node_shared import close_application_browser
-from workbook.drive import DriveStorageError
+from workflow_nodes.node_shared import close_application_browser
+from utilities.job_execution import invoke_job_segments
+
+
+load_dotenv()
+if not os.getenv("LANGSMITH_PROJECT") and not os.getenv("LANGCHAIN_PROJECT"):
+    os.environ["LANGSMITH_PROJECT"] = "JobApplicationAgent"
+setup_application_logging()
 
 graph = StateGraph(MyState)
 
@@ -54,6 +65,9 @@ retry_policy = RetryPolicy(
     jitter = True,
     retry_on = [OpenAIRateLimitError, OutputParserException]
 )
+
+
+
 
 
 graph.add_node(initialize_user_data, retry_policy=retry_policy)
@@ -146,19 +160,6 @@ graph.add_conditional_edges("human_in_the_loop", lambda state: state.get("human_
 
 
 
-async def invoke_with_drive_recovery(workflow, value, config):
-    while True:
-        try:
-            return await workflow.ainvoke(value, config=config)
-        except DriveStorageError as exc:
-            print(f"\nWorkbook sync paused: {exc}")
-            answer = await asyncio.to_thread(input, "Press Enter to retry the paused step, or type quit: ")
-            if answer.strip().lower() in {"quit", "q", "exit"}:
-                return {}
-            # Resume the failed checkpoint rather than restarting prior actions.
-            value = None
-
-
 async def main():
     """Run the graph from the command line.
 
@@ -173,7 +174,10 @@ async def main():
             allowed_msgpack_modules=[("models.sub_schemas", "JobQueryFilter")]
         ),
     )
-    workflow = graph.compile(checkpointer=checkpointer)
+    workflow = graph.compile(
+        checkpointer=checkpointer,
+        interrupt_after=["dispatch_job", "close_application_browser"],
+    )
 
     config = {
         "configurable": {
@@ -182,18 +186,17 @@ async def main():
     }
 
     try:
-        result = await invoke_with_drive_recovery(workflow, {}, config)
+        result = await invoke_job_segments(workflow, {}, config)
 
-        while "__interrupt__" in result:
+        while result.get("__interrupt__"):
             interrupt_data = result["__interrupt__"][0].value
             if interrupt_data.get("timeout_seconds"):
-                from utilities.human_input import timed_human_input
                 user_input = await timed_human_input(
                     interrupt_data["prompt"], interrupt_data["timeout_seconds"],
                 )
             else:
                 user_input = input(interrupt_data["prompt"])
-            result = await invoke_with_drive_recovery(workflow, Command(resume=user_input), config)
+            result = await invoke_job_segments(workflow, Command(resume=user_input), config)
     finally:
         await shutdown_mcp_tools()
         await conn.close()
