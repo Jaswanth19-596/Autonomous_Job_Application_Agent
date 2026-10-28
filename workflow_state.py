@@ -26,14 +26,15 @@ class MyState(MessagesState):
     current_state: str = ""
 
     #user request phase output
+    job_id: int = None
     job_url: str = ""
     user_node_decision: Literal["NEEDS_TOOLS", "CHAT", "APPLY_FOR_JOBS", "END"] = "CHAT"
     num_jobs_to_process: int = 0
 
-    application_queue: list[str] = list()
-    completed_jobs: Annotated[list[str], add] = []
+    # application_queue: list[str] = list()
+    # completed_jobs: Annotated[list[str], add] = []
     current_job: dict = None
-    has_next_job: bool = False
+    # has_next_job: bool = False
 
     #customize resume phase
     # Extraction returns a model; workbook saving replaces it with an enriched row.

@@ -17,6 +17,7 @@ OWN_LOGGERS = (
     "application_nodes", "user_nodes", "job_nodes", "node_shared", "nodes",
     "utilities", "workbook", "jobs", "models", "prompts", "mcp_connection",
     "app", "workflow_state", "workflow_observability", "__main__",
+    "workflow_nodes", "workflow", "agent", "consumer",
 )
 
 NOISY_LOGGERS = (

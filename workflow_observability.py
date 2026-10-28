@@ -69,3 +69,17 @@ def finish_application_tracking(state, outcome, *, workbook_path=None, workbook_
         update_job_row(Path(workbook_path), str(state["job_details"]["id"]), workbook_updates)
     log_workflow_event("Application finished", outcome=outcome)
     return {}
+
+
+async def append_run_event(state, runtime, node_name, event):
+    """Append a UI/model-friendly stage update without changing workflow messages."""
+    details = state.get("job_details") or {}
+    if hasattr(details, "model_dump"):
+        details = details.model_dump()
+    await runtime.context.repo.add_event(
+        job_id=state["job_id"],
+        node_name=node_name,
+        event=event,
+        job_title=details.get("title") or "not extracted",
+        company_name=details.get("companyName") or details.get("company_name") or "not extracted",
+    )

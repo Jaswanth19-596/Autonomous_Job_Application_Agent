@@ -5,29 +5,6 @@ from typing import Any
 from .terminal_progress import log_workflow_event
 
 
-def route_user_request(state: dict[str, Any]) -> str:
-    """Route a user request to the next workflow node."""
-
-    next_node = state.get("user_node_decision")
-
-    destinations = {
-        "NEEDS_TOOLS": "tool_node",
-        "CHAT": "collect_user_request",
-        "APPLY_FOR_JOBS": "dispatch_job",
-        "END": "END",
-    }
-    try:
-        destination = destinations[next_node]
-    except KeyError as exc:
-        raise ValueError(f"Unsupported user-request phase: {next_node}") from exc
-
-    log_workflow_event(
-        "route understand_user_request_node",
-        phase=next_node,
-        destination=destination,
-    )
-    return destination
-
 
 def route_after_validation(state: dict[str, Any]) -> str:
     if state["validation_phase"] == "ELIGIBLE":
@@ -84,27 +61,6 @@ def route_after_login(state: dict[str, Any]) -> str:
     log_workflow_event("route perform_login", phase=state.get("login_phase"), destination=destination)
     return destination
 
-
-def route_after_dispatch(state: dict[str, Any]) -> str:
-    """Start validation for the current queued job, or return to chat when exhausted."""
-    destination = "is_job_valid" if state.get("job_url") is not None else "collect_user_request"
-    log_workflow_event(
-        "route dispatch_job",
-        has_next_job=state.get("has_next_job", False),
-        remaining_jobs=len(state.get("application_queue", [])),
-        destination=destination,
-    )
-    return destination
-
-def route_after_job_status_update(state: dict[str, Any]) -> str:
-    """Continue a batch sequentially after persisting the current job's outcome."""
-    destination = "dispatch_job" if state.get("application_queue") else "END"
-    log_workflow_event(
-        "route update_job_status",
-        remaining_jobs=len(state.get("application_queue", [])),
-        destination=destination,
-    )
-    return destination
 
 def route_after_verification(state: dict[str, Any]) -> str:
     if state["verification_phase"] == "APPLIED":

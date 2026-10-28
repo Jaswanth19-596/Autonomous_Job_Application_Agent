@@ -1,5 +1,9 @@
 """Shared model, tool, and MCP infrastructure for workflow nodes."""
 
+from workflow_observability import append_run_event
+from langgraph.runtime import Runtime
+from utilities.contexts import AppContext
+
 import asyncio
 import logging
 import json
@@ -22,8 +26,6 @@ from models.schemas import (
     UserRequestDecision,
     ValidJobOrNotDecision,
 )
-from utilities.job_search import get_applied_jobs
-from utilities.job_context import get_pending_or_invalid_jobs
 from utilities.terminal_progress import log_node_stage, log_tool_calls
 from utilities.timing import Stopwatch
 from workflow_observability import await_with_progress
@@ -161,7 +163,7 @@ def store_job_urls(job_urls: list[str]) -> list[str]:
 
 tools_by_name = {
     "store_job_urls": store_job_urls,
-    "get_applied_jobs": get_applied_jobs,
+    # "get_applied_jobs": get_applied_jobs,
     # "get_pending_or_invalid_jobs": get_pending_or_invalid_jobs,
     "create_cover_letter": create_cover_letter,
     "generate_cover_letter": create_cover_letter,
@@ -197,8 +199,9 @@ async def shutdown_mcp_tools():
     await mcp_manager.stop()
 
 
-async def close_application_browser(state):
+async def close_application_browser(state, runtime: Runtime[AppContext]):
     """Run after the outcome is checkpointed, before dispatching another job."""
+    await append_run_event(state, runtime, "close_application_browser", "Closing the application browser.")
     log_node_stage("close_application_browser", "Closing dedicated Chrome after job completion")
     # Drop wrappers retaining the old MCP session before stopping its owner.
     for tool in mcp_manager.chrome_tools:
@@ -212,7 +215,8 @@ def is_http_job_url(value: str) -> bool:
     parsed = urlparse(value.strip())
     return parsed.scheme in {"http", "https"} and bool(parsed.netloc)
 
-async def tool_node(state):
+async def tool_node(state, runtime: Runtime[AppContext]):
+    await append_run_event(state, runtime, "tool_node", "Executing tools for the current application stage.")
     node_timer = Stopwatch()
     origin_node = state.get("tool_call_origin", "unknown_node")
     node_name = f"{origin_node} → tool_node"
@@ -259,8 +263,6 @@ async def tool_node(state):
             continue
 
         try:
-            if tool_name == "store_job_urls" and origin_node != "understand_user_request_node":
-                raise ValueError("Job URLs can only be stored by the user-request node.")
             tool_result = await await_with_progress(
                 node_name,
                 f"Running tool: {tool_name}",
@@ -272,20 +274,6 @@ async def tool_node(state):
                 ),
                 show_progress=False,
             )
-            if tool_name == "store_job_urls":
-                queue = list(dict.fromkeys([
-                    *queue_update.get("application_queue", state.get("application_queue", [])),
-                    *tool_result,
-                ]))
-                queue_update = {
-                    "application_queue": queue,
-                    "num_jobs_to_process": len(queue),
-                }
-                tool_result = json.dumps({
-                    "stored_job_urls": tool_result,
-                    "application_queue": queue,
-                    "message": "URLs stored only; applications have not started.",
-                })
             tool_messages.append(
             ToolMessage(
                 content=tool_result,

@@ -62,8 +62,6 @@ def _format_state_summary(state: Any) -> str:
         parts.append(f"job='{_shorten_values(job_title)}'")
     elif state.get("job_url"):
         parts.append(f"url='{_shorten_values(state['job_url'])}'")
-    if state.get("application_queue"):
-        parts.append(f"queue_len={len(state['application_queue'])}")
     if state.get("validation_phase") and state.get("validation_phase") != "ELIGIBLE":
         parts.append(f"val_phase={state['validation_phase']}")
     if state.get("resolution_phase") and state.get("resolution_phase") != "FAILED":

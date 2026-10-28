@@ -26,6 +26,8 @@ def question_context(state, scope):
     if scope == 'global':
         return ''
     if scope == 'employer':
+        if hasattr(details, 'model_dump'):
+            details = details.model_dump()
         employer = details.get('companyName') or details.get('company')
         if isinstance(employer, str) and employer.strip():
             return employer.strip().casefold()

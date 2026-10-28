@@ -1,5 +1,7 @@
 """Nodes for validation, extraction, persistence, and resume preparation."""
 
+from workflow_observability import append_run_event
+
 from utilities.jev import JevTokenLimitExceededException
 import asyncio
 import json
@@ -9,7 +11,6 @@ from pathlib import Path
 
 import pandas as pd
 
-from jobs.fetcher import JOB_COLUMNS
 from workflow_nodes.node_shared import (
     get_custom_model_with_tools,
     get_custom_structured_model,
@@ -20,38 +21,37 @@ from prompts import load_prompt
 from utilities.latex import compile_resume_pdf, resume_latex_source, safe_resume_filename_part
 from utilities.terminal_progress import log_node_stage
 from workflow_observability import await_with_progress, trace_node
-from workbook.job_identity import canonical_job_id, canonical_job_url
-from workbook.jobs_workbook import find_job_rows_by_canonical_url, upsert_job_rows
-from workbook.pending_jobs import remove_pending_job_url
-from workbook.storage import workbook_exists
 from utilities.jev import use_jev
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
 from pydantic import ValidationError
 from custom_exceptions.exceptions import StructuredOutputError
+from utilities.database_repository import DatabaseRepository
+from langgraph.runtime import Runtime
+from utilities.mapper import to_database_record
+from langgraph.runtime import Runtime
+from utilities.contexts import AppContext
 
 logger = logging.getLogger(__name__)
 
 
 @trace_node
-async def is_job_valid(state):
+async def is_job_valid(state, runtime: Runtime[AppContext]):
     # Logging
+    await append_run_event(state, runtime, "is_job_valid", "Checking job eligibility and previous applications.")
     node_name = "is_job_valid"
     log_node_stage(node_name, "Started — connecting to browser tools")
 
-    # Check if job URL already exists in applied_jobs.xlsx
-    job_url = str(state.get("job_url") or state.get("actual_job_url") or "").strip()
-    applied_jobs_path_str = state.get("applied_jobs_path")
-    applied_jobs_path = Path(applied_jobs_path_str) if applied_jobs_path_str else Path(__file__).resolve().parent / "data/applied_jobs.xlsx"
+    repo = runtime.context.repo
 
-    if job_url and workbook_exists(applied_jobs_path):
-        existing_rows = find_job_rows_by_canonical_url(applied_jobs_path, job_url)
-        if existing_rows:
-            log_node_stage(node_name, "Completed — job URL already exists in applied_jobs.xlsx")
-            return {
-                "validation_phase": "NOT_ELIGIBLE",
-                "reason_for_not_applying": "Job URL already exists in applied_jobs.xlsx",
-                "is_applied": False,
-            }
+    # Check if job URL already exists in applied_jobs.xlsx
+    is_already_applied =  await repo.check_if_already_applied(state['job_url'], state['actual_job_url'])
+
+    if is_already_applied:
+        return {
+            "validation_phase": "NOT_ELIGIBLE",
+            "reason_for_not_applying": "Job URL already exists",
+            "is_applied": False,
+        }
 
     # Defining model with tools
     model_with_tools = await get_custom_model_with_tools(["chrome"])
@@ -239,8 +239,9 @@ async def _get_page_text_via_chrome(job_url: str) -> str:
 
 
 @trace_node
-async def extract_job_details(state):
+async def extract_job_details(state, runtime: Runtime[AppContext]):
     # Logging
+    await append_run_event(state, runtime, "extract_job_details", "Extracting job details.")
     node_name = "extract_job_details"
     log_node_stage(node_name, "Started — loading the job page")
 
@@ -305,78 +306,35 @@ async def extract_job_details(state):
     log_node_stage(node_name, "Completed — job details extracted")
     logger.debug("Extracted job details: %s", job_details)
 
+    repo = runtime.context.repo
+    record = to_database_record(job_details)
+
+    await repo.update(state['job_id'], record)
+    
     return {
         "job_details": job_details
     }
 
 
-@trace_node
-def save_job_to_workbook(state):
-    # Logging
-    node_name = "save_job_to_workbook"
-    log_node_stage(node_name, "Started — preparing the spreadsheet update")
+# class JobDetailsModel(BaseModel):
+#     title: str | None = Field(default=None, description="Job title.")
+#     companyName: str | None = Field(default=None, description="Name of the company offering the job.")
+#     location: str | None = Field(default=None, description="Job location, such as city, state, country, remote, or hybrid.")
+#     postedAt: str | None = Field(default=None, description="Date or relative time when the job was posted.")
+#     applyUrl: str | None = Field(default=None, description="URL used to apply for the job.")
+#     salary: str | None = Field(default=None, description="Salary or compensation range exactly as stated in the posting.")
+#     descriptionText: str | None = Field(default=None, description="Clean plain-text job description.")
+#     seniorityLevel: str | None = Field(default=None, description="Seniority level, such as Entry level, Associate, Mid-Senior, Director, or Executive.")
+#     employmentType: str | None = Field(default=None, description="Employment type such as Full-time, Part-time, Contract, Internship, or Temporary.")
+#     jobboard: str | None = Field(default=None, description="Job board or ATS hosting the listing, such as LinkedIn, Workday, Greenhouse, Lever, or Indeed.")
 
-    # Getting the arguments
-    job_details = state["job_details"]
-    if hasattr(job_details, "model_dump"):
-        job_details = job_details.model_dump(exclude_none=True)
-    else:
-        job_details = {
-            field: value for field, value in dict(job_details).items() if value is not None
-        }
-    applied_jobs_path = state["applied_jobs_path"]
 
-    # creating the excel row
-    row = {
-        field: value
-        for field, value in job_details.items()
-        if field in JOB_COLUMNS
-    }
-
-    # creating the identity record
-    # Model output may contain the literal string "null". Persist the real
-    # workflow URLs so placeholders cannot identify unrelated jobs as duplicates.
-    for field, fallback in (("link", "job_url"), ("applyUrl", "actual_job_url")):
-        row[field] = next(
-            (str(value).strip() for value in (row.get(field), state.get(fallback))
-             if canonical_job_url(value)),
-            "",
-        )
-    identity_record = {key: value for key, value in row.items() if key != "id"}
-
-    row["id"] = state.get("metrics_job_id") or canonical_job_id(identity_record)
-
-    if not row["id"]:
-        raise ValueError("Could not generate a stable job ID.")
-
-    row["application_status"] = "Not Applied"
-    row["fetched_at"] = pd.Timestamp.now().strftime("%Y-%m-%d %H:%M:%S")
-
-    write_result = upsert_job_rows(
-        Path(applied_jobs_path), [row]
-    )
-    action = "inserted" if write_result.inserted else "updated"
-
-    # Remove the job from pending jobs list
-    pending_url = str(state.get("job_url") or "").strip()
-    removed_pending_jobs = 0
-    if pending_url and state.get("pending_jobs_path"):
-        removed_pending_jobs = remove_pending_job_url(
-            Path(state["pending_jobs_path"]), pending_url,
-        )
-
-    # Logging
-    log_node_stage(
-        node_name,
-        f"Completed — job {action} in applied jobs; removed {removed_pending_jobs} pending job(s)",
-    )
-
-    return {"job_details": row}
 
 
 
 @trace_node
-async def customize_resume(state):
+async def customize_resume(state, runtime: Runtime[AppContext]):
+    await append_run_event(state, runtime, "customize_resume", "Customizing your resume for this job.")
     node_name = "customize_resume"
     log_node_stage(node_name, "Started — customizing resume")
 
@@ -406,12 +364,12 @@ async def customize_resume(state):
     system_prompt = load_prompt("resume_customizer/system.txt")
     user_prompt = load_prompt(
         "resume_customizer/user.txt",
-        descriptionText=job_details.get("descriptionText") or "",
+        descriptionText=job_details.description or "",
         resume_text = resume_data,
         projects=projects,
         experiences=experiences,
-        title=job_details.get("title") or "",
-        companyName=job_details.get("companyName") or "",
+        title=job_details.title or "",
+        companyName=job_details.companyName or "",
         reference_resume_tex=reference_resume_path.read_text(encoding="utf-8"),
     )
 
@@ -423,8 +381,8 @@ async def customize_resume(state):
     ])
 
     # Save the generated source and compile the matching PDF beside it.
-    company = safe_resume_filename_part(job_details.get("companyName") or "Resume")
-    title = safe_resume_filename_part(job_details.get("title") or f"Job_{random.randint(1000, 9999)}")
+    company = safe_resume_filename_part(job_details.companyName or "Resume")
+    title = safe_resume_filename_part(job_details.title or f"Job_{random.randint(1000, 9999)}")
     tex_path = Path("resumes") / f"{company}_{title}/jaswanth_resume.tex"
     tex_path.parent.mkdir(parents=True, exist_ok=True)
     latex_source = resume_latex_source(visible_response_text(response.content))

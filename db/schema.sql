@@ -34,12 +34,13 @@ BEGIN
     SET updated_at = CURRENT_TIMESTAMP
     WHERE id = NEW.id;
 END;
-CREATE TABLE run_events(
+CREATE TABLE run_events (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    run_id TEXT NOT NULL,
-    job_id TEXT NOT NULL,
-    node_stage TEXT NOT NULL,
-    event_type TEXT NOT NULL,
+    job_id INTEGER NOT NULL REFERENCES job_applications(id) ON DELETE CASCADE,
+    node_name TEXT NOT NULL,
+    event TEXT NOT NULL,
+    job_title TEXT NOT NULL DEFAULT 'not extracted',
+    company_name TEXT NOT NULL DEFAULT 'not extracted',
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 -- Dbmate schema migrations

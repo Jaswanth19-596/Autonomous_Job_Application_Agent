@@ -28,10 +28,10 @@ class JobDetailsModel(BaseModel):
     companyName: str | None = Field(default=None, description="Name of the company offering the job.")
     location: str | None = Field(default=None, description="Job location, such as city, state, country, remote, or hybrid.")
     postedAt: str | None = Field(default=None, description="Date or relative time when the job was posted.")
-    applyUrl: str | None = Field(default=None, description="URL used to apply for the job.")
+    apply_url: str | None = Field(default=None, description="URL used to apply for the job.")
     salary: str | None = Field(default=None, description="Salary or compensation range exactly as stated in the posting.")
-    descriptionText: str | None = Field(default=None, description="Clean plain-text job description.")
-    seniorityLevel: str | None = Field(default=None, description="Seniority level, such as Entry level, Associate, Mid-Senior, Director, or Executive.")
+    description: str | None = Field(default=None, description="Clean plain-text job description.")
+    employmentLevel: str | None = Field(default=None, description="Seniority level, such as Entry level, Associate, Mid-Senior, Director, or Executive.")
     employmentType: str | None = Field(default=None, description="Employment type such as Full-time, Part-time, Contract, Internship, or Temporary.")
     jobboard: str | None = Field(default=None, description="Job board or ATS hosting the listing, such as LinkedIn, Workday, Greenhouse, Lever, or Indeed.")
 

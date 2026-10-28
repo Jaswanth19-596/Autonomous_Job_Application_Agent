@@ -1,5 +1,7 @@
 """Nodes for application URL resolution, login, submission, and completion."""
 
+from workflow_observability import append_run_event
+
 import asyncio
 import json
 import logging
@@ -18,18 +20,20 @@ from utilities.terminal_progress import log_node_stage
 from workflow_observability import await_with_progress, trace_node
 from utilities.profile_memory import load_profile, question_context, recalled_answer, save_answer
 from utilities.jev import JevTokenLimitExceededException, use_jev
-from workbook.invalid_jobs import move_failed_job
 from langchain_core.messages import SystemMessage, HumanMessage
 from custom_exceptions.exceptions import StructuredOutputError
+from langgraph.runtime import Runtime
+from utilities.contexts import AppContext
 
 logger = logging.getLogger(__name__)
 
 
 @trace_node
-async def resolve_application_url(state):
+async def resolve_application_url(state, runtime: Runtime[AppContext]):
     """Resolve the selected job's application URL without authenticating it."""
+    await append_run_event(state, runtime, "resolve_application_url", "Finding the application page.")
     node_name = "resolve_application_url"
-    logger.info("RESOLVE_APPLICATION_URL.entered", extra = {"job_url": state.get("job_url"), "queue_len": len(state.get("application_queue", []) )})
+    logger.info("RESOLVE_APPLICATION_URL.entered", extra = {"job_url": state.get("job_url")})
 
     model_with_tools = await get_custom_model_with_tools(["chrome"])
     structured_model = get_custom_structured_model("application_url_resolution_model")
@@ -157,8 +161,9 @@ async def resolve_application_url(state):
 
 
 @trace_node
-async def perform_login(state):
+async def perform_login(state, runtime: Runtime[AppContext]):
     """Authenticate the current application page, then return to its caller."""
+    await append_run_event(state, runtime, "perform_login", "Signing in to the application site.")
     node_name = "perform_login"
     logger.info("PERFORM_LOGIN.started", extra={
         "actual_job_url": state.get("actual_job_url")
@@ -292,7 +297,8 @@ async def perform_login(state):
         }
 
 @trace_node
-async def submit_job_application(state):
+async def submit_job_application(state, runtime: Runtime[AppContext]):
+    await append_run_event(state, runtime, "submit_job_application", "Completing the job application.")
     node_name = "submit_job_application"
     logger.info("SUBMIT_JOB_APPLICATION.started", extra={
         "job_url": state.get("actual_job_url")
@@ -302,7 +308,7 @@ async def submit_job_application(state):
     messages = state['submit_job_application_messages']
 
     model_with_tools = await get_custom_model_with_tools(
-        ["chrome", "gmail", "application_answers", "cover_letter"],
+        ["chrome", "gmail", "application_answers"],
         application_answer_source=application_answer_source(state, profile),
     )
     structured_model = get_custom_structured_model("job_application_model")
@@ -376,6 +382,9 @@ async def submit_job_application(state):
     application_result = structured_response.decision
 
     if application_result.action == "APPLICATION_APPLIED":
+        job_details = state.get("job_details") or {}
+        if hasattr(job_details, "model_dump"):
+            job_details = job_details.model_dump()
         logger.info("SUBMIT_JOB_APPLICATION.application_applied", extra={
             "url_applied_on": application_result.url_applied_on,
         })
@@ -395,8 +404,8 @@ async def submit_job_application(state):
                         "verify_application/user.txt",
                         application_url=application_result.url_applied_on,
                         is_applied=True,
-                        company_name=state.get('job_details', {}).get('companyName', ''),
-                        job_title=state.get('job_details', {}).get('title', '')
+                        company_name=job_details.get('companyName') or '',
+                        job_title=job_details.get('title') or ''
                     ))
             ]
         }
@@ -449,7 +458,8 @@ async def submit_job_application(state):
 
 
 @trace_node
-async def verify_job_status(state):
+async def verify_job_status(state, runtime: Runtime[AppContext]):
+    await append_run_event(state, runtime, "verify_job_status", "Checking whether the application was submitted.")
     node_name = "verify_job_status"
     logger.info("VERIFY_JOB_STATUS.started", extra={
         "job_url": state.get("actual_job_url")
@@ -529,6 +539,9 @@ async def verify_job_status(state):
     })
 
     verification_decision = structured_response.decision
+    job_details = state.get("job_details") or {}
+    if hasattr(job_details, "model_dump"):
+        job_details = job_details.model_dump()
     is_applied = verification_decision.action == "Applied"
     logger.info("VERIFY_JOB_STATUS.verification_decision", extra={
         "is_applied": is_applied,
@@ -551,7 +564,7 @@ async def verify_job_status(state):
         "verify_job_status_messages": [response],
         "messages": [{
             'role': 'user',
-            "content": f"""The job {state.get('job_details',{}).get('title', '')}{state.get("job_url")} has been {verification_decision.action}.
+            "content": f"""The job {job_details.get('title') or ''}{state.get("job_url")} has been {verification_decision.action}.
             And the status message is {verification_decision.evidence_source if is_applied else verification_decision.reason_for_not_applied}
             """
         }]
@@ -560,46 +573,45 @@ async def verify_job_status(state):
 
 from langgraph.types import Overwrite
 
+# 'pending',
+# 'applied',
+# 'rejected',
+# 'not_eligible',
+# 'error'
+
 @trace_node
-async def update_job_status(state):
+async def update_job_status(state, runtime: Runtime[AppContext]):
     """Persist the final application result and metrics in one workbook update."""
+    await append_run_event(state, runtime, "update_job_status", "Saving the application outcome.")
+
+    repo = runtime.context.repo
+
     from workflow_observability import finish_application_tracking
-
-    node_name = "update_job_status"
-    logger.info("UPDATE_JOB_STATUS.started", extra={
-        "job_url": state.get("actual_job_url")
-    })
-    pending_path = Path(state.get("pending_jobs_path") or Path(__file__).resolve().parent / "data/pending_jobs.xlsx")
-    invalid_path = pending_path.with_name("invalid_jobs.xlsx")
-
+    
     # If the job itself is invalid
     if state['validation_phase'] == "NOT_ELIGIBLE":
         logger.info("UPDATE_JOB_STATUS.job_is_not_eligible", extra={
             "job_url": state.get("job_url")
         })
-        # Rejected jobs skip extraction and may retain a previous job's details.
-        # Identify this listing directly from the URL selected by dispatch_job.
-        move_failed_job(
-            pending_path, invalid_path, state.get("job_url"),
-            state.get("reason_for_not_applying"),
-        )
-        logger.info("UPDATE_JOB_STATUS.rejected_job_moved_from_pending_to_invalid", extra={
-            "job_url": state.get("job_url")
-        })
+
+        await repo.update_job_status(state['job_id'],'not_eligible', "")
+
         return {
             "completed_jobs": [state["job_url"]],
             "application_status": "Not Applied",
             **finish_application_tracking(state, "Not Applied"),
         }
 
+    job_id = state['job_id']
+
+    node_name = "update_job_status"
+    logger.info("UPDATE_JOB_STATUS.started", extra={
+        "job_id": job_id
+    })
+
+
     # If the job is valid, but applying is unsuccessful
     job_details = state.get("job_details")
-    job_id = job_details.get("id")
-    if not job_id:
-        logger.error("UPDATE_JOB_STATUS.cannot_update_job_status_because_job_has_no_stable_id", extra={
-            "job_url": state.get("job_url")
-        })
-        raise ValueError("Cannot update job status because the job has no stable ID.")
 
     application_status = state.get("application_status")
     logger.info("UPDATE_JOB_STATUS.job_id_application_status", extra={
@@ -609,33 +621,15 @@ async def update_job_status(state):
 
     reason_for_not_applying = state.get("reason_for_not_applying")
 
-    workbook_updates = {
-        "application_status": application_status,
-    }
     if reason_for_not_applying:
-        workbook_updates["reason"] = reason_for_not_applying
+        await repo.update_job_status(job_id, 'rejected', reason_for_not_applying)
 
-    timing_update = finish_application_tracking(
-        state,
-        application_status,
-        workbook_path=(
-            state.get("applied_jobs_path")
-            or Path(__file__).resolve().parent / "data/applied_jobs.xlsx"
-        ),
-        workbook_updates=workbook_updates,
-    )
-
-    if application_status != "Applied":
-        logger.info("UPDATE_JOB_STATUS.application_status_not_applied", extra={
-            "job_url": state.get("job_url")
-        })
-        move_failed_job(pending_path, invalid_path, state.get("job_url"), reason_for_not_applying)
+    await repo.update_job_status(job_id, 'applied')
 
     logger.info("UPDATE_JOB_STATUS.completed", extra={
         "job_url": state.get("job_url")
     })
     return {
-        **timing_update,
         "completed_jobs": [state['job_url']],
         "timed_out_questions": [],
         "application_status": application_status,
@@ -659,12 +653,13 @@ async def update_job_status(state):
 
 
 @trace_node
-async def human_in_the_loop(state):
+async def human_in_the_loop(state, runtime: Runtime[AppContext]):
     """Handles human intervention for CAPTCHA or other issues.
 
     Returns:
         dict: Next step in the workflow.
     """
+    await append_run_event(state, runtime, "human_in_the_loop", "Waiting for your input to continue the application.")
     # Logging
     node_name = "human_in_the_loop"
     log_node_stage(node_name, "Started — human intervention")
