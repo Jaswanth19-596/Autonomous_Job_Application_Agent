@@ -78,8 +78,8 @@ async def main():
     # print(type(SYSTEM_PROMPT))
     # print(SYSTEM_PROMPT)
     mcp_manager = MCPManager()
-    # mcp_tools = await mcp_manager.start(['sqlite'])
-    tools = [add_to_job_queue, get_job_status, get_job_events]
+    mcp_tools = await mcp_manager.start(['sqlite'])
+    tools = [*mcp_tools, add_to_job_queue, get_job_status, get_job_events]
 
 
     headers = {"x-opencode-session": "111"}
@@ -91,6 +91,7 @@ async def main():
         use_responses_api=True,
         timeout=120.0,
         max_retries=2,
+        temperature = 0
     )
     agent = ChatAgent(model, tools, SYSTEM_PROMPT)
 

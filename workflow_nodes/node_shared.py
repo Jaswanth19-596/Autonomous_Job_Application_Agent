@@ -47,6 +47,7 @@ model = ChatOpenAI(
     use_responses_api=True,
     timeout=120.0,
     max_retries=2,
+    temperature = 0
 )
 
 application_answer_model = ChatOpenAI(
@@ -57,6 +58,7 @@ application_answer_model = ChatOpenAI(
     use_responses_api=True,
     timeout=120.0,
     max_retries=2,
+    temperature = 0.3
 )
 
 mcp_manager = MCPManager()
