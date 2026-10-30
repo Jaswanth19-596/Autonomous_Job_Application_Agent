@@ -675,6 +675,14 @@
       "context": "https://confersolutions.ai/careers/ai-engineer",
       "source": "user",
       "updated_at": "2026-10-10T11:01:25.501595+00:00"
+    },
+    "00ef1f0b700e30ae9839dddfd674859505bad7db64646c456b3a33baa424ae72": {
+      "question": "What reason for leaving should I enter for your Accessifiers Machine Learning Engineer role (Aug 2025–Jun 2026)?",
+      "answer": "Found a better oppurtunity",
+      "scope": "job",
+      "context": "https://jobright.ai/jobs/info/6ae3510cd45dc30fb7d285fc",
+      "source": "user",
+      "updated_at": "2026-10-30T07:22:14.181129+00:00"
     }
   }
 }
