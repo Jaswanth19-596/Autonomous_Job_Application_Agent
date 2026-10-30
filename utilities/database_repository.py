@@ -66,17 +66,23 @@ class DatabaseRepository:
                 (new_status, reason, job_id)
             )
 
+            if cursor.rowcount != 1:
+                raise ValueError(f"Cannot save status: job {job_id} was not found")
+            await conn.commit()
+
 
     async def check_if_already_applied(self, job_url, applied_url):
         async with aiosqlite.connect(self.db_path) as conn:
 
             cursor = await conn.execute(
                 """
-                    SELECT * FROM job_applications
-                    WHERE apply_url in (?, ?) or url in (?, ?)
-                    AND status != 'pending';
+                SELECT 1 FROM job_applications
+                WHERE (apply_url IN (?, ?) OR url IN (?, ?))
+                  AND status = 'applied'
+                LIMIT 1;
                 """,
-                (job_url, applied_url, job_url, applied_url)
+                (job_url or None, applied_url or None,
+                 job_url or None, applied_url or None),
             )
 
             row = await cursor.fetchone()
@@ -114,11 +120,14 @@ class DatabaseRepository:
             async with conn.execute(
                 """
                 SELECT j.id AS job_id,
+                       j.status AS application_status,
+                       substr(COALESCE(j.reason, ''), 1, 2000) AS reason,
                        substr(COALESCE(j.title, e.job_title, 'not extracted'), 1, 200) AS job_title,
                        substr(COALESCE(j.company_name, e.company_name, 'not extracted'), 1, 200) AS company_name,
                        CASE
                            WHEN j.status = 'error' THEN 'failed'
                            WHEN j.status IN ('applied', 'rejected', 'not_eligible') THEN 'completed'
+                           WHEN e.event LIKE 'Step failed:%' THEN 'needs_attention'
                            WHEN e.node_name = 'human_in_the_loop' THEN 'waiting_for_human'
                            ELSE 'running'
                        END AS state,

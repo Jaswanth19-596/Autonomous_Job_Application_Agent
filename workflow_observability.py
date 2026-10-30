@@ -1,6 +1,8 @@
 """Terminal progress, logging context, and business-status persistence."""
 from inspect import iscoroutinefunction
 from functools import wraps
+import logging
+from langgraph.errors import GraphBubbleUp
 from utilities.terminal_progress import (
     activity_status,
     log_workflow_event,
@@ -35,7 +37,19 @@ def bind_data_to_logs(function):
         @wraps(function)
         async def async_wrapper(state, *args, **kwargs):
             with context():
-                return await function(state, *args, **kwargs)
+                try:
+                    return await function(state, *args, **kwargs)
+                except GraphBubbleUp:
+                    raise  # Waiting for human input is not a node failure.
+                except Exception as exc:
+                    runtime = kwargs.get("runtime") or (args[0] if args else None)
+                    if runtime is not None and state.get("job_id") is not None:
+                        try:
+                            await append_run_event(state, runtime, function.__name__,
+                                f"Step failed: {type(exc).__name__}. This attempt failed; a retry may follow. Check application logs for details.")
+                        except Exception:
+                            logging.getLogger(__name__).exception("Could not save node failure event")
+                    raise
         return async_wrapper
 
     @wraps(function)

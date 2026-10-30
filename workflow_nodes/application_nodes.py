@@ -118,6 +118,7 @@ async def resolve_application_url(state, runtime: Runtime[AppContext]):
     logger.debug(f"RESOLVE_APPLICATION_URL.structured_output", extra={"structured_response": structured_response, "job_url": state.get("job_url")})
 
     result = structured_response.result
+    await append_run_event(state, runtime, node_name, f"Application page resolution: {result.action}.")
 
     if result.action == "REQUIRES_LOGIN":
         logger.info(f"RESOLVE_APPLICATION_URL.requires_login", extra={"login_page_url": result.login_page_url, "job_url": state.get("job_url")})
@@ -129,6 +130,7 @@ async def resolve_application_url(state, runtime: Runtime[AppContext]):
         }
 
     if result.action == "UNKNOWN_ISSUE":
+        await append_run_event(state, runtime, node_name, f"Application page needs your help: {result.human_intervention_prompt}")
         logger.info("RESOLVE_APPLICATION_URL.unknown_issue", extra={"issue_page_url": result.issue_page_url, "job_url": state.get("job_url")})
         return {
             "resolution_phase": "FAILED",
@@ -251,6 +253,7 @@ async def perform_login(state, runtime: Runtime[AppContext]):
         raise StructuredOutputError("Model didn't produce the structured output")
 
     if structured_response.is_logged_in:
+        await append_run_event(state, runtime, node_name, "Sign-in succeeded; continuing the application.")
 
         logger.info("PERFORM_LOGIN.success", extra={
             "logged_in_url": structured_response.logged_in_url,
@@ -287,6 +290,7 @@ async def perform_login(state, runtime: Runtime[AppContext]):
             "requires_human": structured_response.requires_human,
         })
         issue_msg = structured_response.message or "Login failed or requires human sign-in / verification."
+        await append_run_event(state, runtime, node_name, f"Sign-in needs your help: {issue_msg}")
         return {
             "login_phase": "REQUIRES_HUMAN",
             "is_authenticated": False,
@@ -306,6 +310,20 @@ async def submit_job_application(state, runtime: Runtime[AppContext]):
 
     profile = load_profile()
     messages = state['submit_job_application_messages']
+
+    # Temporary context window: preserve instructions/user input and recent tool exchanges.
+    roles = [
+        message.get("role", message.get("type")) if isinstance(message, dict)
+        else message.type
+        for message in messages
+    ]
+    start = max(0, len(messages) - 20)
+    while start > 0 and roles[start] == "tool":
+        start -= 1  # Keep the assistant call with all of its tool results.
+    messages = [
+        message for i, message in enumerate(messages)
+        if i < 2 or i >= start or roles[i] in {"system", "developer", "human", "user"}
+    ]
 
     model_with_tools = await get_custom_model_with_tools(
         ["chrome", "gmail", "application_answers"],
@@ -380,6 +398,14 @@ async def submit_job_application(state, runtime: Runtime[AppContext]):
     logger.debug("SUBMIT_JOB_APPLICATION.structured_response")
 
     application_result = structured_response.decision
+
+    outcome = {
+        "APPLICATION_APPLIED": "Submission reported successful; verification is next.",
+        "REQUIRES_LOGIN": "Application paused: sign-in is required.",
+        "REQUIRES_HUMAN": "Application needs your help: " + str(getattr(application_result, "human_intervention_prompt", "")),
+        "SKIP_JOB": "Application skipped: " + str(getattr(application_result, "reason", "")),
+    }.get(application_result.action, "Application not submitted: " + str(getattr(application_result, "reason", "")))
+    await append_run_event(state, runtime, node_name, outcome)
 
     if application_result.action == "APPLICATION_APPLIED":
         job_details = state.get("job_details") or {}
@@ -543,6 +569,9 @@ async def verify_job_status(state, runtime: Runtime[AppContext]):
     if hasattr(job_details, "model_dump"):
         job_details = job_details.model_dump()
     is_applied = verification_decision.action == "Applied"
+    await append_run_event(state, runtime, node_name,
+        f"Application verified as applied. Evidence: {verification_decision.evidence_source}"
+        if is_applied else f"Application not applied: {verification_decision.reason_for_not_applied}")
     logger.info("VERIFY_JOB_STATUS.verification_decision", extra={
         "is_applied": is_applied,
         "application_status": verification_decision.action,
@@ -581,7 +610,7 @@ from langgraph.types import Overwrite
 
 @trace_node
 async def update_job_status(state, runtime: Runtime[AppContext]):
-    """Persist the final application result and metrics in one workbook update."""
+    """Persist the final application status and record its outcome."""
     await append_run_event(state, runtime, "update_job_status", "Saving the application outcome.")
 
     repo = runtime.context.repo
@@ -594,7 +623,9 @@ async def update_job_status(state, runtime: Runtime[AppContext]):
             "job_url": state.get("job_url")
         })
 
-        await repo.update_job_status(state['job_id'],'not_eligible', "")
+        reason = state.get("reason_for_not_applying") or "No eligibility reason supplied."
+        await repo.update_job_status(state['job_id'], 'not_eligible', reason)
+        await append_run_event(state, runtime, "update_job_status", f"Saved outcome: not eligible. Reason: {reason}")
 
         return {
             "completed_jobs": [state["job_url"]],
@@ -612,25 +643,27 @@ async def update_job_status(state, runtime: Runtime[AppContext]):
 
     # If the job is valid, but applying is unsuccessful
     job_details = state.get("job_details")
+    reason_for_not_applying = state.get("reason_for_not_applying")
 
     application_status = state.get("application_status")
     logger.info("UPDATE_JOB_STATUS.job_id_application_status", extra={
         "job_id": job_id,
-        "application_status": application_status
+        "application_status": application_status,
+        "reason_for_not_applying": reason_for_not_applying
     })
 
-    reason_for_not_applying = state.get("reason_for_not_applying")
-
-    if reason_for_not_applying:
-        await repo.update_job_status(job_id, 'rejected', reason_for_not_applying)
-
-    await repo.update_job_status(job_id, 'applied')
+    if application_status == "Applied":
+        await repo.update_job_status(job_id, 'applied')
+        await append_run_event(state, runtime, node_name, "Saved outcome: applied successfully.")
+    else:
+        reason = reason_for_not_applying or "Application was not completed."
+        await repo.update_job_status(job_id, 'rejected', reason)
+        await append_run_event(state, runtime, node_name, f"Saved outcome: rejected/skipped by the agent (not an employer rejection). Reason: {reason}")
 
     logger.info("UPDATE_JOB_STATUS.completed", extra={
         "job_url": state.get("job_url")
     })
     return {
-        "completed_jobs": [state['job_url']],
         "timed_out_questions": [],
         "application_status": application_status,
         "submit_job_application_messages": Overwrite([]),
@@ -671,6 +704,7 @@ async def human_in_the_loop(state, runtime: Runtime[AppContext]):
     })
 
     if isinstance(user_input, dict) and user_input.get("human_input_timed_out") is True:
+        await append_run_event(state, runtime, node_name, "Human input timed out; continuing through the recovery flow.")
         from utilities.human_input import timeout_update
         return {**timeout_update(state)}
 
@@ -732,6 +766,8 @@ async def human_in_the_loop(state, runtime: Runtime[AppContext]):
 
     if next_step != "RETRY_CURRENT_STEP":
         applied = next_step == "MARK_APPLIED"
+        await append_run_event(state, runtime, "human_in_the_loop",
+            "User confirmed the application was submitted." if applied else "User chose to skip this application.")
         return {
             "human_intervention_origin": "update_job_status",
             "application_status": "Applied" if applied else "Not Applied",
@@ -744,6 +780,7 @@ async def human_in_the_loop(state, runtime: Runtime[AppContext]):
             "human_intervention_prompt": "",
         }
 
+    await append_run_event(state, runtime, "human_in_the_loop", f"User input received; resuming {origin}.")
     if origin == "submit_job_application":
         profile = load_profile()
         if state.get("human_intervention_reason") == "QUESTION":

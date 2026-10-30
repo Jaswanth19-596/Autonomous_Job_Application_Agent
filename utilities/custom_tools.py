@@ -125,7 +125,10 @@ async def get_job_status(job_id: int | None = None, job_url: str | None = None) 
 
     Provide either job_id or job_url. URLs select the newest matching application.
     Prefer this tool for status questions. Returns the latest event, overall
-    state, repeated stages collapsed into counts, total events and elapsed seconds.
+    state, saved application_status and reason, repeated stages collapsed into
+    counts, total events and elapsed seconds. 'completed' alone does not mean
+    applied; inspect application_status. 'rejected' means skipped/not applied by
+    the agent, not an employer rejection.
     Stages indicate visits, not confirmed completion. No raw event history.
     """
     repo = DatabaseRepository("jobs.db")

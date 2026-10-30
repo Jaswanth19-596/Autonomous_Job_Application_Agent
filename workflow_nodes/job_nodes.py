@@ -47,6 +47,7 @@ async def is_job_valid(state, runtime: Runtime[AppContext]):
     is_already_applied =  await repo.check_if_already_applied(state['job_url'], state['actual_job_url'])
 
     if is_already_applied:
+        await append_run_event(state, runtime, node_name, "Eligibility check stopped: a previous application record already exists.")
         return {
             "validation_phase": "NOT_ELIGIBLE",
             "reason_for_not_applying": "Job URL already exists",
@@ -126,6 +127,9 @@ async def is_job_valid(state, runtime: Runtime[AppContext]):
 
             messages = trimmed_messages
             
+    await append_run_event(state, runtime, node_name,
+        "Eligibility confirmed." if jev_output['valid_job']['choice'] == "ELIGIBLE"
+        else f"Job not eligible: {jev_output['invalid_job_reason']['choice']}")
     return {
         "validation_phase": jev_output['valid_job']['choice'],
         "reason_for_not_applying": jev_output['invalid_job_reason']['choice'],
@@ -237,6 +241,7 @@ async def _get_page_text_via_chrome(job_url: str) -> str:
 
     return page_text
 
+from utilities.text_cleaning import sanitize_text
 
 @trace_node
 async def extract_job_details(state, runtime: Runtime[AppContext]):
@@ -258,6 +263,8 @@ async def extract_job_details(state, runtime: Runtime[AppContext]):
     # separate Playwright browser, so the session (cookies, tabs, etc.)
     # stays consistent with every other node in the workflow.
     page_text = await _get_page_text_via_chrome(job_url)
+
+    page_text = sanitize_text(page_text)
 
     messages = [
         SystemMessage(content = load_prompt("fetch_job_description/system.txt")),
@@ -310,6 +317,7 @@ async def extract_job_details(state, runtime: Runtime[AppContext]):
     record = to_database_record(job_details)
 
     await repo.update(state['job_id'], record)
+    await append_run_event({**state, "job_details": job_details}, runtime, node_name, "Job details extracted and saved.")
     
     return {
         "job_details": job_details
@@ -392,6 +400,7 @@ async def customize_resume(state, runtime: Runtime[AppContext]):
         tex_path,
         latex_engine=state.get("latex_engine", "xelatex"),
     )
+    await append_run_event(state, runtime, "customize_resume", "Customized resume PDF generated; ready for the application.")
 
     return {
         "customized_resume_path": str(pdf_path),

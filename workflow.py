@@ -165,7 +165,7 @@ async def start_workflow(job_url: str):
 
     config = {
         "configurable": {
-            "thread_id": job_id
+            "thread_id": f"{job_id}:{uuid4()}"
         }
     }
 
