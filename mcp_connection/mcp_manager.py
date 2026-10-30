@@ -97,7 +97,7 @@ class MCPManager:
         await close_chrome_debugger()
 
     async def stop(self):
-        """Ask each owner task to close its own persistent MCP session."""
+        """Close persistent MCP sessions and the dedicated Chrome browser."""
         errors = []
 
         for task, stop_event in (
@@ -127,6 +127,13 @@ class MCPManager:
         self._sqlite_ready = None
         self._sqlite_stop = None
         self.mcp_client.connections.pop("sqlite", None)
+
+        # Disconnecting MCP does not exit the independently launched Chrome.
+        # Attempt browser cleanup even if a session failed during shutdown.
+        try:
+            await close_chrome_debugger()
+        except BaseException as exc:
+            errors.append(exc)
 
         if errors:
             raise errors[0]

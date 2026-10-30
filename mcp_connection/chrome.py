@@ -73,7 +73,7 @@ async def ensure_chrome_debugger() -> None:
     Popen(
         [
             str(CHROME_BINARY),
-            "--headless",
+            # "--headless",
             "--remote-debugging-address=127.0.0.1",
             f"--remote-debugging-port={CHROME_DEBUG_PORT}",
             f"--user-data-dir={CHROME_DEBUG_PROFILE}",
