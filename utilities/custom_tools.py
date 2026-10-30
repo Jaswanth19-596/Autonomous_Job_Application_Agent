@@ -2,7 +2,8 @@
 from langchain.tools import tool
 from pydantic import BaseModel, Field, HttpUrl, field_validator, model_validator
 import asyncio, aio_pika
-
+from utilities.jobright import get_jobright_jobs
+from utilities.database_repository import DatabaseRepository
 
 
 
@@ -61,7 +62,9 @@ async def add_to_job_queue(job_urls: list[str]) -> dict:
         successfully queued.
     """
     # Replace with actual queue persistence logic.
-    queued_urls = [str(url) for url in job_urls]
+    repo = DatabaseRepository('jobs.db')
+    queued_urls = [str(url) for url in job_urls if not await repo.check_if_already_applied(str(url), str(url))]
+
 
     conn = await aio_pika.connect_robust("amqp://guest:guest@localhost/")
     channel = await conn.channel()

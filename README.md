@@ -2,6 +2,17 @@ OpenCode Go requests identify this application as `jobapplicationagent/0.1.0`
 and send the LangGraph conversation's `configurable.thread_id` in
 `x-opencode-session` on tool and structured-output calls.
 
+### Jobright search tool
+
+`agent.py` calls `get_jobright_jobs(count=10, position=0)` to get junior AI/ML
+jobs with the configured filters. The tool reads `JOBRIGHT_COOKIE` from `.env`
+and returns only database listing fields directly to the agent. It writes no
+files. The agent can pass returned `url` values to `add_to_job_queue`.
+For another page, increment `position` by `count`, not the filtered result length.
+`description` contains Jobright's job summary; missing optional fields are null.
+Entry level is requested through Jobright's `seniority: [2]` filter, with no local
+junior/senior keyword checks.
+
 `app.py` creates a new thread ID for each run. Set `JOB_AGENT_THREAD_ID` to the
 existing ID when continuing a conversation. LangGraph Studio and other graph
 callers must provide a stable `configurable.thread_id`; use a different ID for

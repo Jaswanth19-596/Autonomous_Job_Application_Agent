@@ -1,0 +1,135 @@
+"""Jobright search tool. Returns database fields directly to the agent."""
+
+import asyncio
+import os
+import re
+from pathlib import Path
+from typing import Annotated
+from urllib.parse import quote, urlsplit
+
+import httpx
+from dotenv import load_dotenv
+from langchain_core.tools import ToolException, tool
+from pydantic import Field
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+SEARCH_URL = "https://jobright.ai/swan/recommend/search"
+TOOL_TIMEOUT_SECONDS = 35
+FILTERS = {
+    "jobTitle": "AI Engineer, Machine Learning Engineer",
+    "jobTaxonomyList": [
+        {"taxonomyId": "00-00-00", "title": "AI Engineer"},
+        {"taxonomyId": "00-00-00", "title": "Machine Learning Engineer"},
+    ],
+    "country": "US",
+    "workModel": [1, 2, 3],
+    "jobTypes": [1],
+    "seniority": [2],
+    "daysAgo": 1,
+    "annualSalaryMinimum": 80000,
+    "excludeSecurityClearance": True,
+    "excludeUsCitizen": True,
+}
+
+
+def _session_cookie() -> str:
+    load_dotenv(PROJECT_ROOT / ".env")
+    cookie = re.sub(r"^Cookie:\s*", "", os.getenv("JOBRIGHT_COOKIE", "").strip(), flags=re.I)
+    if not cookie or any(part in cookie for part in ("\r", "\n", "…", "...")):
+        raise ToolException("Set a complete JOBRIGHT_COOKIE in .env.")
+    if "=" not in cookie:
+        cookie = f"SESSION_ID={cookie}"
+    if not re.search(r"(?:^|;\s*)SESSION_ID=[^;\s]+", cookie):
+        raise ToolException("JOBRIGHT_COOKIE must include a nonempty SESSION_ID.")
+    return cookie
+
+
+def _text(value) -> str | None:
+    return (value.strip() or None) if isinstance(value, str) else None
+
+
+def _http_url(value) -> str | None:
+    value = _text(value)
+    try:
+        url = urlsplit(value or "")
+        if url.scheme in {"http", "https"} and url.hostname and not url.username and not url.password:
+            return value
+    except ValueError:
+        pass
+    return None
+
+
+def jobright_records(entries: list) -> list[dict]:
+    records, seen = [], set()
+    for entry in entries:
+        if not isinstance(entry, dict) or not isinstance(entry.get("jobResult"), dict):
+            continue
+        job = entry["jobResult"]
+        if any(job.get(key) is True for key in (
+            "isDeleted", "isCitizenOnly", "isClearanceRequired",
+        )):
+            continue
+        if (job.get("countryCode") or "US").upper() != "US":
+            continue
+        apply_url = _http_url(job.get("applyLink")) or _http_url(job.get("originalUrl"))
+        job_id = _text(job.get("jobId"))
+        url = f"https://jobright.ai/jobs/info/{quote(job_id, safe='')}" if job_id else apply_url
+        if not url or url in seen or (apply_url and apply_url in seen):
+            continue
+        company = entry.get("companyResult") or {}
+        records.append({
+            "url": url,
+            "title": _text(job.get("jobTitle")),
+            "company_name": _text(company.get("companyName")),
+            "location": _text(job.get("jobLocation")),
+            "apply_url": apply_url,
+            "salary": _text(job.get("salaryDesc")),
+            "description": _text(job.get("jobSummary")),
+            "employment_level": _text(job.get("jobSeniority")),
+            "employment_type": _text(job.get("employmentType")),
+            "jobboard": "Jobright",
+        })
+        seen.update((url, apply_url))
+    return records
+
+
+@tool
+async def get_jobright_jobs(
+    count: Annotated[int, Field(ge=1, le=50)] = 10,
+    position: Annotated[int, Field(ge=0)] = 0,
+) -> list[dict]:
+    """Search AI/ML jobs with Jobright's entry-level filter and return database fields.
+
+    Returns only database listing fields, including url and apply_url. Does not
+    write files or queue jobs. Seniority is filtered by the API, not by local keywords.
+    count is the API page size; increment position by count for the next page.
+    """
+    params = {
+        "searchType": "job_title", "refresh": "true" if position == 0 else "false",
+        "count": count, "position": position, "sortCondition": 0,
+    }
+    cookie = _session_cookie()
+    try:
+        async with asyncio.timeout(30), httpx.AsyncClient(timeout=30) as client:
+            response = await client.post(
+                SEARCH_URL, params=params, json=FILTERS,
+                headers={"Cookie": cookie, "Accept": "application/json"},
+            )
+    except (TimeoutError, httpx.TimeoutException):
+        raise ToolException("Jobright search timed out. Try again.") from None
+    except httpx.RequestError:
+        raise ToolException("Could not connect to Jobright.") from None
+    if response.status_code in {401, 403}:
+        raise ToolException("Jobright rejected the session. Refresh JOBRIGHT_COOKIE.")
+    if not response.is_success:
+        raise ToolException(f"Jobright returned HTTP {response.status_code}.")
+    try:
+        payload = response.json()
+    except ValueError:
+        raise ToolException("Jobright returned a non-JSON response.") from None
+    if not isinstance(payload, dict) or payload.get("success") is not True:
+        raise ToolException("Jobright search failed. Check your session and try again.")
+    result = payload.get("result")
+    if not isinstance(result, dict) or not isinstance(result.get("jobList"), list):
+        raise ToolException("Jobright returned an unexpected response without a job list.")
+    return jobright_records(result["jobList"])
