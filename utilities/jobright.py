@@ -16,17 +16,20 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SEARCH_URL = "https://jobright.ai/swan/recommend/search"
 TOOL_TIMEOUT_SECONDS = 35
 FILTERS = {
-    "jobTitle": "AI Engineer, Machine Learning Engineer",
+    "jobTitle": "AI Engineer, ML Engineer, Software Engineer, Data Scientist, Agentic AI Engineer",
     "jobTaxonomyList": [
         {"taxonomyId": "00-00-00", "title": "AI Engineer"},
-        {"taxonomyId": "00-00-00", "title": "Machine Learning Engineer"},
+        {"taxonomyId": "00-00-00", "title": "ML Engineer"},
+        {"taxonomyId": "00-00-00", "title": "Software Engineer"},
+        {"taxonomyId": "00-00-00", "title": "Agentic AI Engineer"},
+        {"taxonomyId": "00-00-00", "title": "Data Scientist"},
     ],
     "country": "US",
     "workModel": [1, 2, 3],
     "jobTypes": [1],
     "seniority": [2],
     "daysAgo": 1,
-    "annualSalaryMinimum": 80000,
+    "annualSalaryMinimum": 60000,
     "excludeSecurityClearance": True,
     "excludeUsCitizen": True,
 }

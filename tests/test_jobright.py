@@ -127,13 +127,16 @@ class JobrightToolTests(unittest.IsolatedAsyncioTestCase):
             filters = json.loads(request.content)
             self.assertEqual(filters["seniority"], [2])
             self.assertEqual(filters["daysAgo"], 1)
-            self.assertEqual(filters["annualSalaryMinimum"], 80000)
+            self.assertEqual(filters["annualSalaryMinimum"], 60000)
             self.assertEqual(filters["workModel"], [1, 2, 3])
             self.assertEqual(filters["jobTypes"], [1])
             self.assertEqual(filters["country"], "US")
             self.assertTrue(filters["excludeSecurityClearance"])
             self.assertTrue(filters["excludeUsCitizen"])
-            self.assertEqual([item["title"] for item in filters["jobTaxonomyList"]], ["AI Engineer", "Machine Learning Engineer"])
+            self.assertEqual(
+                [item["title"] for item in filters["jobTaxonomyList"]],
+                ["AI Engineer", "ML Engineer", "Software Engineer", "Agentic AI Engineer", "Data Scientist"],
+            )
             return httpx.Response(200, json={"success": True, "result": {"jobList": [listing(jobTitle="AI Engineer")]}})
 
         result = await self.call_tool(handler, {"count": 20, "position": 40})
