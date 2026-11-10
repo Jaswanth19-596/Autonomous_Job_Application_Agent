@@ -29,7 +29,7 @@ from models.schemas import (
 from utilities.terminal_progress import log_node_stage, log_tool_calls
 from utilities.timing import Stopwatch
 from workflow_observability import await_with_progress
-from utilities.application_answers import create_application_answer_tool
+from utilities.custom_tools import application_answer_model, generate_application_answer
 from utilities.cover_letter import create_cover_letter_tool, create_cover_letter
 from utilities.form_fill import verified_fill
 from utilities.opencode import OPENCODE_USER_AGENT, opencode_session_headers
@@ -48,17 +48,6 @@ model = ChatOpenAI(
     timeout=120.0,
     max_retries=2,
     temperature = 0
-)
-
-application_answer_model = ChatOpenAI(
-    model="gpt-5.6-luna",
-    api_key=os.getenv("OPENCODE_API_KEY"),
-    base_url="https://opencode.ai/zen/go/v1",
-    default_headers={"User-Agent": OPENCODE_USER_AGENT},
-    use_responses_api=True,
-    timeout=120.0,
-    max_retries=2,
-    temperature = 0.3
 )
 
 mcp_manager = MCPManager()
@@ -103,11 +92,7 @@ async def get_custom_model_with_tools(
     elif "store_job_urls" in tool_list:
         tools.append(store_job_urls)
     if "application_answers" in tool_list:
-        if application_answer_source is None:
-            raise ValueError("Application-answer tools require workflow source context")
-        tools.append(create_application_answer_tool(
-            application_answer_model, application_answer_source
-        ))
+        tools.append(generate_application_answer)
     if "cover_letter" in tool_list:
         if application_answer_source is None:
             raise ValueError("Cover-letter tools require workflow source context")
@@ -165,6 +150,7 @@ def store_job_urls(job_urls: list[str]) -> list[str]:
 
 tools_by_name = {
     "store_job_urls": store_job_urls,
+    "generate_application_answer": generate_application_answer,
     # "get_applied_jobs": get_applied_jobs,
     # "get_pending_or_invalid_jobs": get_pending_or_invalid_jobs,
     "create_cover_letter": create_cover_letter,
@@ -240,70 +226,12 @@ async def tool_node(state, runtime: Runtime[AppContext]):
     log_tool_calls(origin_node, tool_calls)
 
     tool_messages = []
-    queue_update = {}
-    for tool_call in tool_calls:
-        tool_name = tool_call["name"]
-        tool_args = tool_call["args"]
-        tool_call_id = tool_call["id"]
 
-        if tool_name == "generate_application_answer":
-            tool = create_application_answer_tool(
-                application_answer_model, application_answer_source(state)
-            )
-        elif tool_name in {"create_cover_letter", "generate_cover_letter"}:
-            tool = create_cover_letter_tool(
-                application_answer_model, application_answer_source(state)
-            )
-        else:
-            tool = tools_by_name.get(tool_name)
-        if tool is None:
-            error = f"Unknown tool requested: {tool_name}"
-            logger.warning(error)
-            tool_messages.append(
-                ToolMessage(content=error, tool_call_id=tool_call_id, name=tool_name)
-            )
-            continue
+    coros = [run_tool_call(tool_call) for tool_call in tool_calls]
 
-        try:
-            tool_result = await await_with_progress(
-                node_name,
-                f"Running tool: {tool_name}",
-                asyncio.wait_for(
-                    verified_fill(tool_name, tool_args, tools_by_name)
-                    if tool_name in {"fill", "fill_form"}
-                    else tool.ainvoke(tool_args),
-                    timeout=60,
-                ),
-                show_progress=False,
-            )
-            tool_messages.append(
-            ToolMessage(
-                content=tool_result,
-                tool_call_id=tool_call_id,
-                name=tool_name,
-            )
-        )
-        except asyncio.TimeoutError:
-            tool_result = {"error": f"Tool {tool_name} timed out after 60 seconds"}
-            logger.exception("Tool %s timed out", tool_name)
-            tool_messages.append(
-                ToolMessage(
-                    content=tool_result,
-                    tool_call_id=tool_call_id,
-                    name=tool_name,
-                )
-            )
-        except Exception as exc:
-            logger.exception("Tool %s failed", tool_name)
-            tool_result = {"error": f"{type(exc).__name__}: {exc}"}
-            tool_messages.append(
-                ToolMessage(
-                    content=tool_result,
-                    tool_call_id=tool_call_id,
-                    name=tool_name,
-                )
-            )
+    tool_messages = await asyncio.gather(*coros)
 
+    
     if origin_node == "resolve_application_url":
         return {"resolve_application_url_messages": tool_messages}
     elif origin_node == "perform_login":
@@ -314,4 +242,52 @@ async def tool_node(state, runtime: Runtime[AppContext]):
         return {"submit_job_application_messages": tool_messages}
     elif origin_node == "verify_job_status":
         return {"verify_job_status_messages": tool_messages}
-    return {"messages": tool_messages, **queue_update}
+    return {"messages": tool_messages}
+
+
+
+
+
+async def run_tool_call(tool_call):
+        tool_name = tool_call["name"]
+        tool_args = tool_call["args"]
+        tool_call_id = tool_call["id"]
+
+        tool = tools_by_name.get(tool_name)
+
+        if tool is None:
+            error = f"Unknown tool requested: {tool_name}"
+            logger.warning(error)
+            return ToolMessage(
+                content = error,
+                tool_call_id = tool_call_id,
+                tool_name = tool_name
+            )
+
+        try:
+            tool_result = await await_with_progress(f'tool_call {tool_name}', 'Tool is executing', tool.ainvoke(tool_args))
+            
+            return ToolMessage(
+                content=tool_result,
+                tool_call_id=tool_call_id,
+                name=tool_name,
+            )
+        except asyncio.TimeoutError:
+            tool_result = {"error": f"Tool {tool_name} timed out after 60 seconds"}
+            logger.exception("Tool %s timed out", tool_name)
+            
+            return ToolMessage(
+                content=tool_result,
+                tool_call_id=tool_call_id,
+                name=tool_name,
+            )
+            
+        except Exception as exc:
+            logger.exception("Tool %s failed", tool_name)
+            tool_result = {"error": f"{type(exc).__name__}: {exc}"}
+            
+            return ToolMessage(
+                    content=tool_result,
+                    tool_call_id=tool_call_id,
+                    name=tool_name,
+                )

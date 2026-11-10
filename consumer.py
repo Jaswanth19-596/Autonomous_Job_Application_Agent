@@ -30,6 +30,7 @@ async def main():
                 print("Job Url: ", job_url)
                 await start_workflow(job_url=job_url)
                 await message.ack()
+                # break
     finally:
         try:
             await shutdown_mcp_tools()

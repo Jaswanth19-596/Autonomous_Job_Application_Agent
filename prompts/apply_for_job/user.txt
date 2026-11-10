@@ -13,6 +13,11 @@
 {projects}
 </projects>
 
+# Supporting experience
+<experiences>
+{experiences}
+</experiences>
+
 # User profile and saved answers
 <user_profile>
 {user_profile}

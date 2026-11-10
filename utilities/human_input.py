@@ -19,7 +19,7 @@ def timeout_update(state):
             "human_intervention_origin": origin,
             "timed_out_questions": [*attempted, key],
             f"{origin}_messages": [{"role": "user", "content": (
-                f"No human response arrived within 60 seconds for: {question}\n"
+                f"No human response arrived within 5 minutes for: {question}\n"
                 "Make your best reasonable inference using the profile, resume, saved answers, "
                 "and job context, then continue the application. This is an automatic fallback, "
                 "not a user-confirmed answer. Do not invent credentials or personal facts. "
@@ -34,6 +34,6 @@ def timeout_update(state):
             "human_intervention_origin": "update_job_status",
             "application_status": "Applied" if applied else "Not Applied",
             "is_applied": bool(applied),
-            "reason_for_not_applying": f"Human input timed out after 60 seconds; moving to next job. {question}",
+            "reason_for_not_applying": f"Human input timed out after 5 minutes; moving to next job. {question}",
         })
     return result

@@ -8,15 +8,17 @@ import logging
 from pathlib import Path
 
 from langgraph.types import Overwrite, interrupt
+from langgraph.errors import GraphInterrupt
 from pydantic import ValidationError
 
 from workflow_nodes.node_shared import (
-    application_answer_source,
+    visible_response_text,
     get_custom_model_with_tools,
     get_custom_structured_model,
 )
 from prompts import load_prompt
 from utilities.terminal_progress import log_node_stage
+from utilities.notifications import notify_human_input
 from workflow_observability import await_with_progress, trace_node
 from utilities.profile_memory import load_profile, question_context, recalled_answer, save_answer
 from utilities.jev import JevTokenLimitExceededException, use_jev
@@ -308,8 +310,18 @@ async def submit_job_application(state, runtime: Runtime[AppContext]):
         "job_url": state.get("actual_job_url")
     })
 
-    profile = load_profile()
     messages = state['submit_job_application_messages']
+
+    # Checkpoints may contain a prompt from before the current instructions changed.
+    # Refresh only this invocation's system instruction; preserve the saved dialogue.
+    messages = [
+        SystemMessage(content=load_prompt("apply_for_job/system.txt")),
+        *[
+            message for message in messages
+            if (message.get("role", message.get("type")) if isinstance(message, dict)
+                else message.type) != "system"
+        ],
+    ]
 
     # Temporary context window: preserve instructions/user input and recent tool exchanges.
     roles = [
@@ -327,7 +339,6 @@ async def submit_job_application(state, runtime: Runtime[AppContext]):
 
     model_with_tools = await get_custom_model_with_tools(
         ["chrome", "gmail", "application_answers"],
-        application_answer_source=application_answer_source(state, profile),
     )
     structured_model = get_custom_structured_model("job_application_model")
 
@@ -336,6 +347,18 @@ async def submit_job_application(state, runtime: Runtime[AppContext]):
         "Agent is filling the job application",
         model_with_tools.ainvoke(messages),
     )
+
+    action_summary = visible_response_text(response.content).strip()
+    if response.tool_calls and not action_summary:
+
+        tool_names = ", ".join(call["name"] for call in response.tool_calls)
+        action_summary = (
+            f"Next tools: {tool_names}. "
+            "The model did not provide an action explanation for this batch."
+        )
+    if action_summary:
+        log_node_stage(node_name, action_summary)
+        await append_run_event(state, runtime, node_name, action_summary)
 
     if response.tool_calls:
         logger.debug("SUBMIT_JOB_APPLICATION.tool_calls", extra={
@@ -697,11 +720,16 @@ async def human_in_the_loop(state, runtime: Runtime[AppContext]):
     node_name = "human_in_the_loop"
     log_node_stage(node_name, "Started — human intervention")
 
-    user_input = interrupt({
-        "prompt": f"{state['human_intervention_prompt']}",
-        "reason": f"{state['human_intervention_reason']}",
-        "timeout_seconds": 60,
-    })
+    try:
+        user_input = interrupt({
+            "prompt": f"{state['human_intervention_prompt']}",
+            "reason": f"{state['human_intervention_reason']}",
+            "timeout_seconds": 300,
+        })
+    except GraphInterrupt:
+        # Resuming returns from interrupt instead, so it does not notify again.
+        await asyncio.to_thread(notify_human_input, str(state['human_intervention_prompt']))
+        raise
 
     if isinstance(user_input, dict) and user_input.get("human_input_timed_out") is True:
         await append_run_event(state, runtime, node_name, "Human input timed out; continuing through the recovery flow.")

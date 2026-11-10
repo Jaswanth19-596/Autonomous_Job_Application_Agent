@@ -236,3 +236,110 @@ async def get_job_events(
         "events": events,
         "next_before_id": events[-1]["id"] if len(events) == limit else None,
     }
+
+
+load_dotenv()
+
+
+application_answer_model = ChatOpenAI(
+    model="gpt-5.6-luna",
+    api_key=os.getenv("OPENCODE_API_KEY"),
+    base_url="https://opencode.ai/zen/go/v1",
+    default_headers={"User-Agent": OPENCODE_USER_AGENT},
+    use_responses_api=True,
+    timeout=120.0,
+    max_retries=2,
+    temperature = 0.3
+)
+
+
+class ApplicationAnswer(BaseModel):
+    status: Literal["answered", "needs_user_input"]
+    answer: str = Field(description="Ready-to-fill text, or empty if unsupported.")
+    evidence: list[str] = Field(description="Specific supplied facts supporting the answer.")
+    missing_information: list[str]
+
+    @model_validator(mode="after")
+    def validate_answer(self):
+        if self.status == "answered":
+            if not self.answer.strip() or not self.evidence or self.missing_information:
+                raise ValueError("An answered question requires text, evidence, and no missing information")
+        elif self.answer or not self.missing_information:
+            raise ValueError("Unsupported answers must be empty and identify missing information")
+        return self
+
+
+@tool
+async def generate_application_answer(
+    question: str,
+    customized_resume: str,
+    job_details: dict[str, Any],
+    config: RunnableConfig,
+    user_profile: dict[str, Any] | None = None,
+    application_answers: dict[str, Any] | None = None,
+    projects: str = "",
+    experiences: str = "",
+    additional_context: str = "",
+    answer_options: list[str] | None = None,
+    max_words: int | None = None,
+    max_characters: int | None = None,
+) -> str:
+    """Draft a truthful application answer customized to the supplied resume and job.
+
+    Pass the exact question, full customized resume, job details, and relevant
+    profile, saved answers, project or experience facts from the conversation.
+    Include visible options and length limits. No source data is attached automatically.
+    Returns JSON: status, answer, evidence, missing_information. Fill only an
+    answered result; needs_user_input identifies missing facts. Never submits forms.
+    """
+    if not question.strip():
+        raise ValueError("question must not be blank")
+    if not customized_resume.strip():
+        raise ValueError("customized_resume must not be blank")
+    for limit in (max_words, max_characters):
+        if limit is not None and limit < 1:
+            raise ValueError("Answer limits must be positive")
+    context = dict(
+        question=question,
+        job_details=job_details,
+        user_profile=user_profile,
+        customized_resume=customized_resume,
+        application_answers=application_answers or (user_profile or {}).get("application_answers", {}),
+        projects=projects,
+        experiences=experiences,
+        additional_context=additional_context, answer_options=answer_options,
+        max_words=max_words, max_characters=max_characters,
+    )
+    generator = application_answer_model.with_structured_output(
+        ApplicationAnswer, method="function_calling", tool_choice="ApplicationAnswer",
+        extra_headers=opencode_session_headers(config),
+    )
+    messages = [
+        {"role": "system", "content": load_prompt("application_answer/system.txt")},
+        {"role": "user", "content": json.dumps(context, ensure_ascii=False)},
+    ]
+    # Some compatible providers can omit the tool call even when required.
+    # Retry once without treating a generation failure as missing user facts.
+    for attempt in range(2):
+        result = await generator.ainvoke(messages, config=config)
+        if result is not None:
+            break
+        if attempt == 0:
+            messages = [*messages, {
+                "role": "user",
+                "content": "Return your answer by calling the ApplicationAnswer tool exactly once.",
+            }]
+    if result is None:
+        return json.dumps({
+            "error": "The answer model returned no ApplicationAnswer after two attempts. "
+            "No answer was generated; do not fill the field with this error message.",
+        })
+    result = ApplicationAnswer.model_validate(result)
+    if result.status == "answered":
+        if max_words is not None and len(result.answer.split()) > max_words:
+            raise ValueError("Generated answer exceeds max_words; retry with a shorter answer")
+        if max_characters is not None and len(result.answer) > max_characters:
+            raise ValueError("Generated answer exceeds max_characters; retry with a shorter answer")
+        if answer_options and result.answer not in answer_options:
+            raise ValueError("Generated answer does not match an available option")
+    return result.model_dump_json()

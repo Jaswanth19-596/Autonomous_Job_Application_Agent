@@ -363,7 +363,7 @@ async def customize_resume(state, runtime: Runtime[AppContext]):
     # from disk instead of silently omitting them when resuming customization.
     experiences = state.get("experiences")
     if not experiences:
-        experiences_dir = Path(__file__).resolve().parent / "user/experience"
+        experiences_dir = Path(__file__).resolve().parents[1] / "user/experience"
         experiences = "\n\n".join(
             f"# {path.relative_to(experiences_dir)}\n\n{path.read_text(encoding='utf-8')}"
             for path in sorted(experiences_dir.rglob("*.md")) if path.is_file()
@@ -415,6 +415,7 @@ async def customize_resume(state, runtime: Runtime[AppContext]):
                 job_details=json.dumps(job_details, default=str),
                 customized_resume=latex_source,
                 projects=json.dumps(projects, default=str),
+                experiences=experiences,
             ))
         ],
         "resolve_application_url_messages": [

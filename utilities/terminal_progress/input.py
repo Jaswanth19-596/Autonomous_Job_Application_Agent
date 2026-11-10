@@ -6,7 +6,7 @@ import select
 import sys
 import time
 
-HUMAN_INPUT_TIMEOUT_SECONDS = 60
+HUMAN_INPUT_TIMEOUT_SECONDS = 300
 TIMEOUT_RESPONSE = {"human_input_timed_out": True}
 
 
