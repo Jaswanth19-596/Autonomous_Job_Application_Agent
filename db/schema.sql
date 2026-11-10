@@ -43,7 +43,19 @@ CREATE TABLE run_events (
     company_name TEXT NOT NULL DEFAULT 'not extracted',
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE users
+(
+    user_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL
+);
+CREATE TABLE banned_companies
+(
+    user_id INTEGER NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    company_name TEXT NOT NULL,
+    PRIMARY KEY(user_id, company_name)
+);
 -- Dbmate schema migrations
 INSERT INTO "schema_migrations" (version) VALUES
   ('20261023065330'),
-  ('20261025075509');
+  ('20261025075509'),
+  ('20261106114107');

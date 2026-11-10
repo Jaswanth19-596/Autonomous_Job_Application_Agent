@@ -15,6 +15,68 @@ class DatabaseRepository:
     def __init__(self, db_path):
         self.db_path = db_path
 
+        # inside DatabaseRepository (replaces your commented-out stub)
+    async def get_user_profile(self, user_id: int) -> dict | None:
+        async with aiosqlite.connect(self.db_path) as conn:
+            conn.row_factory = aiosqlite.Row
+            cursor = await conn.execute(
+                "SELECT user_id, name FROM users WHERE user_id = ?",
+                (user_id,),
+            )
+            user = await cursor.fetchone()
+            if user is None:
+                return None
+
+            cursor = await conn.execute(
+                "SELECT company_name FROM banned_companies WHERE user_id = ? ORDER BY company_name",
+                (user_id,),
+            )
+            banned = await cursor.fetchall()
+
+        return {
+            "user_id": user["user_id"],
+            "name": user["name"],
+            "banned_companies": [row["company_name"] for row in banned],
+        }
+
+
+    async def update_user_name(self, user_id: int, name: str) -> bool:
+        async with aiosqlite.connect(self.db_path) as conn:
+            cursor = await conn.execute(
+                "UPDATE users SET name = ? WHERE user_id = ?",
+                (name, user_id),
+            )
+            await conn.commit()
+        return cursor.rowcount == 1
+
+    async def ban_company(self, user_id: int, company_name: str):
+        async with aiosqlite.connect(self.db_path) as conn:
+            await conn.execute("PRAGMA foreign_keys = ON")
+            await conn.execute(
+                "INSERT OR IGNORE INTO banned_companies (user_id, company_name) VALUES (?, ?)",
+                (user_id, company_name.strip().lower()),
+            )
+            await conn.commit()
+
+    async def unban_company(self, user_id: int, company_name: str):
+        async with aiosqlite.connect(self.db_path) as conn:
+            await conn.execute(
+                "DELETE FROM banned_companies WHERE user_id = ? AND company_name = ?",
+                (user_id, company_name.strip().lower()),
+            )
+            await conn.commit()
+
+        # inside DatabaseRepository
+    async def get_banned_companies(self, user_id: int) -> list[str]:
+        async with aiosqlite.connect(self.db_path) as conn:
+            cursor = await conn.execute(
+                "SELECT company_name FROM banned_companies WHERE user_id = ? ORDER BY company_name",
+                (user_id,),
+            )
+            rows = await cursor.fetchall()
+        return [row[0] for row in rows]
+
+
     async def insert(self, record: dict) -> int:
 
         columns = [k for k, v in record.items()]
