@@ -22,7 +22,7 @@ from utilities.notifications import notify_human_input
 from workflow_observability import await_with_progress, trace_node
 from utilities.profile_memory import load_profile, question_context, recalled_answer, save_answer
 from utilities.jev import JevTokenLimitExceededException, use_jev
-from langchain_core.messages import SystemMessage, HumanMessage
+from langchain_core.messages import SystemMessage, HumanMessage, convert_to_messages
 from custom_exceptions.exceptions import StructuredOutputError
 from langgraph.runtime import Runtime
 from utilities.contexts import AppContext
@@ -149,10 +149,7 @@ async def resolve_application_url(state, runtime: Runtime[AppContext]):
         "resolution_phase": "SUCCESS",
         "actual_job_url": result.actual_job_url,
         "submit_job_application_messages": [
-            {
-                "role": "user",
-                "content": f"The Actual Job URL is : {result.actual_job_url}\n",
-            }
+            HumanMessage(content=f"The Actual Job URL is : {result.actual_job_url}\n")
         ],
         "perform_login_messages": [
             {
@@ -273,10 +270,8 @@ async def perform_login(state, runtime: Runtime[AppContext]):
                 "content": structured_response.message,
                 }
             ] if state['login_return_node'] == 'resolve_application_url' else []),
-            "submit_job_application_messages": ([{
-                "role": "user",
-                "content": structured_response.message,
-                }
+            "submit_job_application_messages": ([
+                HumanMessage(content=structured_response.message)
             ] if state['login_return_node'] == 'submit_job_application' else [])
 
             ,
@@ -302,6 +297,15 @@ async def perform_login(state, runtime: Runtime[AppContext]):
             "human_intervention_origin": "perform_login",
         }
 
+
+def remove_snapshots(messages, keep_last=2):
+    PLACEHOLDER = "[Older page snapshot removed. Use the latest snapshot for current uids.]"
+    snap_idx = [i for i, m in enumerate(messages)
+                if m.type == "tool" and m.name == "take_snapshot"]
+    stale = set(snap_idx[:-keep_last]) if keep_last else set(snap_idx)
+    return [m.model_copy(update={"content": PLACEHOLDER}) if i in stale else m
+            for i, m in enumerate(messages)]
+
 @trace_node
 async def submit_job_application(state, runtime: Runtime[AppContext]):
     await append_run_event(state, runtime, "submit_job_application", "Completing the job application.")
@@ -310,7 +314,8 @@ async def submit_job_application(state, runtime: Runtime[AppContext]):
         "job_url": state.get("actual_job_url")
     })
 
-    messages = state['submit_job_application_messages']
+    # Normalize older checkpoints before accessing message attributes.
+    messages = convert_to_messages(state['submit_job_application_messages'])
 
     # Checkpoints may contain a prompt from before the current instructions changed.
     # Refresh only this invocation's system instruction; preserve the saved dialogue.
@@ -318,24 +323,11 @@ async def submit_job_application(state, runtime: Runtime[AppContext]):
         SystemMessage(content=load_prompt("apply_for_job/system.txt")),
         *[
             message for message in messages
-            if (message.get("role", message.get("type")) if isinstance(message, dict)
-                else message.type) != "system"
+            if message.type != "system"
         ],
     ]
 
-    # Temporary context window: preserve instructions/user input and recent tool exchanges.
-    roles = [
-        message.get("role", message.get("type")) if isinstance(message, dict)
-        else message.type
-        for message in messages
-    ]
-    start = max(0, len(messages) - 20)
-    while start > 0 and roles[start] == "tool":
-        start -= 1  # Keep the assistant call with all of its tool results.
-    messages = [
-        message for i, message in enumerate(messages)
-        if i < 2 or i >= start or roles[i] in {"system", "developer", "human", "user"}
-    ]
+    redacted_messages = remove_snapshots(messages)    
 
     model_with_tools = await get_custom_model_with_tools(
         ["chrome", "gmail", "application_answers"],
@@ -345,7 +337,7 @@ async def submit_job_application(state, runtime: Runtime[AppContext]):
     response = await await_with_progress(
         node_name,
         "Agent is filling the job application",
-        model_with_tools.ainvoke(messages),
+        model_with_tools.ainvoke(redacted_messages),
     )
 
     action_summary = visible_response_text(response.content).strip()
@@ -405,14 +397,11 @@ async def submit_job_application(state, runtime: Runtime[AppContext]):
                 f"{'.'.join(map(str, item['loc']))}: {item['msg']}"
                 for item in error.errors(include_input=False, include_url=False)
             )
-            structured_messages = [*structured_messages, {
-                "role": "user",
-                "content": (
-                    f"The structured output failed validation: {issues}. "
-                    "Return a corrected result using the browsing evidence above. "
-                    "Call the ApplicationResult tool with the result as its arguments."
-                ),
-            }]
+            structured_messages.append(HumanMessage(content=(
+                f"The structured output failed validation: {issues}. "
+                "Return a corrected result using the browsing evidence above. "
+                "Call the ApplicationResult tool with the result as its arguments."
+            )))
 
     if structured_response is None:
         logger.error(f"SUBMIT_JOB_APPLICATION.structured_output.missing", extra={"job_url": state.get("job_url")})

@@ -3,6 +3,7 @@
 from operator import add
 from typing import Annotated, Literal
 
+from langchain_core.messages import BaseMessage
 from langgraph.graph.message import MessagesState
 
 from models.schemas import JobDetailsModel
@@ -14,7 +15,7 @@ def replace_messages(_existing: list[dict], replacement: list[dict]) -> list[dic
 
 
 class MyState(MessagesState):
-    submit_job_application_messages: Annotated[list[dict], add] = []
+    submit_job_application_messages: Annotated[list[BaseMessage], add] = []
     is_job_valid_messages: Annotated[list[dict], add] = []
     resolve_application_url_messages: Annotated[list[dict], add] = []
     perform_login_messages: Annotated[list[dict], add] = []
