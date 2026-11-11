@@ -27,7 +27,6 @@ from models.schemas import (
     ValidJobOrNotDecision,
 )
 from utilities.terminal_progress import log_node_stage, log_tool_calls
-from utilities.timing import Stopwatch
 from workflow_observability import await_with_progress
 from utilities.custom_tools import application_answer_model, generate_application_answer
 from utilities.cover_letter import create_cover_letter_tool, create_cover_letter
@@ -205,7 +204,6 @@ def is_http_job_url(value: str) -> bool:
 
 async def tool_node(state, runtime: Runtime[AppContext]):
     await append_run_event(state, runtime, "tool_node", "Executing tools for the current application stage.")
-    node_timer = Stopwatch()
     origin_node = state.get("tool_call_origin", "unknown_node")
     node_name = f"{origin_node} → tool_node"
     log_node_stage(node_name, "Started — executing tools")

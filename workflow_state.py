@@ -69,11 +69,6 @@ class MyState(MessagesState):
     human_intervention_origin: str = ""
     human_response: str = ""
 
-    # End-to-end wall time, including retries and human intervention.
-
-    # Stable identity shared by all LangSmith trace segments for this job.
-    metrics_job_id: str | None = None
-
     # Application completed fields
     validation_phase : Literal["NEEDS_TOOLS", "ELIGIBLE", "NOT_ELIGIBLE", "END"] = "ELIGIBLE"
     verification_phase : Literal["NEEDS_TOOLS", "APPLIED", "NOT_APPLIED", "END"] = "NOT_APPLIED"

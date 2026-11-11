@@ -219,7 +219,7 @@ def trace_node_progress(function):
 
 @contextmanager
 def activity_status(node_name: str, activity: str, *, enabled: bool = True):
-    """Show a spinner while the caller owns execution and timing."""
+    """Show a spinner while the caller owns execution."""
     if enabled:
         with console.status(
             f"[bold yellow]◌ {node_name}[/bold yellow] [dim]— {activity}[/dim]",
@@ -235,9 +235,9 @@ def show_activity_started(node_name: str, activity: str) -> None:
     _print_progress(f"[{node_name}] Starting: {activity}")
 
 
-def show_activity_finished(node_name: str, activity: str, elapsed_seconds: float) -> None:
-    _print_progress(f"[{node_name}] Finished: {activity} ({elapsed_seconds:.1f}s)")
+def show_activity_finished(node_name: str, activity: str) -> None:
+    _print_progress(f"[{node_name}] Finished: {activity}")
 
 
-def show_activity_failed(node_name: str, activity: str, elapsed_seconds: float, error: Exception) -> None:
-    _print_progress(f"[{node_name}] Failed: {activity} ({elapsed_seconds:.1f}s) — {type(error).__name__}: {error}")
+def show_activity_failed(node_name: str, activity: str, error: Exception) -> None:
+    _print_progress(f"[{node_name}] Failed: {activity} — {type(error).__name__}: {error}")

@@ -327,8 +327,7 @@ async def submit_job_application(state, runtime: Runtime[AppContext]):
         ],
     ]
 
-    redacted_messages = remove_snapshots(messages)    
-
+    redacted_messages = remove_snapshots(messages)
     model_with_tools = await get_custom_model_with_tools(
         ["chrome", "gmail", "application_answers"],
     )

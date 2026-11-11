@@ -11,7 +11,6 @@ from utilities.terminal_progress import (
     show_activity_started,
     trace_node_progress,
 )
-from utilities.timing import Stopwatch
 from langgraph.config import get_config
 from structlog.contextvars import bound_contextvars
 
@@ -60,23 +59,22 @@ def bind_data_to_logs(function):
 
 
 async def await_with_progress(node_name, activity, awaitable, *, show_progress=True):
-    """Coordinate execution, elapsed-time measurement, and terminal presentation."""
-    timer = Stopwatch()
+    """Coordinate execution and terminal presentation."""
     if show_progress:
         show_activity_started(node_name, activity)
     try:
         with activity_status(node_name, activity, enabled=show_progress):
             result = await awaitable
     except Exception as exc:
-        show_activity_failed(node_name, activity, timer.elapsed_seconds, exc)
+        show_activity_failed(node_name, activity, exc)
         raise
     if show_progress:
-        show_activity_finished(node_name, activity, timer.elapsed_seconds)
+        show_activity_finished(node_name, activity)
     return result
 
 
 def finish_application_tracking(state, outcome, *, workbook_path=None, workbook_updates=None):
-    """Persist business status only; trace metrics are imported separately."""
+    """Persist business status and report the application outcome."""
     if workbook_path is not None and workbook_updates:
         from pathlib import Path
         from workbook.jobs_workbook import update_job_row

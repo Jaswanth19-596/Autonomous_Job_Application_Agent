@@ -20,47 +20,7 @@ each new conversation. IDs must contain printable ASCII characters without
 spaces. Direct callers of the model factories in `nodes.py` can pass
 `config={"configurable": {"thread_id": "your-conversation-id"}}` explicitly.
 
-### Metrics from LangSmith
-
-The CLI runner splits execution after job dispatch and browser cleanup, attaching
-`job_id` to each job's top-level run. Human resumes keep the
-same job identity and create another trace. Nodes no longer accumulate counters,
-estimate model prices, or write metric columns into workbooks.
-
-`utilities/langsmith_metrics.py` fetches roots by job metadata, then fetches all
-runs by trace ID. It groups descendants under their direct root child (the graph
-node), counts LLM/tool runs, and stores tokens, cost, start/end timestamps,
-execution status, and errors. Any child error marks the node aggregate as `error`,
-even if a later retry succeeds. Missing usage/cost remains SQL `NULL`.
-
-Metrics live in SQLite at `data/application_metrics.db`; override with
-`JOB_AGENT_METRICS_DB`. `application_metrics` has one row per `(job_id, node_name)`;
-`jobs` stores the root-total cost. This jobs table is a metrics summary; business
-job details and status remain in the existing workbook. Refreshes replace each
-job's rows in a single transaction, so importing again does not double-count.
-
-Enable LangSmith tracing and configure its API key as usual. Project selection is
-`LANGSMITH_PROJECT`, then `LANGCHAIN_PROJECT`, then `JobApplicationAgent`.
-After each job segment the runner flushes traces, retries for a stable snapshot,
-and imports metrics in a worker thread. Import errors are logged and saved in
-`pending_metrics`; they never fail an application. Retry pending work with:
-
-```bash
-uv run python -m scripts.collect_metrics
-uv run python -m scripts.collect_metrics --job-id JOB_ID
-```
-
-Collect before your LangSmith retention window expires. Two stable snapshots
-reduce upload races but cannot guarantee that delayed pricing has finished;
-rerun the job import to refresh unknown costs. Refreshing after traces expire
-cannot reconstruct expired history. Automatic boundaries apply to `app.py`;
-Studio/direct graph callers must use `invoke_job_segments` with the same
-`interrupt_after` boundaries to get automatic per-job collection.
-
-The explicit one-time reset is `uv run python -m scripts.reset_metrics`. It clears
-metric values in local `data/*.xlsx` workbooks, legacy
-checkpoint metric fields, dedicated metric logs, and the metrics database. It
-preserves job records and LangSmith source traces. Do not run it during a job.
+### Application logging
 
 Application logging and terminal progress remain independent. `JOB_AGENT_LOG_LEVEL`
 controls file logging; `JOB_AGENT_VERBOSE_TOOL_LOGS` controls terminal tool panels.
