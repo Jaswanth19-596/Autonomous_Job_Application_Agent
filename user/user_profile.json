@@ -739,6 +739,14 @@
       "context": "https://paypal.eightfold.ai/careers/job/274922421821",
       "source": "user",
       "updated_at": "2026-11-19T09:33:30.002095+00:00"
+    },
+    "34479b9f0e6aeb070d97c3b0e6d04a44a44e231c4e167d2aa026ef5ab1cba388": {
+      "question": "Where did you complete your undergraduate degree?",
+      "answer": "Tirumala Engineering College",
+      "scope": "job",
+      "context": "https://jobright.ai/jobs/info/6aa1831c500b01124c77cf23",
+      "source": "user",
+      "updated_at": "2026-11-20T08:40:53.591762+00:00"
     }
   }
 }
