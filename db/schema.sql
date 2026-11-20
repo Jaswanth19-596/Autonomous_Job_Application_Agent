@@ -54,8 +54,29 @@ CREATE TABLE banned_companies
     company_name TEXT NOT NULL,
     PRIMARY KEY(user_id, company_name)
 );
+CREATE TABLE facts
+(
+    user_id INTEGER NOT NULL DEFAULT 1,
+    job_board TEXT NOT NULL DEFAULT 'global',
+    fact_key TEXT NOT NULL,
+    fact_value TEXT NOT NULL,
+    source TEXT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TRIGGER facts_updated_at
+AFTER UPDATE ON facts
+FOR EACH ROW
+WHEN NEW.updated_at = OLD.updated_at
+     AND NEW.updated_at <> CURRENT_TIMESTAMP
+BEGIN
+    UPDATE job_applications
+    SET updated_at = CURRENT_TIMESTAMP
+    WHERE id = NEW.id;
+END;
 -- Dbmate schema migrations
 INSERT INTO "schema_migrations" (version) VALUES
   ('20261023065330'),
   ('20261025075509'),
-  ('20261106114107');
+  ('20261106114107'),
+  ('20261112092550');
