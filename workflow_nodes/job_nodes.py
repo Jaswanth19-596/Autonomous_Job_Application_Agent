@@ -25,7 +25,7 @@ from utilities.jev import use_jev
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
 from pydantic import ValidationError
 from custom_exceptions.exceptions import StructuredOutputError
-from utilities.database_repository import DatabaseRepository
+from db.repositories.database_repository import DatabaseRepository
 from langgraph.runtime import Runtime
 from utilities.mapper import to_database_record
 from langgraph.runtime import Runtime
@@ -41,7 +41,7 @@ async def is_job_valid(state, runtime: Runtime[AppContext]):
     node_name = "is_job_valid"
     log_node_stage(node_name, "Started — connecting to browser tools")
 
-    repo = runtime.context.repo
+    repo = runtime.context.job_applications_repo
 
     # Check if job URL already exists in applied_jobs.xlsx
     is_already_applied =  await repo.check_if_already_applied(state['job_url'], state['actual_job_url'])
@@ -313,7 +313,7 @@ async def extract_job_details(state, runtime: Runtime[AppContext]):
     log_node_stage(node_name, "Completed — job details extracted")
     logger.debug("Extracted job details: %s", job_details)
 
-    repo = runtime.context.repo
+    repo = runtime.context.database_repo
     record = to_database_record(job_details)
 
     await repo.update(state['job_id'], record)

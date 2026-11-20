@@ -6,10 +6,16 @@ from workflow_nodes.node_shared import (
     get_custom_model_with_tools,
     get_custom_structured_model,
 )
-from utilities.custom_tools import add_to_job_queue, ban_company, unban_company, update_user_name, get_banned_companies, get_job_status, get_job_events
-from utilities.jobright import TOOL_TIMEOUT_SECONDS as JOBRIGHT_TOOL_TIMEOUT, get_jobright_jobs
+from utilities.custom_tools import add_to_job_queue, ban_company, unban_company, update_user_name, get_banned_companies, get_job_status, get_job_events, create_jobright_tool
+
 import os
 from dotenv import load_dotenv
+from mcp_connection.mcp_manager import MCPManager
+from utilities.opencode import OPENCODE_USER_AGENT, opencode_session_headers
+from langchain_openai import ChatOpenAI
+from db.repositories.database_repository import DatabaseRepository
+from config import filters, search_url
+from service_layer.jobright_service import JobRightService
 
 load_dotenv()
 
@@ -64,10 +70,6 @@ class ChatAgent:
 
 
 
-from mcp_connection.mcp_manager import MCPManager
-from utilities.opencode import OPENCODE_USER_AGENT, opencode_session_headers
-from langchain_openai import ChatOpenAI
-from utilities.database_repository import DatabaseRepository
 async def main():
 
     db = DatabaseRepository('jobs.db')
@@ -83,6 +85,14 @@ async def main():
         User Details: {user_profile['name'], user_profile['banned_companies']}
 
     """
+
+
+
+    
+    jobright_service = JobRightService(search_url, filters)
+    get_jobright_jobs = create_jobright_tool(jobright_service)
+
+
 
     mcp_manager = MCPManager()
     mcp_tools = await mcp_manager.start(['sqlite'])

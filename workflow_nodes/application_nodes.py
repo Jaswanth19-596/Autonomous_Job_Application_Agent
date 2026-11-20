@@ -624,7 +624,7 @@ async def update_job_status(state, runtime: Runtime[AppContext]):
     """Persist the final application status and record its outcome."""
     await append_run_event(state, runtime, "update_job_status", "Saving the application outcome.")
 
-    repo = runtime.context.repo
+    repo = runtime.context.job_applications_repo
 
     from workflow_observability import finish_application_tracking
     

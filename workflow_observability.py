@@ -88,7 +88,7 @@ async def append_run_event(state, runtime, node_name, event):
     details = state.get("job_details") or {}
     if hasattr(details, "model_dump"):
         details = details.model_dump()
-    await runtime.context.repo.add_event(
+    await runtime.context.database_repo.add_event(
         job_id=state["job_id"],
         node_name=node_name,
         event=event,

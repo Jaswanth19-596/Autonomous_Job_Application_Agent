@@ -1,0 +1,16 @@
+jobright:
+  search_url: 'https://jobright.ai/swan/recommend/search'
+
+  filters:
+    jobTaxonomyList:
+      - taxonomyId: '00-00-00'
+        title: 'AI Engineer'
+      - taxonomyId: '00-00-00'
+        title: 'ML Engineer'
+
+    country: 'US'
+    workModel: [1, 2, 3]
+    jobTypes: [1]
+    seniority: [2]
+    daysAgo: 1
+    annualSalaryMinimum: 60000

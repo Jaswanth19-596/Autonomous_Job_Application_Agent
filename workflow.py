@@ -137,7 +137,7 @@ graph.add_conditional_edges("human_in_the_loop", lambda state: state.get("human_
 
 
 from utilities.contexts import AppContext
-from utilities.database_repository import DatabaseRepository
+from db.repositories.job_applications_repository import JobApplicationsRepository
 
 
 async def start_workflow(job_url: str):
