@@ -1,0 +1,6861 @@
+[
+  {
+    "test": "A",
+    "timestamp_utc": "2026-11-20T07:19:23.462907+00:00",
+    "params": {
+      "searchType": "job_title",
+      "refresh": "true",
+      "count": 20,
+      "position": 0,
+      "sortCondition": 0
+    },
+    "body": {
+      "jobTitle": "AI Engineer, ML Engineer, Software Engineer, Data Scientist, Agentic AI Engineer",
+      "jobTaxonomyList": [
+        {
+          "taxonomyId": "00-00-00",
+          "title": "AI Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "ML Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Software Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Agentic AI Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Data Scientist"
+        }
+      ],
+      "country": "US",
+      "workModel": [
+        1,
+        2,
+        3
+      ],
+      "jobTypes": [
+        1
+      ],
+      "seniority": [
+        2
+      ],
+      "daysAgo": 1,
+      "annualSalaryMinimum": 60000,
+      "excludeSecurityClearance": true,
+      "excludeUsCitizen": true
+    },
+    "http_status": 200,
+    "accepted": true,
+    "returned_count": 20,
+    "jobs": [
+      {
+        "rank": 1,
+        "job_id": "6afcd98c94232f5ac42d2b40",
+        "title": "Associate, AI Engineer",
+        "company": "KPMG US",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Machine Learning & AI",
+              "third_cat": "AI Engineer",
+              "id": "01-06-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 2,
+        "job_id": "6aa1831c500b01124c77cf23",
+        "title": "Forward Deployed AI Engineer",
+        "company": "Bertram Capital",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 3,
+        "job_id": "6aeb6a9082f0ac0774439850",
+        "title": "Junior AI and Automation Engineer",
+        "company": "Myriad360",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Machine Learning & AI",
+              "third_cat": "AI Engineer",
+              "id": "01-06-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Electrical and Controls Engineering",
+            "Automation Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 4,
+        "job_id": "6aff1bb8b88323bd981bb8cd",
+        "title": "AI Engineer",
+        "company": "BeaconFire Inc.",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Java Engineer",
+              "id": "01-01-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 5,
+        "job_id": "6affc9f36f4ca73dfeb46947",
+        "title": "Engineer, Software I",
+        "company": "Rise Internet",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "IT Solutions Architect"
+          ]
+        }
+      },
+      {
+        "rank": 6,
+        "job_id": "6aff9dc8dd029d798066ddf1",
+        "title": "Software Engineer (AI Agents)",
+        "company": "Molex",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 7,
+        "job_id": "6aff41cac1c02a9acd80a488",
+        "title": "Junior Software Engineer",
+        "company": "Quevera",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 8,
+        "job_id": "6adf9e6d9a8c91d5c3587547",
+        "title": "Software Engineer, Inference",
+        "company": "CoreWeave",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Machine Learning & AI",
+              "third_cat": "Machine Learning, Model Training and Inference",
+              "id": "01-06-06"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 9,
+        "job_id": "6aff31c2c1c02a9acd809b91",
+        "title": "AI Engineer \u2013 Backend",
+        "company": "BeaconFire Inc.",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 10,
+        "job_id": "6aff0744c1c02a9acd807e5e",
+        "title": "Associate Software Engineer",
+        "company": "FedPoint",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 11,
+        "job_id": "6aa87c032ed333b4ea5cfc96",
+        "title": "Software Engineer, Applied Emerging Talent (2027)",
+        "company": "OpenAI",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Full Stack Engineer",
+              "id": "01-01-07"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 12,
+        "job_id": "6aff578572b9be3685290bf3",
+        "title": "Data Scientist I",
+        "company": "Qlarant",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Data & Analytics",
+              "third_cat": "Data Scientist",
+              "id": "01-08-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Data Analysis",
+            "Data Scientist"
+          ]
+        }
+      },
+      {
+        "rank": 13,
+        "job_id": "694363b194730b7398767863",
+        "title": "Software Engineer III, AI/ML, Google Cloud AI",
+        "company": "Google",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "C/C++ Engineer",
+              "id": "01-01-05"
+            },
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Machine Learning & AI",
+              "third_cat": "Machine Learning Engineer",
+              "id": "01-06-01"
+            },
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Python Engineer",
+              "id": "01-01-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 14,
+        "job_id": "6af5df328cc703bba47ad903",
+        "title": "Java Software Engineer",
+        "company": "BeaconFire Inc.",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Java Engineer",
+              "id": "01-01-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Java Developer"
+          ]
+        }
+      },
+      {
+        "rank": 15,
+        "job_id": "6aff42d772b9be368529015b",
+        "title": "Associate Software Engineer, Early Career",
+        "company": "Viasat",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Embedded Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 16,
+        "job_id": "6affdfc41126e09fee092acf",
+        "title": "Software Development Engineer-1",
+        "company": "Ericsson",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "System Reliability & Security",
+              "third_cat": "DevOps",
+              "id": "01-04-08"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Cloud Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 17,
+        "job_id": "6ac57dec4ac55253f5d770a8",
+        "title": "Junior Software Engineer",
+        "company": "Waites",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Python Engineer",
+              "id": "01-01-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 18,
+        "job_id": "6aff7a21c1c02a9acd80c600",
+        "title": "Early Career - Software Engineer",
+        "company": "Dice",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Frontend/Mobile/Game",
+              "third_cat": "Android Developer",
+              "id": "01-02-05"
+            },
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 19,
+        "job_id": "6afdd935f3e7976cc6109508",
+        "title": "Associate Data Engineer, AI Data Products",
+        "company": "Lincoln Financial",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Data & Analytics",
+              "third_cat": "Data Engineer",
+              "id": "01-08-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Data Engineering",
+            "Data Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 20,
+        "job_id": "6aff2e48c1c02a9acd80982b",
+        "title": "Software Engineer",
+        "company": "Craftbridge Digital",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      }
+    ],
+    "overlap_baseline_pct": 100.0,
+    "api_success": true,
+    "api_error_code": 10000,
+    "api_error_message": null,
+    "job_field_names": [
+      "applicantsCount",
+      "applicantsDisplayText",
+      "applyLink",
+      "benefitsSummaries",
+      "coreResponsibilities",
+      "countryCode",
+      "detailQualifications",
+      "educationSummaries",
+      "employmentType",
+      "firstTaxonomy",
+      "hiddenJob",
+      "industryMatchingScores",
+      "isCitizenOnly",
+      "isClearanceRequired",
+      "isCompanySiteLink",
+      "isDeleted",
+      "isH1bSponsor",
+      "isRemote",
+      "isToB",
+      "isWorkAuthRequired",
+      "jdCoreSkills",
+      "jdLogo",
+      "jdResponsibilitySummary",
+      "jobId",
+      "jobLocation",
+      "jobLocationDescription",
+      "jobLocationWorkModels",
+      "jobLocations",
+      "jobNlpTitle",
+      "jobRecruiter",
+      "jobRecruiterProfileUrl",
+      "jobSeniority",
+      "jobSummary",
+      "jobTags",
+      "jobTaxonomyList",
+      "jobTaxonomyV3",
+      "jobTitle",
+      "jobtargetEasyapply",
+      "jobtargetJobId",
+      "jobtargetQuestionnaire",
+      "lat",
+      "lng",
+      "maxSalary",
+      "maxYearsOfExperience",
+      "minSalary",
+      "minYearsOfExperience",
+      "originalUrl",
+      "oteAvailable",
+      "personalSocialConnections",
+      "publishTime",
+      "publishTimeDesc",
+      "qualifications",
+      "recommendationScores",
+      "recommendationTags",
+      "repost",
+      "salaryDesc",
+      "skillMatchingScores",
+      "skillSummaries",
+      "socialConnections",
+      "source",
+      "sourceId",
+      "whyJoinUs",
+      "workModel"
+    ]
+  },
+  {
+    "test": "A_repeat",
+    "timestamp_utc": "2026-11-20T07:19:27.158141+00:00",
+    "params": {
+      "searchType": "job_title",
+      "refresh": "true",
+      "count": 20,
+      "position": 0,
+      "sortCondition": 0
+    },
+    "body": {
+      "jobTitle": "AI Engineer, ML Engineer, Software Engineer, Data Scientist, Agentic AI Engineer",
+      "jobTaxonomyList": [
+        {
+          "taxonomyId": "00-00-00",
+          "title": "AI Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "ML Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Software Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Agentic AI Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Data Scientist"
+        }
+      ],
+      "country": "US",
+      "workModel": [
+        1,
+        2,
+        3
+      ],
+      "jobTypes": [
+        1
+      ],
+      "seniority": [
+        2
+      ],
+      "daysAgo": 1,
+      "annualSalaryMinimum": 60000,
+      "excludeSecurityClearance": true,
+      "excludeUsCitizen": true
+    },
+    "http_status": 200,
+    "accepted": true,
+    "returned_count": 20,
+    "jobs": [
+      {
+        "rank": 1,
+        "job_id": "6afcd98c94232f5ac42d2b40",
+        "title": "Associate, AI Engineer",
+        "company": "KPMG US",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Machine Learning & AI",
+              "third_cat": "AI Engineer",
+              "id": "01-06-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 2,
+        "job_id": "6affc9f36f4ca73dfeb46947",
+        "title": "Engineer, Software I",
+        "company": "Rise Internet",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "IT Solutions Architect"
+          ]
+        }
+      },
+      {
+        "rank": 3,
+        "job_id": "6aa1831c500b01124c77cf23",
+        "title": "Forward Deployed AI Engineer",
+        "company": "Bertram Capital",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 4,
+        "job_id": "6aeb6a9082f0ac0774439850",
+        "title": "Junior AI and Automation Engineer",
+        "company": "Myriad360",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Machine Learning & AI",
+              "third_cat": "AI Engineer",
+              "id": "01-06-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Electrical and Controls Engineering",
+            "Automation Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 5,
+        "job_id": "6aff1bb8b88323bd981bb8cd",
+        "title": "AI Engineer",
+        "company": "BeaconFire Inc.",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Java Engineer",
+              "id": "01-01-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 6,
+        "job_id": "6aff9dc8dd029d798066ddf1",
+        "title": "Software Engineer (AI Agents)",
+        "company": "Molex",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 7,
+        "job_id": "6aff41cac1c02a9acd80a488",
+        "title": "Junior Software Engineer",
+        "company": "Quevera",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 8,
+        "job_id": "6adf9e6d9a8c91d5c3587547",
+        "title": "Software Engineer, Inference",
+        "company": "CoreWeave",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Machine Learning & AI",
+              "third_cat": "Machine Learning, Model Training and Inference",
+              "id": "01-06-06"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 9,
+        "job_id": "6aff0744c1c02a9acd807e5e",
+        "title": "Associate Software Engineer",
+        "company": "FedPoint",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 10,
+        "job_id": "6aff31c2c1c02a9acd809b91",
+        "title": "AI Engineer \u2013 Backend",
+        "company": "BeaconFire Inc.",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 11,
+        "job_id": "6aa87c032ed333b4ea5cfc96",
+        "title": "Software Engineer, Applied Emerging Talent (2027)",
+        "company": "OpenAI",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Full Stack Engineer",
+              "id": "01-01-07"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 12,
+        "job_id": "6aff578572b9be3685290bf3",
+        "title": "Data Scientist I",
+        "company": "Qlarant",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Data & Analytics",
+              "third_cat": "Data Scientist",
+              "id": "01-08-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Data Analysis",
+            "Data Scientist"
+          ]
+        }
+      },
+      {
+        "rank": 13,
+        "job_id": "694363b194730b7398767863",
+        "title": "Software Engineer III, AI/ML, Google Cloud AI",
+        "company": "Google",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "C/C++ Engineer",
+              "id": "01-01-05"
+            },
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Machine Learning & AI",
+              "third_cat": "Machine Learning Engineer",
+              "id": "01-06-01"
+            },
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Python Engineer",
+              "id": "01-01-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 14,
+        "job_id": "6ac57dec4ac55253f5d770a8",
+        "title": "Junior Software Engineer",
+        "company": "Waites",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Python Engineer",
+              "id": "01-01-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 15,
+        "job_id": "6af5df328cc703bba47ad903",
+        "title": "Java Software Engineer",
+        "company": "BeaconFire Inc.",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Java Engineer",
+              "id": "01-01-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Java Developer"
+          ]
+        }
+      },
+      {
+        "rank": 16,
+        "job_id": "6aff42d772b9be368529015b",
+        "title": "Associate Software Engineer, Early Career",
+        "company": "Viasat",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Embedded Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 17,
+        "job_id": "6affdfc41126e09fee092acf",
+        "title": "Software Development Engineer-1",
+        "company": "Ericsson",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "System Reliability & Security",
+              "third_cat": "DevOps",
+              "id": "01-04-08"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Cloud Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 18,
+        "job_id": "6aff7a21c1c02a9acd80c600",
+        "title": "Early Career - Software Engineer",
+        "company": "Dice",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Frontend/Mobile/Game",
+              "third_cat": "Android Developer",
+              "id": "01-02-05"
+            },
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 19,
+        "job_id": "6afdd935f3e7976cc6109508",
+        "title": "Associate Data Engineer, AI Data Products",
+        "company": "Lincoln Financial",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Data & Analytics",
+              "third_cat": "Data Engineer",
+              "id": "01-08-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Data Engineering",
+            "Data Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 20,
+        "job_id": "6aff2e48c1c02a9acd80982b",
+        "title": "Software Engineer",
+        "company": "Craftbridge Digital",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      }
+    ],
+    "overlap_baseline_pct": 100.0,
+    "api_success": true,
+    "api_error_code": 10000,
+    "api_error_message": null,
+    "job_field_names": [
+      "applicantsCount",
+      "applicantsDisplayText",
+      "applyLink",
+      "benefitsSummaries",
+      "coreResponsibilities",
+      "countryCode",
+      "detailQualifications",
+      "educationSummaries",
+      "employmentType",
+      "firstTaxonomy",
+      "hiddenJob",
+      "industryMatchingScores",
+      "isCitizenOnly",
+      "isClearanceRequired",
+      "isCompanySiteLink",
+      "isDeleted",
+      "isH1bSponsor",
+      "isRemote",
+      "isToB",
+      "isWorkAuthRequired",
+      "jdCoreSkills",
+      "jdLogo",
+      "jdResponsibilitySummary",
+      "jobId",
+      "jobLocation",
+      "jobLocationDescription",
+      "jobLocationWorkModels",
+      "jobLocations",
+      "jobNlpTitle",
+      "jobRecruiter",
+      "jobRecruiterProfileUrl",
+      "jobSeniority",
+      "jobSummary",
+      "jobTags",
+      "jobTaxonomyList",
+      "jobTaxonomyV3",
+      "jobTitle",
+      "jobtargetEasyapply",
+      "jobtargetJobId",
+      "jobtargetQuestionnaire",
+      "lat",
+      "lng",
+      "maxSalary",
+      "maxYearsOfExperience",
+      "minSalary",
+      "minYearsOfExperience",
+      "originalUrl",
+      "oteAvailable",
+      "personalSocialConnections",
+      "publishTime",
+      "publishTimeDesc",
+      "qualifications",
+      "recommendationScores",
+      "recommendationTags",
+      "repost",
+      "salaryDesc",
+      "skillMatchingScores",
+      "skillSummaries",
+      "socialConnections",
+      "source",
+      "sourceId",
+      "whyJoinUs",
+      "workModel"
+    ]
+  },
+  {
+    "test": "B",
+    "timestamp_utc": "2026-11-20T07:19:30.703357+00:00",
+    "params": {
+      "searchType": "job_title",
+      "refresh": "true",
+      "count": 20,
+      "position": 0,
+      "sortCondition": 0
+    },
+    "body": {
+      "jobTitle": "AI Engineer, ML Engineer, Software Engineer, Data Scientist, Agentic AI Engineer",
+      "country": "US",
+      "workModel": [
+        1,
+        2,
+        3
+      ],
+      "jobTypes": [
+        1
+      ],
+      "seniority": [
+        2
+      ],
+      "daysAgo": 1,
+      "annualSalaryMinimum": 60000,
+      "excludeSecurityClearance": true,
+      "excludeUsCitizen": true
+    },
+    "http_status": 400,
+    "accepted": false,
+    "returned_count": null,
+    "jobs": [],
+    "overlap_baseline_pct": null,
+    "api_success": false,
+    "api_error_code": 20000,
+    "api_error_message": "must not be empty",
+    "failure": "HTTP or application-level rejection; experiment stopped"
+  },
+  {
+    "test": "C",
+    "timestamp_utc": "2026-11-20T07:19:47.741334+00:00",
+    "params": {
+      "searchType": "job_title",
+      "refresh": "true",
+      "count": 20,
+      "position": 0,
+      "sortCondition": 0
+    },
+    "body": {
+      "jobTaxonomyList": [
+        {
+          "taxonomyId": "00-00-00",
+          "title": "AI Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "ML Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Software Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Agentic AI Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Data Scientist"
+        }
+      ],
+      "country": "US",
+      "workModel": [
+        1,
+        2,
+        3
+      ],
+      "jobTypes": [
+        1
+      ],
+      "seniority": [
+        2
+      ],
+      "daysAgo": 1,
+      "annualSalaryMinimum": 60000,
+      "excludeSecurityClearance": true,
+      "excludeUsCitizen": true
+    },
+    "http_status": 200,
+    "accepted": true,
+    "returned_count": 20,
+    "jobs": [
+      {
+        "rank": 1,
+        "job_id": "6afcd98c94232f5ac42d2b40",
+        "title": "Associate, AI Engineer",
+        "company": "KPMG US",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Machine Learning & AI",
+              "third_cat": "AI Engineer",
+              "id": "01-06-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 2,
+        "job_id": "6affc9f36f4ca73dfeb46947",
+        "title": "Engineer, Software I",
+        "company": "Rise Internet",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "IT Solutions Architect"
+          ]
+        }
+      },
+      {
+        "rank": 3,
+        "job_id": "6aa1831c500b01124c77cf23",
+        "title": "Forward Deployed AI Engineer",
+        "company": "Bertram Capital",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 4,
+        "job_id": "6aeb6a9082f0ac0774439850",
+        "title": "Junior AI and Automation Engineer",
+        "company": "Myriad360",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Machine Learning & AI",
+              "third_cat": "AI Engineer",
+              "id": "01-06-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Electrical and Controls Engineering",
+            "Automation Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 5,
+        "job_id": "6aff1bb8b88323bd981bb8cd",
+        "title": "AI Engineer",
+        "company": "BeaconFire Inc.",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Java Engineer",
+              "id": "01-01-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 6,
+        "job_id": "6aff9dc8dd029d798066ddf1",
+        "title": "Software Engineer (AI Agents)",
+        "company": "Molex",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 7,
+        "job_id": "6aff41cac1c02a9acd80a488",
+        "title": "Junior Software Engineer",
+        "company": "Quevera",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 8,
+        "job_id": "6adf9e6d9a8c91d5c3587547",
+        "title": "Software Engineer, Inference",
+        "company": "CoreWeave",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Machine Learning & AI",
+              "third_cat": "Machine Learning, Model Training and Inference",
+              "id": "01-06-06"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 9,
+        "job_id": "6aff0744c1c02a9acd807e5e",
+        "title": "Associate Software Engineer",
+        "company": "FedPoint",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 10,
+        "job_id": "6aff31c2c1c02a9acd809b91",
+        "title": "AI Engineer \u2013 Backend",
+        "company": "BeaconFire Inc.",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 11,
+        "job_id": "6aa87c032ed333b4ea5cfc96",
+        "title": "Software Engineer, Applied Emerging Talent (2027)",
+        "company": "OpenAI",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Full Stack Engineer",
+              "id": "01-01-07"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 12,
+        "job_id": "6aff578572b9be3685290bf3",
+        "title": "Data Scientist I",
+        "company": "Qlarant",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Data & Analytics",
+              "third_cat": "Data Scientist",
+              "id": "01-08-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Data Analysis",
+            "Data Scientist"
+          ]
+        }
+      },
+      {
+        "rank": 13,
+        "job_id": "694363b194730b7398767863",
+        "title": "Software Engineer III, AI/ML, Google Cloud AI",
+        "company": "Google",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "C/C++ Engineer",
+              "id": "01-01-05"
+            },
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Machine Learning & AI",
+              "third_cat": "Machine Learning Engineer",
+              "id": "01-06-01"
+            },
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Python Engineer",
+              "id": "01-01-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 14,
+        "job_id": "6ac57dec4ac55253f5d770a8",
+        "title": "Junior Software Engineer",
+        "company": "Waites",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Python Engineer",
+              "id": "01-01-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 15,
+        "job_id": "6af5df328cc703bba47ad903",
+        "title": "Java Software Engineer",
+        "company": "BeaconFire Inc.",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Java Engineer",
+              "id": "01-01-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Java Developer"
+          ]
+        }
+      },
+      {
+        "rank": 16,
+        "job_id": "6aff42d772b9be368529015b",
+        "title": "Associate Software Engineer, Early Career",
+        "company": "Viasat",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Embedded Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 17,
+        "job_id": "6affdfc41126e09fee092acf",
+        "title": "Software Development Engineer-1",
+        "company": "Ericsson",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "System Reliability & Security",
+              "third_cat": "DevOps",
+              "id": "01-04-08"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Cloud Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 18,
+        "job_id": "6aff7a21c1c02a9acd80c600",
+        "title": "Early Career - Software Engineer",
+        "company": "Dice",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Frontend/Mobile/Game",
+              "third_cat": "Android Developer",
+              "id": "01-02-05"
+            },
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 19,
+        "job_id": "6afdd935f3e7976cc6109508",
+        "title": "Associate Data Engineer, AI Data Products",
+        "company": "Lincoln Financial",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Data & Analytics",
+              "third_cat": "Data Engineer",
+              "id": "01-08-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Data Engineering",
+            "Data Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 20,
+        "job_id": "6aff2e48c1c02a9acd80982b",
+        "title": "Software Engineer",
+        "company": "Craftbridge Digital",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      }
+    ],
+    "overlap_baseline_pct": 100.0,
+    "api_success": true,
+    "api_error_code": 10000,
+    "api_error_message": null,
+    "job_field_names": [
+      "applicantsCount",
+      "applicantsDisplayText",
+      "applyLink",
+      "benefitsSummaries",
+      "coreResponsibilities",
+      "countryCode",
+      "detailQualifications",
+      "educationSummaries",
+      "employmentType",
+      "firstTaxonomy",
+      "hiddenJob",
+      "industryMatchingScores",
+      "isCitizenOnly",
+      "isClearanceRequired",
+      "isCompanySiteLink",
+      "isDeleted",
+      "isH1bSponsor",
+      "isRemote",
+      "isToB",
+      "isWorkAuthRequired",
+      "jdCoreSkills",
+      "jdLogo",
+      "jdResponsibilitySummary",
+      "jobId",
+      "jobLocation",
+      "jobLocationDescription",
+      "jobLocationWorkModels",
+      "jobLocations",
+      "jobNlpTitle",
+      "jobRecruiter",
+      "jobRecruiterProfileUrl",
+      "jobSeniority",
+      "jobSummary",
+      "jobTags",
+      "jobTaxonomyList",
+      "jobTaxonomyV3",
+      "jobTitle",
+      "jobtargetEasyapply",
+      "jobtargetJobId",
+      "jobtargetQuestionnaire",
+      "lat",
+      "lng",
+      "maxSalary",
+      "maxYearsOfExperience",
+      "minSalary",
+      "minYearsOfExperience",
+      "originalUrl",
+      "oteAvailable",
+      "personalSocialConnections",
+      "publishTime",
+      "publishTimeDesc",
+      "qualifications",
+      "recommendationScores",
+      "recommendationTags",
+      "repost",
+      "salaryDesc",
+      "skillMatchingScores",
+      "skillSummaries",
+      "socialConnections",
+      "source",
+      "sourceId",
+      "whyJoinUs",
+      "workModel"
+    ]
+  },
+  {
+    "test": "D",
+    "timestamp_utc": "2026-11-20T07:19:51.597036+00:00",
+    "params": {
+      "searchType": "job_title",
+      "refresh": "true",
+      "count": 20,
+      "position": 0,
+      "sortCondition": 0
+    },
+    "body": {
+      "jobTitle": "",
+      "jobTaxonomyList": [],
+      "country": "US",
+      "workModel": [
+        1,
+        2,
+        3
+      ],
+      "jobTypes": [
+        1
+      ],
+      "seniority": [
+        2
+      ],
+      "daysAgo": 1,
+      "annualSalaryMinimum": 60000,
+      "excludeSecurityClearance": true,
+      "excludeUsCitizen": true
+    },
+    "http_status": 400,
+    "accepted": false,
+    "returned_count": null,
+    "jobs": [],
+    "overlap_baseline_pct": null,
+    "api_success": false,
+    "api_error_code": 20000,
+    "api_error_message": "must not be empty",
+    "failure": "HTTP or application-level rejection; experiment stopped"
+  },
+  {
+    "test": "E",
+    "timestamp_utc": "2026-11-20T07:19:54.686194+00:00",
+    "params": {
+      "searchType": "job_title",
+      "refresh": "true",
+      "count": 20,
+      "position": 0,
+      "sortCondition": 0
+    },
+    "body": {
+      "jobTitle": "Software Engineer",
+      "jobTaxonomyList": [],
+      "country": "US",
+      "workModel": [
+        1,
+        2,
+        3
+      ],
+      "jobTypes": [
+        1
+      ],
+      "seniority": [
+        2
+      ],
+      "daysAgo": 1,
+      "annualSalaryMinimum": 60000,
+      "excludeSecurityClearance": true,
+      "excludeUsCitizen": true
+    },
+    "http_status": 400,
+    "accepted": false,
+    "returned_count": null,
+    "jobs": [],
+    "overlap_baseline_pct": null,
+    "api_success": false,
+    "api_error_code": 20000,
+    "api_error_message": "must not be empty",
+    "failure": "HTTP or application-level rejection; experiment stopped"
+  },
+  {
+    "test": "F",
+    "timestamp_utc": "2026-11-20T07:19:57.775093+00:00",
+    "params": {
+      "searchType": "job_title",
+      "refresh": "true",
+      "count": 20,
+      "position": 0,
+      "sortCondition": 0
+    },
+    "body": {
+      "jobTitle": "",
+      "jobTaxonomyList": [
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Software Engineer"
+        }
+      ],
+      "country": "US",
+      "workModel": [
+        1,
+        2,
+        3
+      ],
+      "jobTypes": [
+        1
+      ],
+      "seniority": [
+        2
+      ],
+      "daysAgo": 1,
+      "annualSalaryMinimum": 60000,
+      "excludeSecurityClearance": true,
+      "excludeUsCitizen": true
+    },
+    "http_status": 200,
+    "accepted": true,
+    "returned_count": 20,
+    "jobs": [
+      {
+        "rank": 1,
+        "job_id": "6aff0744c1c02a9acd807e5e",
+        "title": "Associate Software Engineer",
+        "company": "FedPoint",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 2,
+        "job_id": "6affc9f36f4ca73dfeb46947",
+        "title": "Engineer, Software I",
+        "company": "Rise Internet",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "IT Solutions Architect"
+          ]
+        }
+      },
+      {
+        "rank": 3,
+        "job_id": "6aff42d772b9be368529015b",
+        "title": "Associate Software Engineer, Early Career",
+        "company": "Viasat",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Embedded Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 4,
+        "job_id": "6ac57dec4ac55253f5d770a8",
+        "title": "Junior Software Engineer",
+        "company": "Waites",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Python Engineer",
+              "id": "01-01-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 5,
+        "job_id": "6affdfc41126e09fee092acf",
+        "title": "Software Development Engineer-1",
+        "company": "Ericsson",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "System Reliability & Security",
+              "third_cat": "DevOps",
+              "id": "01-04-08"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Cloud Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 6,
+        "job_id": "6aff2e48c1c02a9acd80982b",
+        "title": "Software Engineer",
+        "company": "Craftbridge Digital",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 7,
+        "job_id": "6aff41cac1c02a9acd80a488",
+        "title": "Junior Software Engineer",
+        "company": "Quevera",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 8,
+        "job_id": "6affd0d3b47661ae4a62f1fa",
+        "title": "Jr Software Engineer",
+        "company": "Yakima Chief Hops",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Full Stack Engineer",
+              "id": "01-01-07"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 9,
+        "job_id": "6aff4323b88323bd981bd5b4",
+        "title": "Associate Software Engineer, Early Career",
+        "company": "Viasat",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Frontend/Mobile/Game",
+              "third_cat": "iOS/Swift Developer",
+              "id": "01-02-04"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Embedded Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 10,
+        "job_id": "6afcdbafd163750294927a39",
+        "title": "SW Engineer",
+        "company": "Visa",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Java Engineer",
+              "id": "01-01-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 11,
+        "job_id": "6afe48a30cde47528ec13775",
+        "title": "Software Engineer I",
+        "company": "Northwestern Mutual",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 12,
+        "job_id": "6aff9dc8dd029d798066ddf1",
+        "title": "Software Engineer (AI Agents)",
+        "company": "Molex",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 13,
+        "job_id": "6aff8f2db47661ae4a62df51",
+        "title": "Software Developer",
+        "company": "Wert Group",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Full Stack Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 14,
+        "job_id": "6aff55fcc1c02a9acd80af7c",
+        "title": "Software Engineer - Data and Integrations",
+        "company": "Equal Parts",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Data Engineering",
+            "Data Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 15,
+        "job_id": "6aff71e26f4ca73dfeb442f3",
+        "title": "Software Engineer, Card",
+        "company": "OKX",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Java Engineer",
+              "id": "01-01-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 16,
+        "job_id": "6affcbd96f4ca73dfeb46982",
+        "title": "Software Test Engineer I",
+        "company": "MiniMed",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Testing",
+              "third_cat": "Automation Test Engineer",
+              "id": "01-03-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Quality Assurance Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 17,
+        "job_id": "6afe1200758942b6422b7111",
+        "title": "NetApp Emerging Talent - Entry Level Software Engineer (Cloud)",
+        "company": "NetApp",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Cloud Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 18,
+        "job_id": "6aff2e4872b9be368528f425",
+        "title": "Software Developer",
+        "company": "Craftbridge Digital",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Full Stack Engineer",
+              "id": "01-01-07"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 19,
+        "job_id": "6aff73336f4ca73dfeb44371",
+        "title": "Software Engineer / Quantitative Developer",
+        "company": "Selby Jennings",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Python Engineer",
+              "id": "01-01-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 20,
+        "job_id": "6aff5d6a72b9be3685290f2d",
+        "title": "Software Engineer I",
+        "company": "Frontgrade Technologies",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      }
+    ],
+    "overlap_baseline_pct": 40.0,
+    "api_success": true,
+    "api_error_code": 10000,
+    "api_error_message": null,
+    "job_field_names": [
+      "applicantsCount",
+      "applicantsDisplayText",
+      "applyLink",
+      "benefitsSummaries",
+      "coreResponsibilities",
+      "countryCode",
+      "detailQualifications",
+      "educationSummaries",
+      "employmentType",
+      "firstTaxonomy",
+      "hiddenJob",
+      "industryMatchingScores",
+      "isCitizenOnly",
+      "isClearanceRequired",
+      "isCompanySiteLink",
+      "isDeleted",
+      "isH1bSponsor",
+      "isRemote",
+      "isToB",
+      "isWorkAuthRequired",
+      "jdCoreSkills",
+      "jdLogo",
+      "jdResponsibilitySummary",
+      "jobId",
+      "jobLocation",
+      "jobLocationDescription",
+      "jobLocationWorkModels",
+      "jobLocations",
+      "jobNlpTitle",
+      "jobRecruiter",
+      "jobRecruiterProfileUrl",
+      "jobSeniority",
+      "jobSummary",
+      "jobTags",
+      "jobTaxonomyList",
+      "jobTaxonomyV3",
+      "jobTitle",
+      "jobtargetEasyapply",
+      "jobtargetJobId",
+      "jobtargetQuestionnaire",
+      "lat",
+      "lng",
+      "maxSalary",
+      "maxYearsOfExperience",
+      "minSalary",
+      "minYearsOfExperience",
+      "originalUrl",
+      "oteAvailable",
+      "personalSocialConnections",
+      "publishTime",
+      "publishTimeDesc",
+      "qualifications",
+      "recommendationScores",
+      "recommendationTags",
+      "repost",
+      "salaryDesc",
+      "skillMatchingScores",
+      "skillSummaries",
+      "socialConnections",
+      "source",
+      "sourceId",
+      "whyJoinUs",
+      "workModel"
+    ]
+  },
+  {
+    "test": "G",
+    "timestamp_utc": "2026-11-20T07:20:01.370597+00:00",
+    "params": {
+      "searchType": "job_title",
+      "refresh": "true",
+      "count": 20,
+      "position": 0,
+      "sortCondition": 0
+    },
+    "body": {
+      "jobTitle": "",
+      "jobTaxonomyList": [
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Registered Nurse"
+        }
+      ],
+      "country": "US",
+      "workModel": [
+        1,
+        2,
+        3
+      ],
+      "jobTypes": [
+        1
+      ],
+      "seniority": [
+        2
+      ],
+      "daysAgo": 1,
+      "annualSalaryMinimum": 60000,
+      "excludeSecurityClearance": true,
+      "excludeUsCitizen": true
+    },
+    "http_status": 200,
+    "accepted": true,
+    "returned_count": 2,
+    "jobs": [
+      {
+        "rank": 1,
+        "job_id": "6ae3aa70c3139b475b5af22b",
+        "title": "Resident Care Coordinator",
+        "company": "Discovery Senior Living",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Healthcare",
+              "second_cat": "Health Product & Operations Management",
+              "third_cat": "Healthcare Quality Improvement Specialist",
+              "id": "18-05-04"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Customer Service and Support",
+            "Customer Service",
+            "Customer Service Representative"
+          ]
+        }
+      },
+      {
+        "rank": 2,
+        "job_id": "6aff9ab3dd029d798066dc8e",
+        "title": "NICU Unit Secretary, FT",
+        "company": "BJC HealthCare",
+        "taxonomy": {
+          "firstTaxonomy": "Customer Service and Support",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Human Resource/Administrative/Legal",
+              "second_cat": "Executive and Administrative",
+              "third_cat": "Administrative Assistant",
+              "id": "07-02-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Customer Service and Support",
+            "Customer Service",
+            "Customer Service Representative"
+          ]
+        }
+      }
+    ],
+    "overlap_baseline_pct": 0.0,
+    "api_success": true,
+    "api_error_code": 10000,
+    "api_error_message": null,
+    "job_field_names": [
+      "applicantsCount",
+      "applicantsDisplayText",
+      "applyLink",
+      "benefitsSummaries",
+      "coreResponsibilities",
+      "countryCode",
+      "detailQualifications",
+      "educationSummaries",
+      "employmentType",
+      "firstTaxonomy",
+      "hiddenJob",
+      "industryMatchingScores",
+      "isCitizenOnly",
+      "isClearanceRequired",
+      "isCompanySiteLink",
+      "isDeleted",
+      "isH1bSponsor",
+      "isRemote",
+      "isToB",
+      "isWorkAuthRequired",
+      "jdCoreSkills",
+      "jdLogo",
+      "jdResponsibilitySummary",
+      "jobId",
+      "jobLocation",
+      "jobLocationDescription",
+      "jobLocationWorkModels",
+      "jobLocations",
+      "jobNlpTitle",
+      "jobRecruiter",
+      "jobRecruiterProfileUrl",
+      "jobSeniority",
+      "jobSummary",
+      "jobTags",
+      "jobTaxonomyList",
+      "jobTaxonomyV3",
+      "jobTitle",
+      "jobtargetEasyapply",
+      "jobtargetJobId",
+      "jobtargetQuestionnaire",
+      "lat",
+      "lng",
+      "minYearsOfExperience",
+      "originalUrl",
+      "personalSocialConnections",
+      "publishTime",
+      "publishTimeDesc",
+      "qualifications",
+      "recommendationScores",
+      "recommendationTags",
+      "repost",
+      "skillMatchingScores",
+      "skillSummaries",
+      "socialConnections",
+      "source",
+      "sourceId",
+      "whyJoinUs",
+      "workModel"
+    ]
+  },
+  {
+    "test": "H",
+    "timestamp_utc": "2026-11-20T07:20:04.676841+00:00",
+    "params": {
+      "searchType": "job_title",
+      "refresh": "true",
+      "count": 20,
+      "position": 0,
+      "sortCondition": 0
+    },
+    "body": {
+      "jobTitle": "",
+      "jobTaxonomyList": [
+        {
+          "taxonomyId": "01-01-01",
+          "title": "Software Engineer"
+        }
+      ],
+      "country": "US",
+      "workModel": [
+        1,
+        2,
+        3
+      ],
+      "jobTypes": [
+        1
+      ],
+      "seniority": [
+        2
+      ],
+      "daysAgo": 1,
+      "annualSalaryMinimum": 60000,
+      "excludeSecurityClearance": true,
+      "excludeUsCitizen": true
+    },
+    "http_status": 200,
+    "accepted": true,
+    "returned_count": 0,
+    "jobs": [],
+    "overlap_baseline_pct": 0.0,
+    "api_success": true,
+    "api_error_code": 10000,
+    "api_error_message": null,
+    "job_field_names": []
+  },
+  {
+    "test": "A_end",
+    "timestamp_utc": "2026-11-20T07:20:07.776886+00:00",
+    "params": {
+      "searchType": "job_title",
+      "refresh": "true",
+      "count": 20,
+      "position": 0,
+      "sortCondition": 0
+    },
+    "body": {
+      "jobTitle": "AI Engineer, ML Engineer, Software Engineer, Data Scientist, Agentic AI Engineer",
+      "jobTaxonomyList": [
+        {
+          "taxonomyId": "00-00-00",
+          "title": "AI Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "ML Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Software Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Agentic AI Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Data Scientist"
+        }
+      ],
+      "country": "US",
+      "workModel": [
+        1,
+        2,
+        3
+      ],
+      "jobTypes": [
+        1
+      ],
+      "seniority": [
+        2
+      ],
+      "daysAgo": 1,
+      "annualSalaryMinimum": 60000,
+      "excludeSecurityClearance": true,
+      "excludeUsCitizen": true
+    },
+    "http_status": 200,
+    "accepted": true,
+    "returned_count": 20,
+    "jobs": [
+      {
+        "rank": 1,
+        "job_id": "6afcd98c94232f5ac42d2b40",
+        "title": "Associate, AI Engineer",
+        "company": "KPMG US",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Machine Learning & AI",
+              "third_cat": "AI Engineer",
+              "id": "01-06-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 2,
+        "job_id": "6aa1831c500b01124c77cf23",
+        "title": "Forward Deployed AI Engineer",
+        "company": "Bertram Capital",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 3,
+        "job_id": "6aeb6a9082f0ac0774439850",
+        "title": "Junior AI and Automation Engineer",
+        "company": "Myriad360",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Machine Learning & AI",
+              "third_cat": "AI Engineer",
+              "id": "01-06-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Electrical and Controls Engineering",
+            "Automation Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 4,
+        "job_id": "6aff1bb8b88323bd981bb8cd",
+        "title": "AI Engineer",
+        "company": "BeaconFire Inc.",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Java Engineer",
+              "id": "01-01-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 5,
+        "job_id": "6affc9f36f4ca73dfeb46947",
+        "title": "Engineer, Software I",
+        "company": "Rise Internet",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "IT Solutions Architect"
+          ]
+        }
+      },
+      {
+        "rank": 6,
+        "job_id": "6aff9dc8dd029d798066ddf1",
+        "title": "Software Engineer (AI Agents)",
+        "company": "Molex",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 7,
+        "job_id": "6aff41cac1c02a9acd80a488",
+        "title": "Junior Software Engineer",
+        "company": "Quevera",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 8,
+        "job_id": "6adf9e6d9a8c91d5c3587547",
+        "title": "Software Engineer, Inference",
+        "company": "CoreWeave",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Machine Learning & AI",
+              "third_cat": "Machine Learning, Model Training and Inference",
+              "id": "01-06-06"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 9,
+        "job_id": "6aff31c2c1c02a9acd809b91",
+        "title": "AI Engineer \u2013 Backend",
+        "company": "BeaconFire Inc.",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 10,
+        "job_id": "6aff0744c1c02a9acd807e5e",
+        "title": "Associate Software Engineer",
+        "company": "FedPoint",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 11,
+        "job_id": "6aa87c032ed333b4ea5cfc96",
+        "title": "Software Engineer, Applied Emerging Talent (2027)",
+        "company": "OpenAI",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Full Stack Engineer",
+              "id": "01-01-07"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 12,
+        "job_id": "6aff578572b9be3685290bf3",
+        "title": "Data Scientist I",
+        "company": "Qlarant",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Data & Analytics",
+              "third_cat": "Data Scientist",
+              "id": "01-08-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Data Analysis",
+            "Data Scientist"
+          ]
+        }
+      },
+      {
+        "rank": 13,
+        "job_id": "694363b194730b7398767863",
+        "title": "Software Engineer III, AI/ML, Google Cloud AI",
+        "company": "Google",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "C/C++ Engineer",
+              "id": "01-01-05"
+            },
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Machine Learning & AI",
+              "third_cat": "Machine Learning Engineer",
+              "id": "01-06-01"
+            },
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Python Engineer",
+              "id": "01-01-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 14,
+        "job_id": "6af5df328cc703bba47ad903",
+        "title": "Java Software Engineer",
+        "company": "BeaconFire Inc.",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Java Engineer",
+              "id": "01-01-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Java Developer"
+          ]
+        }
+      },
+      {
+        "rank": 15,
+        "job_id": "6ac57dec4ac55253f5d770a8",
+        "title": "Junior Software Engineer",
+        "company": "Waites",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Python Engineer",
+              "id": "01-01-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 16,
+        "job_id": "6aff42d772b9be368529015b",
+        "title": "Associate Software Engineer, Early Career",
+        "company": "Viasat",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Embedded Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 17,
+        "job_id": "6affdfc41126e09fee092acf",
+        "title": "Software Development Engineer-1",
+        "company": "Ericsson",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "System Reliability & Security",
+              "third_cat": "DevOps",
+              "id": "01-04-08"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Cloud Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 18,
+        "job_id": "6aff7a21c1c02a9acd80c600",
+        "title": "Early Career - Software Engineer",
+        "company": "Dice",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Frontend/Mobile/Game",
+              "third_cat": "Android Developer",
+              "id": "01-02-05"
+            },
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 19,
+        "job_id": "6afdd935f3e7976cc6109508",
+        "title": "Associate Data Engineer, AI Data Products",
+        "company": "Lincoln Financial",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Data & Analytics",
+              "third_cat": "Data Engineer",
+              "id": "01-08-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Data Engineering",
+            "Data Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 20,
+        "job_id": "6aff2e48c1c02a9acd80982b",
+        "title": "Software Engineer",
+        "company": "Craftbridge Digital",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      }
+    ],
+    "overlap_baseline_pct": 100.0,
+    "api_success": true,
+    "api_error_code": 10000,
+    "api_error_message": null,
+    "job_field_names": [
+      "applicantsCount",
+      "applicantsDisplayText",
+      "applyLink",
+      "benefitsSummaries",
+      "coreResponsibilities",
+      "countryCode",
+      "detailQualifications",
+      "educationSummaries",
+      "employmentType",
+      "firstTaxonomy",
+      "hiddenJob",
+      "industryMatchingScores",
+      "isCitizenOnly",
+      "isClearanceRequired",
+      "isCompanySiteLink",
+      "isDeleted",
+      "isH1bSponsor",
+      "isRemote",
+      "isToB",
+      "isWorkAuthRequired",
+      "jdCoreSkills",
+      "jdLogo",
+      "jdResponsibilitySummary",
+      "jobId",
+      "jobLocation",
+      "jobLocationDescription",
+      "jobLocationWorkModels",
+      "jobLocations",
+      "jobNlpTitle",
+      "jobRecruiter",
+      "jobRecruiterProfileUrl",
+      "jobSeniority",
+      "jobSummary",
+      "jobTags",
+      "jobTaxonomyList",
+      "jobTaxonomyV3",
+      "jobTitle",
+      "jobtargetEasyapply",
+      "jobtargetJobId",
+      "jobtargetQuestionnaire",
+      "lat",
+      "lng",
+      "maxSalary",
+      "maxYearsOfExperience",
+      "minSalary",
+      "minYearsOfExperience",
+      "originalUrl",
+      "oteAvailable",
+      "personalSocialConnections",
+      "publishTime",
+      "publishTimeDesc",
+      "qualifications",
+      "recommendationScores",
+      "recommendationTags",
+      "repost",
+      "salaryDesc",
+      "skillMatchingScores",
+      "skillSummaries",
+      "socialConnections",
+      "source",
+      "sourceId",
+      "whyJoinUs",
+      "workModel"
+    ]
+  },
+  {
+    "test": "A_no_refresh",
+    "timestamp_utc": "2026-11-20T07:20:11.382391+00:00",
+    "params": {
+      "searchType": "job_title",
+      "refresh": "false",
+      "count": 20,
+      "position": 0,
+      "sortCondition": 0
+    },
+    "body": {
+      "jobTitle": "AI Engineer, ML Engineer, Software Engineer, Data Scientist, Agentic AI Engineer",
+      "jobTaxonomyList": [
+        {
+          "taxonomyId": "00-00-00",
+          "title": "AI Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "ML Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Software Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Agentic AI Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Data Scientist"
+        }
+      ],
+      "country": "US",
+      "workModel": [
+        1,
+        2,
+        3
+      ],
+      "jobTypes": [
+        1
+      ],
+      "seniority": [
+        2
+      ],
+      "daysAgo": 1,
+      "annualSalaryMinimum": 60000,
+      "excludeSecurityClearance": true,
+      "excludeUsCitizen": true
+    },
+    "http_status": 200,
+    "accepted": true,
+    "returned_count": 20,
+    "jobs": [
+      {
+        "rank": 1,
+        "job_id": "6affcbd96f4ca73dfeb46982",
+        "title": "Software Test Engineer I",
+        "company": "MiniMed",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Testing",
+              "third_cat": "Automation Test Engineer",
+              "id": "01-03-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Quality Assurance Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 2,
+        "job_id": "6aff4323b88323bd981bd5b4",
+        "title": "Associate Software Engineer, Early Career",
+        "company": "Viasat",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Frontend/Mobile/Game",
+              "third_cat": "iOS/Swift Developer",
+              "id": "01-02-04"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Embedded Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 3,
+        "job_id": "6affe47a89d8ca1e84953f20",
+        "title": "Forward Deployed Engineer (Data, AI and Cloud Solutions)",
+        "company": "Jacobs",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Data Engineering",
+            "Data Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 4,
+        "job_id": "6affd0d3b47661ae4a62f1fa",
+        "title": "Jr Software Engineer",
+        "company": "Yakima Chief Hops",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Full Stack Engineer",
+              "id": "01-01-07"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 5,
+        "job_id": "6aff1c97b88323bd981bb96d",
+        "title": "Software Engineer",
+        "company": "Acceler8 Talent",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 6,
+        "job_id": "6afe48a30cde47528ec13775",
+        "title": "Software Engineer I",
+        "company": "Northwestern Mutual",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 7,
+        "job_id": "6aff595b72b9be3685290d05",
+        "title": "Data Scientist / Engineer (Healthcare Payment Integrity)",
+        "company": "Shift Technology",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Machine Learning & AI",
+              "third_cat": "LLM Engineer",
+              "id": "01-06-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Data Engineering",
+            "Data Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 8,
+        "job_id": "6aff9d2572b9be36852937dd",
+        "title": "Software Engineer, IT Infrastructure",
+        "company": "Tesla",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "System Reliability & Security",
+              "third_cat": "Site Reliability Engineer (SRE)",
+              "id": "01-04-07"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Infrastructure Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 9,
+        "job_id": "6aea61ca1ba298c777772574",
+        "title": "Software Engineer, Agent Eval Platform",
+        "company": "ServiceNow",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 10,
+        "job_id": "6afca47794232f5ac42d05a3",
+        "title": "Software Engineer, Communication Safety",
+        "company": "Roblox",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 11,
+        "job_id": "6aff55fcc1c02a9acd80af7c",
+        "title": "Software Engineer - Data and Integrations",
+        "company": "Equal Parts",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Data Engineering",
+            "Data Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 12,
+        "job_id": "6aff809c6f4ca73dfeb45241",
+        "title": "Junior Data Scientist",
+        "company": "Deinde Financial",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Data & Analytics",
+              "third_cat": "Data Scientist",
+              "id": "01-08-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Data Analysis",
+            "Data Scientist"
+          ]
+        }
+      },
+      {
+        "rank": 13,
+        "job_id": "6afe1200758942b6422b7111",
+        "title": "NetApp Emerging Talent - Entry Level Software Engineer (Cloud)",
+        "company": "NetApp",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Cloud Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 14,
+        "job_id": "6aff71e26f4ca73dfeb442f3",
+        "title": "Software Engineer, Card",
+        "company": "OKX",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Java Engineer",
+              "id": "01-01-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 15,
+        "job_id": "6aff5d6a72b9be3685290f2d",
+        "title": "Software Engineer I",
+        "company": "Frontgrade Technologies",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 16,
+        "job_id": "6aff73336f4ca73dfeb44371",
+        "title": "Software Engineer / Quantitative Developer",
+        "company": "Selby Jennings",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Python Engineer",
+              "id": "01-01-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 17,
+        "job_id": "6aff3d64c1c02a9acd80a143",
+        "title": "Data Scientist",
+        "company": "Deinde Financial",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Data & Analytics",
+              "third_cat": "Data Scientist",
+              "id": "01-08-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Data Analysis",
+            "Data Scientist"
+          ]
+        }
+      },
+      {
+        "rank": 18,
+        "job_id": "6aff430b97dcc4fc8dcaa6a5",
+        "title": "Embedded Software Engineer",
+        "company": "Yaskawa America, Inc. -  Drives & Motion Division",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Electrical Engineering",
+              "second_cat": "Electronics & Hardware",
+              "third_cat": "Embedded Software Engineer",
+              "id": "02-01-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Embedded Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 19,
+        "job_id": "6aff136eb88323bd981bb25a",
+        "title": "Embedded Software Engineer",
+        "company": "RFA Engineering",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Electrical Engineering",
+              "second_cat": "Electronics & Hardware",
+              "third_cat": "Embedded Software Engineer",
+              "id": "02-01-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Embedded Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 20,
+        "job_id": "6affe1b272b9be36852946f9",
+        "title": "Test Software System Engineer",
+        "company": "Wistron",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Testing",
+              "third_cat": "Automation Test Engineer",
+              "id": "01-03-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Quality Assurance Engineer"
+          ]
+        }
+      }
+    ],
+    "overlap_baseline_pct": 0.0,
+    "api_success": true,
+    "api_error_code": 10000,
+    "api_error_message": null,
+    "job_field_names": [
+      "applicantsCount",
+      "applicantsDisplayText",
+      "applyLink",
+      "benefitsSummaries",
+      "coreResponsibilities",
+      "countryCode",
+      "detailQualifications",
+      "educationSummaries",
+      "employmentType",
+      "firstTaxonomy",
+      "hiddenJob",
+      "industryMatchingScores",
+      "isCitizenOnly",
+      "isClearanceRequired",
+      "isCompanySiteLink",
+      "isDeleted",
+      "isH1bSponsor",
+      "isRemote",
+      "isToB",
+      "isWorkAuthRequired",
+      "jdCoreSkills",
+      "jdLogo",
+      "jdResponsibilitySummary",
+      "jobId",
+      "jobLocation",
+      "jobLocationDescription",
+      "jobLocationWorkModels",
+      "jobLocations",
+      "jobNlpTitle",
+      "jobRecruiter",
+      "jobRecruiterProfileUrl",
+      "jobSeniority",
+      "jobSummary",
+      "jobTags",
+      "jobTaxonomyList",
+      "jobTaxonomyV3",
+      "jobTitle",
+      "jobtargetEasyapply",
+      "jobtargetJobId",
+      "jobtargetQuestionnaire",
+      "lat",
+      "lng",
+      "maxSalary",
+      "maxYearsOfExperience",
+      "minSalary",
+      "minYearsOfExperience",
+      "originalUrl",
+      "oteAvailable",
+      "oteSalaryDesc",
+      "personalSocialConnections",
+      "publishTime",
+      "publishTimeDesc",
+      "qualifications",
+      "recommendationScores",
+      "recommendationTags",
+      "repost",
+      "salaryDesc",
+      "skillMatchingScores",
+      "skillSummaries",
+      "socialConnections",
+      "source",
+      "sourceId",
+      "whyJoinUs",
+      "workModel"
+    ]
+  },
+  {
+    "test": "A_no_refresh_repeat",
+    "timestamp_utc": "2026-11-20T07:20:14.934031+00:00",
+    "params": {
+      "searchType": "job_title",
+      "refresh": "false",
+      "count": 20,
+      "position": 0,
+      "sortCondition": 0
+    },
+    "body": {
+      "jobTitle": "AI Engineer, ML Engineer, Software Engineer, Data Scientist, Agentic AI Engineer",
+      "jobTaxonomyList": [
+        {
+          "taxonomyId": "00-00-00",
+          "title": "AI Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "ML Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Software Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Agentic AI Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Data Scientist"
+        }
+      ],
+      "country": "US",
+      "workModel": [
+        1,
+        2,
+        3
+      ],
+      "jobTypes": [
+        1
+      ],
+      "seniority": [
+        2
+      ],
+      "daysAgo": 1,
+      "annualSalaryMinimum": 60000,
+      "excludeSecurityClearance": true,
+      "excludeUsCitizen": true
+    },
+    "http_status": 200,
+    "accepted": true,
+    "returned_count": 20,
+    "jobs": [
+      {
+        "rank": 1,
+        "job_id": "6aff32a5b88323bd981bcbf6",
+        "title": "Embedded Software Engineer (HIL)",
+        "company": "Harvey Nash",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Electrical Engineering",
+              "second_cat": "Testing",
+              "third_cat": "Hardware Test Engineer",
+              "id": "02-04-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Embedded Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 2,
+        "job_id": "6aff316497dcc4fc8dca9c21",
+        "title": "Junior Data Scientist",
+        "company": "Emonics LLC",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Data & Analytics",
+              "third_cat": "Data Scientist",
+              "id": "01-08-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Data Analysis",
+            "Data Scientist"
+          ]
+        }
+      },
+      {
+        "rank": 3,
+        "job_id": "6a30f2e1524fd5657fe12995",
+        "title": "Associate Software Engineer",
+        "company": "Ascensus",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Full Stack Engineer",
+              "id": "01-01-07"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 4,
+        "job_id": "6aa5caf8a77a53f5a1571fb1",
+        "title": "Java Software Engineer",
+        "company": "BeaconFire Inc.",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Java Engineer",
+              "id": "01-01-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Java Developer"
+          ]
+        }
+      },
+      {
+        "rank": 5,
+        "job_id": "6af36a4f80020ca3a89757e7",
+        "title": "The Core Engineering, Software Engineering, Legal Engineering Associate",
+        "company": "Goldman Sachs",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Full Stack Engineer",
+              "id": "01-01-07"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Full Stack Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 6,
+        "job_id": "6affebaf89d8ca1e84953ff1",
+        "title": "Software Engineer (Multiple Positions)",
+        "company": "ByteDance",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 7,
+        "job_id": "6aaa413223b7fdf74007a362",
+        "title": "Data Scientist - Capital Risk, Stress Testing",
+        "company": "Venmo",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Data & Analytics",
+              "third_cat": "Data Scientist",
+              "id": "01-08-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Data Analysis",
+            "Data Scientist"
+          ]
+        }
+      },
+      {
+        "rank": 8,
+        "job_id": "6aff7dc46f4ca73dfeb450fd",
+        "title": "Solutions/Software Analyst/Scientist/Engineer - Workflow",
+        "company": "Fulgent Genetics",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Healthcare",
+              "second_cat": "Healthcare IT",
+              "third_cat": "Healthcare IT Specialist",
+              "id": "18-01-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "IT Solutions Architect"
+          ]
+        }
+      },
+      {
+        "rank": 9,
+        "job_id": "6afe120d0324c008a17e4085",
+        "title": "NetApp Emerging Talent - Entry Level Software Engineer (Systems)",
+        "company": "NetApp",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "C/C++ Engineer",
+              "id": "01-01-05"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            ".Net Developer"
+          ]
+        }
+      },
+      {
+        "rank": 10,
+        "job_id": "6aff295b97dcc4fc8dca93f7",
+        "title": "Junior Full Stack Software Engineer",
+        "company": "Emonics LLC",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Full Stack Engineer",
+              "id": "01-01-07"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Full Stack Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 11,
+        "job_id": "6af5d95280054650a5e79553",
+        "title": "Associate, Data Scientist - US Card",
+        "company": "Capital One",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Data & Analytics",
+              "third_cat": "Data Scientist",
+              "id": "01-08-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Data Analysis",
+            "Data Scientist"
+          ]
+        }
+      },
+      {
+        "rank": 12,
+        "job_id": "6ac6935cd9621c5b283a997e",
+        "title": "Software Engineer - Android",
+        "company": "Venmo",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Frontend/Mobile/Game",
+              "third_cat": "Android Developer",
+              "id": "01-02-05"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Android Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 13,
+        "job_id": "6a2d8018fc0644749054c588",
+        "title": "Software Engineer",
+        "company": "Rundoo",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Full Stack Engineer",
+              "id": "01-01-07"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 14,
+        "job_id": "6aff31a9aea17e3f50eae703",
+        "title": "#Embedded Audio Software Engineer",
+        "company": "Qualcomm",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Electrical Engineering",
+              "second_cat": "Electronics & Hardware",
+              "third_cat": "Embedded Software Engineer",
+              "id": "02-01-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Electrical and Controls Engineering",
+            "Audio Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 15,
+        "job_id": "6ae267a805a39c3e2c71a245",
+        "title": "Software Engineer - Entra ID",
+        "company": "Rubrik",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 16,
+        "job_id": "6af85ded42ae65e2c8f3c515",
+        "title": "Software Engineer",
+        "company": "Supermicro",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 17,
+        "job_id": "6aff09f41c42ea8f6b9fc723",
+        "title": "Embedded Software Engineer - Entry Level",
+        "company": "Formlabs",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Electrical Engineering",
+              "second_cat": "Electronics & Hardware",
+              "third_cat": "Embedded Software Engineer",
+              "id": "02-01-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Embedded Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 18,
+        "job_id": "6ad039bb2e97b63aee7246d2",
+        "title": "Junior Software Test Automation Engineer",
+        "company": "York Space Systems",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Testing",
+              "third_cat": "Automation Test Engineer",
+              "id": "01-03-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Electrical and Controls Engineering",
+            "Automation Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 19,
+        "job_id": "6aff40731c42ea8f6b9fec04",
+        "title": "GE Vernova Embedded Software Engineer",
+        "company": "GE Vernova",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Electrical Engineering",
+              "second_cat": "Electronics & Hardware",
+              "third_cat": "Embedded Software Engineer",
+              "id": "02-01-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Embedded Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 20,
+        "job_id": "6aed1032a2661405dc2c8e5a",
+        "title": "Software & System Test Engineer",
+        "company": "American Honda Motor Company, Inc.",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Electrical Engineering",
+              "second_cat": "Testing",
+              "third_cat": "Electrical Test Engineer",
+              "id": "02-04-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Quality Assurance Engineer"
+          ]
+        }
+      }
+    ],
+    "overlap_baseline_pct": 0.0,
+    "api_success": true,
+    "api_error_code": 10000,
+    "api_error_message": null,
+    "job_field_names": [
+      "applicantsCount",
+      "applicantsDisplayText",
+      "applyLink",
+      "benefitsSummaries",
+      "coreResponsibilities",
+      "countryCode",
+      "detailQualifications",
+      "educationSummaries",
+      "employmentType",
+      "firstTaxonomy",
+      "hiddenJob",
+      "industryMatchingScores",
+      "isCitizenOnly",
+      "isClearanceRequired",
+      "isCompanySiteLink",
+      "isDeleted",
+      "isH1bSponsor",
+      "isRemote",
+      "isToB",
+      "isWorkAuthRequired",
+      "jdCoreSkills",
+      "jdLogo",
+      "jdResponsibilitySummary",
+      "jobId",
+      "jobLocation",
+      "jobLocationDescription",
+      "jobLocationWorkModels",
+      "jobLocations",
+      "jobNlpTitle",
+      "jobRecruiter",
+      "jobRecruiterProfileUrl",
+      "jobSeniority",
+      "jobSummary",
+      "jobTags",
+      "jobTaxonomyList",
+      "jobTaxonomyV3",
+      "jobTitle",
+      "jobtargetEasyapply",
+      "jobtargetJobId",
+      "jobtargetQuestionnaire",
+      "lat",
+      "lng",
+      "maxSalary",
+      "maxYearsOfExperience",
+      "minSalary",
+      "minYearsOfExperience",
+      "originalUrl",
+      "oteAvailable",
+      "personalSocialConnections",
+      "publishTime",
+      "publishTimeDesc",
+      "qualifications",
+      "recommendationScores",
+      "recommendationTags",
+      "repost",
+      "salaryDesc",
+      "skillMatchingScores",
+      "skillSummaries",
+      "socialConnections",
+      "source",
+      "sourceId",
+      "whyJoinUs",
+      "workModel"
+    ]
+  },
+  {
+    "test": "C_repeat",
+    "timestamp_utc": "2026-11-20T07:20:38.876665+00:00",
+    "params": {
+      "searchType": "job_title",
+      "refresh": "true",
+      "count": 20,
+      "position": 0,
+      "sortCondition": 0
+    },
+    "body": {
+      "jobTaxonomyList": [
+        {
+          "taxonomyId": "00-00-00",
+          "title": "AI Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "ML Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Software Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Agentic AI Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Data Scientist"
+        }
+      ],
+      "country": "US",
+      "workModel": [
+        1,
+        2,
+        3
+      ],
+      "jobTypes": [
+        1
+      ],
+      "seniority": [
+        2
+      ],
+      "daysAgo": 1,
+      "annualSalaryMinimum": 60000,
+      "excludeSecurityClearance": true,
+      "excludeUsCitizen": true
+    },
+    "http_status": 200,
+    "accepted": true,
+    "returned_count": 20,
+    "jobs": [
+      {
+        "rank": 1,
+        "job_id": "6afcd98c94232f5ac42d2b40",
+        "title": "Associate, AI Engineer",
+        "company": "KPMG US",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Machine Learning & AI",
+              "third_cat": "AI Engineer",
+              "id": "01-06-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 2,
+        "job_id": "6aa1831c500b01124c77cf23",
+        "title": "Forward Deployed AI Engineer",
+        "company": "Bertram Capital",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 3,
+        "job_id": "6aeb6a9082f0ac0774439850",
+        "title": "Junior AI and Automation Engineer",
+        "company": "Myriad360",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Machine Learning & AI",
+              "third_cat": "AI Engineer",
+              "id": "01-06-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Electrical and Controls Engineering",
+            "Automation Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 4,
+        "job_id": "6aff1bb8b88323bd981bb8cd",
+        "title": "AI Engineer",
+        "company": "BeaconFire Inc.",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Java Engineer",
+              "id": "01-01-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 5,
+        "job_id": "6affc9f36f4ca73dfeb46947",
+        "title": "Engineer, Software I",
+        "company": "Rise Internet",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "IT Solutions Architect"
+          ]
+        }
+      },
+      {
+        "rank": 6,
+        "job_id": "6aff9dc8dd029d798066ddf1",
+        "title": "Software Engineer (AI Agents)",
+        "company": "Molex",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 7,
+        "job_id": "6aff41cac1c02a9acd80a488",
+        "title": "Junior Software Engineer",
+        "company": "Quevera",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 8,
+        "job_id": "6adf9e6d9a8c91d5c3587547",
+        "title": "Software Engineer, Inference",
+        "company": "CoreWeave",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Machine Learning & AI",
+              "third_cat": "Machine Learning, Model Training and Inference",
+              "id": "01-06-06"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 9,
+        "job_id": "6aff31c2c1c02a9acd809b91",
+        "title": "AI Engineer \u2013 Backend",
+        "company": "BeaconFire Inc.",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 10,
+        "job_id": "6aff0744c1c02a9acd807e5e",
+        "title": "Associate Software Engineer",
+        "company": "FedPoint",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 11,
+        "job_id": "6aa87c032ed333b4ea5cfc96",
+        "title": "Software Engineer, Applied Emerging Talent (2027)",
+        "company": "OpenAI",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Full Stack Engineer",
+              "id": "01-01-07"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 12,
+        "job_id": "6aff578572b9be3685290bf3",
+        "title": "Data Scientist I",
+        "company": "Qlarant",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Data & Analytics",
+              "third_cat": "Data Scientist",
+              "id": "01-08-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Data Analysis",
+            "Data Scientist"
+          ]
+        }
+      },
+      {
+        "rank": 13,
+        "job_id": "694363b194730b7398767863",
+        "title": "Software Engineer III, AI/ML, Google Cloud AI",
+        "company": "Google",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "C/C++ Engineer",
+              "id": "01-01-05"
+            },
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Machine Learning & AI",
+              "third_cat": "Machine Learning Engineer",
+              "id": "01-06-01"
+            },
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Python Engineer",
+              "id": "01-01-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 14,
+        "job_id": "6af5df328cc703bba47ad903",
+        "title": "Java Software Engineer",
+        "company": "BeaconFire Inc.",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Java Engineer",
+              "id": "01-01-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Java Developer"
+          ]
+        }
+      },
+      {
+        "rank": 15,
+        "job_id": "6ac57dec4ac55253f5d770a8",
+        "title": "Junior Software Engineer",
+        "company": "Waites",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Python Engineer",
+              "id": "01-01-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 16,
+        "job_id": "6aff42d772b9be368529015b",
+        "title": "Associate Software Engineer, Early Career",
+        "company": "Viasat",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Embedded Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 17,
+        "job_id": "6affdfc41126e09fee092acf",
+        "title": "Software Development Engineer-1",
+        "company": "Ericsson",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "System Reliability & Security",
+              "third_cat": "DevOps",
+              "id": "01-04-08"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Cloud Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 18,
+        "job_id": "6aff7a21c1c02a9acd80c600",
+        "title": "Early Career - Software Engineer",
+        "company": "Dice",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Frontend/Mobile/Game",
+              "third_cat": "Android Developer",
+              "id": "01-02-05"
+            },
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 19,
+        "job_id": "6afdd935f3e7976cc6109508",
+        "title": "Associate Data Engineer, AI Data Products",
+        "company": "Lincoln Financial",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Data & Analytics",
+              "third_cat": "Data Engineer",
+              "id": "01-08-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Data Engineering",
+            "Data Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 20,
+        "job_id": "6aff2e48c1c02a9acd80982b",
+        "title": "Software Engineer",
+        "company": "Craftbridge Digital",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      }
+    ],
+    "overlap_baseline_pct": 100.0,
+    "api_success": true,
+    "api_error_code": 10000,
+    "api_error_message": null,
+    "job_field_names": [
+      "applicantsCount",
+      "applicantsDisplayText",
+      "applyLink",
+      "benefitsSummaries",
+      "coreResponsibilities",
+      "countryCode",
+      "detailQualifications",
+      "educationSummaries",
+      "employmentType",
+      "firstTaxonomy",
+      "hiddenJob",
+      "industryMatchingScores",
+      "isCitizenOnly",
+      "isClearanceRequired",
+      "isCompanySiteLink",
+      "isDeleted",
+      "isH1bSponsor",
+      "isRemote",
+      "isToB",
+      "isWorkAuthRequired",
+      "jdCoreSkills",
+      "jdLogo",
+      "jdResponsibilitySummary",
+      "jobId",
+      "jobLocation",
+      "jobLocationDescription",
+      "jobLocationWorkModels",
+      "jobLocations",
+      "jobNlpTitle",
+      "jobRecruiter",
+      "jobRecruiterProfileUrl",
+      "jobSeniority",
+      "jobSummary",
+      "jobTags",
+      "jobTaxonomyList",
+      "jobTaxonomyV3",
+      "jobTitle",
+      "jobtargetEasyapply",
+      "jobtargetJobId",
+      "jobtargetQuestionnaire",
+      "lat",
+      "lng",
+      "maxSalary",
+      "maxYearsOfExperience",
+      "minSalary",
+      "minYearsOfExperience",
+      "originalUrl",
+      "oteAvailable",
+      "personalSocialConnections",
+      "publishTime",
+      "publishTimeDesc",
+      "qualifications",
+      "recommendationScores",
+      "recommendationTags",
+      "repost",
+      "salaryDesc",
+      "skillMatchingScores",
+      "skillSummaries",
+      "socialConnections",
+      "source",
+      "sourceId",
+      "whyJoinUs",
+      "workModel"
+    ]
+  },
+  {
+    "test": "I_conflict",
+    "timestamp_utc": "2026-11-20T07:20:42.822748+00:00",
+    "params": {
+      "searchType": "job_title",
+      "refresh": "true",
+      "count": 20,
+      "position": 0,
+      "sortCondition": 0
+    },
+    "body": {
+      "jobTitle": "Registered Nurse",
+      "jobTaxonomyList": [
+        {
+          "taxonomyId": "00-00-00",
+          "title": "AI Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "ML Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Software Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Agentic AI Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Data Scientist"
+        }
+      ],
+      "country": "US",
+      "workModel": [
+        1,
+        2,
+        3
+      ],
+      "jobTypes": [
+        1
+      ],
+      "seniority": [
+        2
+      ],
+      "daysAgo": 1,
+      "annualSalaryMinimum": 60000,
+      "excludeSecurityClearance": true,
+      "excludeUsCitizen": true
+    },
+    "http_status": 200,
+    "accepted": true,
+    "returned_count": 20,
+    "jobs": [
+      {
+        "rank": 1,
+        "job_id": "6afcd98c94232f5ac42d2b40",
+        "title": "Associate, AI Engineer",
+        "company": "KPMG US",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Machine Learning & AI",
+              "third_cat": "AI Engineer",
+              "id": "01-06-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 2,
+        "job_id": "6aa1831c500b01124c77cf23",
+        "title": "Forward Deployed AI Engineer",
+        "company": "Bertram Capital",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 3,
+        "job_id": "6aeb6a9082f0ac0774439850",
+        "title": "Junior AI and Automation Engineer",
+        "company": "Myriad360",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Machine Learning & AI",
+              "third_cat": "AI Engineer",
+              "id": "01-06-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Electrical and Controls Engineering",
+            "Automation Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 4,
+        "job_id": "6aff1bb8b88323bd981bb8cd",
+        "title": "AI Engineer",
+        "company": "BeaconFire Inc.",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Java Engineer",
+              "id": "01-01-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 5,
+        "job_id": "6affc9f36f4ca73dfeb46947",
+        "title": "Engineer, Software I",
+        "company": "Rise Internet",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "IT Solutions Architect"
+          ]
+        }
+      },
+      {
+        "rank": 6,
+        "job_id": "6aff9dc8dd029d798066ddf1",
+        "title": "Software Engineer (AI Agents)",
+        "company": "Molex",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 7,
+        "job_id": "6aff41cac1c02a9acd80a488",
+        "title": "Junior Software Engineer",
+        "company": "Quevera",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 8,
+        "job_id": "6adf9e6d9a8c91d5c3587547",
+        "title": "Software Engineer, Inference",
+        "company": "CoreWeave",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Machine Learning & AI",
+              "third_cat": "Machine Learning, Model Training and Inference",
+              "id": "01-06-06"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 9,
+        "job_id": "6aff31c2c1c02a9acd809b91",
+        "title": "AI Engineer \u2013 Backend",
+        "company": "BeaconFire Inc.",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 10,
+        "job_id": "6aff0744c1c02a9acd807e5e",
+        "title": "Associate Software Engineer",
+        "company": "FedPoint",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 11,
+        "job_id": "6aa87c032ed333b4ea5cfc96",
+        "title": "Software Engineer, Applied Emerging Talent (2027)",
+        "company": "OpenAI",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Full Stack Engineer",
+              "id": "01-01-07"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 12,
+        "job_id": "6aff578572b9be3685290bf3",
+        "title": "Data Scientist I",
+        "company": "Qlarant",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Data & Analytics",
+              "third_cat": "Data Scientist",
+              "id": "01-08-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Data Analysis",
+            "Data Scientist"
+          ]
+        }
+      },
+      {
+        "rank": 13,
+        "job_id": "694363b194730b7398767863",
+        "title": "Software Engineer III, AI/ML, Google Cloud AI",
+        "company": "Google",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "C/C++ Engineer",
+              "id": "01-01-05"
+            },
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Machine Learning & AI",
+              "third_cat": "Machine Learning Engineer",
+              "id": "01-06-01"
+            },
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Python Engineer",
+              "id": "01-01-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 14,
+        "job_id": "6af5df328cc703bba47ad903",
+        "title": "Java Software Engineer",
+        "company": "BeaconFire Inc.",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Java Engineer",
+              "id": "01-01-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Java Developer"
+          ]
+        }
+      },
+      {
+        "rank": 15,
+        "job_id": "6ac57dec4ac55253f5d770a8",
+        "title": "Junior Software Engineer",
+        "company": "Waites",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Python Engineer",
+              "id": "01-01-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 16,
+        "job_id": "6aff42d772b9be368529015b",
+        "title": "Associate Software Engineer, Early Career",
+        "company": "Viasat",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Embedded Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 17,
+        "job_id": "6affdfc41126e09fee092acf",
+        "title": "Software Development Engineer-1",
+        "company": "Ericsson",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "System Reliability & Security",
+              "third_cat": "DevOps",
+              "id": "01-04-08"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Cloud Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 18,
+        "job_id": "6aff7a21c1c02a9acd80c600",
+        "title": "Early Career - Software Engineer",
+        "company": "Dice",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Frontend/Mobile/Game",
+              "third_cat": "Android Developer",
+              "id": "01-02-05"
+            },
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 19,
+        "job_id": "6afdd935f3e7976cc6109508",
+        "title": "Associate Data Engineer, AI Data Products",
+        "company": "Lincoln Financial",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Data & Analytics",
+              "third_cat": "Data Engineer",
+              "id": "01-08-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Data Engineering",
+            "Data Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 20,
+        "job_id": "6aff2e48c1c02a9acd80982b",
+        "title": "Software Engineer",
+        "company": "Craftbridge Digital",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      }
+    ],
+    "overlap_baseline_pct": 100.0,
+    "api_success": true,
+    "api_error_code": 10000,
+    "api_error_message": null,
+    "job_field_names": [
+      "applicantsCount",
+      "applicantsDisplayText",
+      "applyLink",
+      "benefitsSummaries",
+      "coreResponsibilities",
+      "countryCode",
+      "detailQualifications",
+      "educationSummaries",
+      "employmentType",
+      "firstTaxonomy",
+      "hiddenJob",
+      "industryMatchingScores",
+      "isCitizenOnly",
+      "isClearanceRequired",
+      "isCompanySiteLink",
+      "isDeleted",
+      "isH1bSponsor",
+      "isRemote",
+      "isToB",
+      "isWorkAuthRequired",
+      "jdCoreSkills",
+      "jdLogo",
+      "jdResponsibilitySummary",
+      "jobId",
+      "jobLocation",
+      "jobLocationDescription",
+      "jobLocationWorkModels",
+      "jobLocations",
+      "jobNlpTitle",
+      "jobRecruiter",
+      "jobRecruiterProfileUrl",
+      "jobSeniority",
+      "jobSummary",
+      "jobTags",
+      "jobTaxonomyList",
+      "jobTaxonomyV3",
+      "jobTitle",
+      "jobtargetEasyapply",
+      "jobtargetJobId",
+      "jobtargetQuestionnaire",
+      "lat",
+      "lng",
+      "maxSalary",
+      "maxYearsOfExperience",
+      "minSalary",
+      "minYearsOfExperience",
+      "originalUrl",
+      "oteAvailable",
+      "personalSocialConnections",
+      "publishTime",
+      "publishTimeDesc",
+      "qualifications",
+      "recommendationScores",
+      "recommendationTags",
+      "repost",
+      "salaryDesc",
+      "skillMatchingScores",
+      "skillSummaries",
+      "socialConnections",
+      "source",
+      "sourceId",
+      "whyJoinUs",
+      "workModel"
+    ]
+  },
+  {
+    "test": "F_repeat",
+    "timestamp_utc": "2026-11-20T07:20:46.333859+00:00",
+    "params": {
+      "searchType": "job_title",
+      "refresh": "true",
+      "count": 20,
+      "position": 0,
+      "sortCondition": 0
+    },
+    "body": {
+      "jobTitle": "",
+      "jobTaxonomyList": [
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Software Engineer"
+        }
+      ],
+      "country": "US",
+      "workModel": [
+        1,
+        2,
+        3
+      ],
+      "jobTypes": [
+        1
+      ],
+      "seniority": [
+        2
+      ],
+      "daysAgo": 1,
+      "annualSalaryMinimum": 60000,
+      "excludeSecurityClearance": true,
+      "excludeUsCitizen": true
+    },
+    "http_status": 200,
+    "accepted": true,
+    "returned_count": 20,
+    "jobs": [
+      {
+        "rank": 1,
+        "job_id": "6aff0744c1c02a9acd807e5e",
+        "title": "Associate Software Engineer",
+        "company": "FedPoint",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 2,
+        "job_id": "6affc9f36f4ca73dfeb46947",
+        "title": "Engineer, Software I",
+        "company": "Rise Internet",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "IT Solutions Architect"
+          ]
+        }
+      },
+      {
+        "rank": 3,
+        "job_id": "6aff42d772b9be368529015b",
+        "title": "Associate Software Engineer, Early Career",
+        "company": "Viasat",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Embedded Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 4,
+        "job_id": "6ac57dec4ac55253f5d770a8",
+        "title": "Junior Software Engineer",
+        "company": "Waites",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Python Engineer",
+              "id": "01-01-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 5,
+        "job_id": "6affdfc41126e09fee092acf",
+        "title": "Software Development Engineer-1",
+        "company": "Ericsson",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "System Reliability & Security",
+              "third_cat": "DevOps",
+              "id": "01-04-08"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Cloud Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 6,
+        "job_id": "6aff2e48c1c02a9acd80982b",
+        "title": "Software Engineer",
+        "company": "Craftbridge Digital",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 7,
+        "job_id": "6aff41cac1c02a9acd80a488",
+        "title": "Junior Software Engineer",
+        "company": "Quevera",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 8,
+        "job_id": "6aff4323b88323bd981bd5b4",
+        "title": "Associate Software Engineer, Early Career",
+        "company": "Viasat",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Frontend/Mobile/Game",
+              "third_cat": "iOS/Swift Developer",
+              "id": "01-02-04"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Embedded Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 9,
+        "job_id": "6affd0d3b47661ae4a62f1fa",
+        "title": "Jr Software Engineer",
+        "company": "Yakima Chief Hops",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Full Stack Engineer",
+              "id": "01-01-07"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 10,
+        "job_id": "6afe48a30cde47528ec13775",
+        "title": "Software Engineer I",
+        "company": "Northwestern Mutual",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 11,
+        "job_id": "6afcdbafd163750294927a39",
+        "title": "SW Engineer",
+        "company": "Visa",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Java Engineer",
+              "id": "01-01-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 12,
+        "job_id": "6aff9dc8dd029d798066ddf1",
+        "title": "Software Engineer (AI Agents)",
+        "company": "Molex",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 13,
+        "job_id": "6aff55fcc1c02a9acd80af7c",
+        "title": "Software Engineer - Data and Integrations",
+        "company": "Equal Parts",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Data Engineering",
+            "Data Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 14,
+        "job_id": "6aff8f2db47661ae4a62df51",
+        "title": "Software Developer",
+        "company": "Wert Group",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Full Stack Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 15,
+        "job_id": "6aff71e26f4ca73dfeb442f3",
+        "title": "Software Engineer, Card",
+        "company": "OKX",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Java Engineer",
+              "id": "01-01-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 16,
+        "job_id": "6affcbd96f4ca73dfeb46982",
+        "title": "Software Test Engineer I",
+        "company": "MiniMed",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Testing",
+              "third_cat": "Automation Test Engineer",
+              "id": "01-03-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Quality Assurance Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 17,
+        "job_id": "6afe1200758942b6422b7111",
+        "title": "NetApp Emerging Talent - Entry Level Software Engineer (Cloud)",
+        "company": "NetApp",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Cloud Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 18,
+        "job_id": "6aff2e4872b9be368528f425",
+        "title": "Software Developer",
+        "company": "Craftbridge Digital",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Full Stack Engineer",
+              "id": "01-01-07"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 19,
+        "job_id": "6aff73336f4ca73dfeb44371",
+        "title": "Software Engineer / Quantitative Developer",
+        "company": "Selby Jennings",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Python Engineer",
+              "id": "01-01-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 20,
+        "job_id": "6aff5d6a72b9be3685290f2d",
+        "title": "Software Engineer I",
+        "company": "Frontgrade Technologies",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      }
+    ],
+    "overlap_baseline_pct": 40.0,
+    "api_success": true,
+    "api_error_code": 10000,
+    "api_error_message": null,
+    "job_field_names": [
+      "applicantsCount",
+      "applicantsDisplayText",
+      "applyLink",
+      "benefitsSummaries",
+      "coreResponsibilities",
+      "countryCode",
+      "detailQualifications",
+      "educationSummaries",
+      "employmentType",
+      "firstTaxonomy",
+      "hiddenJob",
+      "industryMatchingScores",
+      "isCitizenOnly",
+      "isClearanceRequired",
+      "isCompanySiteLink",
+      "isDeleted",
+      "isH1bSponsor",
+      "isRemote",
+      "isToB",
+      "isWorkAuthRequired",
+      "jdCoreSkills",
+      "jdLogo",
+      "jdResponsibilitySummary",
+      "jobId",
+      "jobLocation",
+      "jobLocationDescription",
+      "jobLocationWorkModels",
+      "jobLocations",
+      "jobNlpTitle",
+      "jobRecruiter",
+      "jobRecruiterProfileUrl",
+      "jobSeniority",
+      "jobSummary",
+      "jobTags",
+      "jobTaxonomyList",
+      "jobTaxonomyV3",
+      "jobTitle",
+      "jobtargetEasyapply",
+      "jobtargetJobId",
+      "jobtargetQuestionnaire",
+      "lat",
+      "lng",
+      "maxSalary",
+      "maxYearsOfExperience",
+      "minSalary",
+      "minYearsOfExperience",
+      "originalUrl",
+      "oteAvailable",
+      "personalSocialConnections",
+      "publishTime",
+      "publishTimeDesc",
+      "qualifications",
+      "recommendationScores",
+      "recommendationTags",
+      "repost",
+      "salaryDesc",
+      "skillMatchingScores",
+      "skillSummaries",
+      "socialConnections",
+      "source",
+      "sourceId",
+      "whyJoinUs",
+      "workModel"
+    ]
+  },
+  {
+    "test": "H_repeat",
+    "timestamp_utc": "2026-11-20T07:20:49.842232+00:00",
+    "params": {
+      "searchType": "job_title",
+      "refresh": "true",
+      "count": 20,
+      "position": 0,
+      "sortCondition": 0
+    },
+    "body": {
+      "jobTitle": "",
+      "jobTaxonomyList": [
+        {
+          "taxonomyId": "01-01-01",
+          "title": "Software Engineer"
+        }
+      ],
+      "country": "US",
+      "workModel": [
+        1,
+        2,
+        3
+      ],
+      "jobTypes": [
+        1
+      ],
+      "seniority": [
+        2
+      ],
+      "daysAgo": 1,
+      "annualSalaryMinimum": 60000,
+      "excludeSecurityClearance": true,
+      "excludeUsCitizen": true
+    },
+    "http_status": 200,
+    "accepted": true,
+    "returned_count": 0,
+    "jobs": [],
+    "overlap_baseline_pct": 0.0,
+    "api_success": true,
+    "api_error_code": 10000,
+    "api_error_message": null,
+    "job_field_names": []
+  },
+  {
+    "test": "J_matched_id_title",
+    "timestamp_utc": "2026-11-20T07:20:52.938128+00:00",
+    "params": {
+      "searchType": "job_title",
+      "refresh": "true",
+      "count": 20,
+      "position": 0,
+      "sortCondition": 0
+    },
+    "body": {
+      "jobTitle": "",
+      "jobTaxonomyList": [
+        {
+          "taxonomyId": "01-01-01",
+          "title": "Backend Engineer"
+        }
+      ],
+      "country": "US",
+      "workModel": [
+        1,
+        2,
+        3
+      ],
+      "jobTypes": [
+        1
+      ],
+      "seniority": [
+        2
+      ],
+      "daysAgo": 1,
+      "annualSalaryMinimum": 60000,
+      "excludeSecurityClearance": true,
+      "excludeUsCitizen": true
+    },
+    "http_status": 200,
+    "accepted": true,
+    "returned_count": 0,
+    "jobs": [],
+    "overlap_baseline_pct": 0.0,
+    "api_success": true,
+    "api_error_code": 10000,
+    "api_error_message": null,
+    "job_field_names": []
+  },
+  {
+    "test": "K_no_id",
+    "timestamp_utc": "2026-11-20T07:20:56.037873+00:00",
+    "params": {
+      "searchType": "job_title",
+      "refresh": "true",
+      "count": 20,
+      "position": 0,
+      "sortCondition": 0
+    },
+    "body": {
+      "jobTitle": "",
+      "jobTaxonomyList": [
+        {
+          "title": "Software Engineer"
+        }
+      ],
+      "country": "US",
+      "workModel": [
+        1,
+        2,
+        3
+      ],
+      "jobTypes": [
+        1
+      ],
+      "seniority": [
+        2
+      ],
+      "daysAgo": 1,
+      "annualSalaryMinimum": 60000,
+      "excludeSecurityClearance": true,
+      "excludeUsCitizen": true
+    },
+    "http_status": 200,
+    "accepted": true,
+    "returned_count": 0,
+    "jobs": [],
+    "overlap_baseline_pct": 0.0,
+    "api_success": true,
+    "api_error_code": 10000,
+    "api_error_message": null,
+    "job_field_names": []
+  },
+  {
+    "test": "G_repeat",
+    "timestamp_utc": "2026-11-20T07:20:59.119595+00:00",
+    "params": {
+      "searchType": "job_title",
+      "refresh": "true",
+      "count": 20,
+      "position": 0,
+      "sortCondition": 0
+    },
+    "body": {
+      "jobTitle": "",
+      "jobTaxonomyList": [
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Registered Nurse"
+        }
+      ],
+      "country": "US",
+      "workModel": [
+        1,
+        2,
+        3
+      ],
+      "jobTypes": [
+        1
+      ],
+      "seniority": [
+        2
+      ],
+      "daysAgo": 1,
+      "annualSalaryMinimum": 60000,
+      "excludeSecurityClearance": true,
+      "excludeUsCitizen": true
+    },
+    "http_status": 200,
+    "accepted": true,
+    "returned_count": 2,
+    "jobs": [
+      {
+        "rank": 1,
+        "job_id": "6ae3aa70c3139b475b5af22b",
+        "title": "Resident Care Coordinator",
+        "company": "Discovery Senior Living",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Healthcare",
+              "second_cat": "Health Product & Operations Management",
+              "third_cat": "Healthcare Quality Improvement Specialist",
+              "id": "18-05-04"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Customer Service and Support",
+            "Customer Service",
+            "Customer Service Representative"
+          ]
+        }
+      },
+      {
+        "rank": 2,
+        "job_id": "6aff9ab3dd029d798066dc8e",
+        "title": "NICU Unit Secretary, FT",
+        "company": "BJC HealthCare",
+        "taxonomy": {
+          "firstTaxonomy": "Customer Service and Support",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Human Resource/Administrative/Legal",
+              "second_cat": "Executive and Administrative",
+              "third_cat": "Administrative Assistant",
+              "id": "07-02-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Customer Service and Support",
+            "Customer Service",
+            "Customer Service Representative"
+          ]
+        }
+      }
+    ],
+    "overlap_baseline_pct": 0.0,
+    "api_success": true,
+    "api_error_code": 10000,
+    "api_error_message": null,
+    "job_field_names": [
+      "applicantsCount",
+      "applicantsDisplayText",
+      "applyLink",
+      "benefitsSummaries",
+      "coreResponsibilities",
+      "countryCode",
+      "detailQualifications",
+      "educationSummaries",
+      "employmentType",
+      "firstTaxonomy",
+      "hiddenJob",
+      "industryMatchingScores",
+      "isCitizenOnly",
+      "isClearanceRequired",
+      "isCompanySiteLink",
+      "isDeleted",
+      "isH1bSponsor",
+      "isRemote",
+      "isToB",
+      "isWorkAuthRequired",
+      "jdCoreSkills",
+      "jdLogo",
+      "jdResponsibilitySummary",
+      "jobId",
+      "jobLocation",
+      "jobLocationDescription",
+      "jobLocationWorkModels",
+      "jobLocations",
+      "jobNlpTitle",
+      "jobRecruiter",
+      "jobRecruiterProfileUrl",
+      "jobSeniority",
+      "jobSummary",
+      "jobTags",
+      "jobTaxonomyList",
+      "jobTaxonomyV3",
+      "jobTitle",
+      "jobtargetEasyapply",
+      "jobtargetJobId",
+      "jobtargetQuestionnaire",
+      "lat",
+      "lng",
+      "minYearsOfExperience",
+      "originalUrl",
+      "personalSocialConnections",
+      "publishTime",
+      "publishTimeDesc",
+      "qualifications",
+      "recommendationScores",
+      "recommendationTags",
+      "repost",
+      "skillMatchingScores",
+      "skillSummaries",
+      "socialConnections",
+      "source",
+      "sourceId",
+      "whyJoinUs",
+      "workModel"
+    ]
+  },
+  {
+    "test": "A_final",
+    "timestamp_utc": "2026-11-20T07:21:02.344453+00:00",
+    "params": {
+      "searchType": "job_title",
+      "refresh": "true",
+      "count": 20,
+      "position": 0,
+      "sortCondition": 0
+    },
+    "body": {
+      "jobTitle": "AI Engineer, ML Engineer, Software Engineer, Data Scientist, Agentic AI Engineer",
+      "jobTaxonomyList": [
+        {
+          "taxonomyId": "00-00-00",
+          "title": "AI Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "ML Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Software Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Agentic AI Engineer"
+        },
+        {
+          "taxonomyId": "00-00-00",
+          "title": "Data Scientist"
+        }
+      ],
+      "country": "US",
+      "workModel": [
+        1,
+        2,
+        3
+      ],
+      "jobTypes": [
+        1
+      ],
+      "seniority": [
+        2
+      ],
+      "daysAgo": 1,
+      "annualSalaryMinimum": 60000,
+      "excludeSecurityClearance": true,
+      "excludeUsCitizen": true
+    },
+    "http_status": 200,
+    "accepted": true,
+    "returned_count": 20,
+    "jobs": [
+      {
+        "rank": 1,
+        "job_id": "6afcd98c94232f5ac42d2b40",
+        "title": "Associate, AI Engineer",
+        "company": "KPMG US",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Machine Learning & AI",
+              "third_cat": "AI Engineer",
+              "id": "01-06-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 2,
+        "job_id": "6aa1831c500b01124c77cf23",
+        "title": "Forward Deployed AI Engineer",
+        "company": "Bertram Capital",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 3,
+        "job_id": "6aeb6a9082f0ac0774439850",
+        "title": "Junior AI and Automation Engineer",
+        "company": "Myriad360",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Machine Learning & AI",
+              "third_cat": "AI Engineer",
+              "id": "01-06-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Electrical and Controls Engineering",
+            "Automation Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 4,
+        "job_id": "6aff1bb8b88323bd981bb8cd",
+        "title": "AI Engineer",
+        "company": "BeaconFire Inc.",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Java Engineer",
+              "id": "01-01-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 5,
+        "job_id": "6affc9f36f4ca73dfeb46947",
+        "title": "Engineer, Software I",
+        "company": "Rise Internet",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "IT Solutions Architect"
+          ]
+        }
+      },
+      {
+        "rank": 6,
+        "job_id": "6aff9dc8dd029d798066ddf1",
+        "title": "Software Engineer (AI Agents)",
+        "company": "Molex",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 7,
+        "job_id": "6aff41cac1c02a9acd80a488",
+        "title": "Junior Software Engineer",
+        "company": "Quevera",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 8,
+        "job_id": "6adf9e6d9a8c91d5c3587547",
+        "title": "Software Engineer, Inference",
+        "company": "CoreWeave",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Machine Learning & AI",
+              "third_cat": "Machine Learning, Model Training and Inference",
+              "id": "01-06-06"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 9,
+        "job_id": "6aff31c2c1c02a9acd809b91",
+        "title": "AI Engineer \u2013 Backend",
+        "company": "BeaconFire Inc.",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 10,
+        "job_id": "6aff0744c1c02a9acd807e5e",
+        "title": "Associate Software Engineer",
+        "company": "FedPoint",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 11,
+        "job_id": "6aa87c032ed333b4ea5cfc96",
+        "title": "Software Engineer, Applied Emerging Talent (2027)",
+        "company": "OpenAI",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Full Stack Engineer",
+              "id": "01-01-07"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 12,
+        "job_id": "6aff578572b9be3685290bf3",
+        "title": "Data Scientist I",
+        "company": "Qlarant",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Data & Analytics",
+              "third_cat": "Data Scientist",
+              "id": "01-08-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Data Analysis",
+            "Data Scientist"
+          ]
+        }
+      },
+      {
+        "rank": 13,
+        "job_id": "694363b194730b7398767863",
+        "title": "Software Engineer III, AI/ML, Google Cloud AI",
+        "company": "Google",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "C/C++ Engineer",
+              "id": "01-01-05"
+            },
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Machine Learning & AI",
+              "third_cat": "Machine Learning Engineer",
+              "id": "01-06-01"
+            },
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Python Engineer",
+              "id": "01-01-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Machine Learning",
+            "Artificial Intelligence Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 14,
+        "job_id": "6af5df328cc703bba47ad903",
+        "title": "Java Software Engineer",
+        "company": "BeaconFire Inc.",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Java Engineer",
+              "id": "01-01-02"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Java Developer"
+          ]
+        }
+      },
+      {
+        "rank": 15,
+        "job_id": "6ac57dec4ac55253f5d770a8",
+        "title": "Junior Software Engineer",
+        "company": "Waites",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Python Engineer",
+              "id": "01-01-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 16,
+        "job_id": "6aff42d772b9be368529015b",
+        "title": "Associate Software Engineer, Early Career",
+        "company": "Viasat",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Embedded Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 17,
+        "job_id": "6affdfc41126e09fee092acf",
+        "title": "Software Development Engineer-1",
+        "company": "Ericsson",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "System Reliability & Security",
+              "third_cat": "DevOps",
+              "id": "01-04-08"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Cloud Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 18,
+        "job_id": "6aff7a21c1c02a9acd80c600",
+        "title": "Early Career - Software Engineer",
+        "company": "Dice",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Frontend/Mobile/Game",
+              "third_cat": "Android Developer",
+              "id": "01-02-05"
+            },
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "Backend Software Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 19,
+        "job_id": "6afdd935f3e7976cc6109508",
+        "title": "Associate Data Engineer, AI Data Products",
+        "company": "Lincoln Financial",
+        "taxonomy": {
+          "firstTaxonomy": "Engineering and Development",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Data & Analytics",
+              "third_cat": "Data Engineer",
+              "id": "01-08-03"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Data Engineering",
+            "Data Engineer"
+          ]
+        }
+      },
+      {
+        "rank": 20,
+        "job_id": "6aff2e48c1c02a9acd80982b",
+        "title": "Software Engineer",
+        "company": "Craftbridge Digital",
+        "taxonomy": {
+          "firstTaxonomy": "",
+          "jobTaxonomyList": [
+            {
+              "first_cat": "Software/Internet/AI",
+              "second_cat": "Backend Engineering",
+              "third_cat": "Backend Engineer",
+              "id": "01-01-01"
+            }
+          ],
+          "jobTaxonomyV3": [
+            "Engineering and Development",
+            "Software Engineering",
+            "General Software Engineer"
+          ]
+        }
+      }
+    ],
+    "overlap_baseline_pct": 100.0,
+    "api_success": true,
+    "api_error_code": 10000,
+    "api_error_message": null,
+    "job_field_names": [
+      "applicantsCount",
+      "applicantsDisplayText",
+      "applyLink",
+      "benefitsSummaries",
+      "coreResponsibilities",
+      "countryCode",
+      "detailQualifications",
+      "educationSummaries",
+      "employmentType",
+      "firstTaxonomy",
+      "hiddenJob",
+      "industryMatchingScores",
+      "isCitizenOnly",
+      "isClearanceRequired",
+      "isCompanySiteLink",
+      "isDeleted",
+      "isH1bSponsor",
+      "isRemote",
+      "isToB",
+      "isWorkAuthRequired",
+      "jdCoreSkills",
+      "jdLogo",
+      "jdResponsibilitySummary",
+      "jobId",
+      "jobLocation",
+      "jobLocationDescription",
+      "jobLocationWorkModels",
+      "jobLocations",
+      "jobNlpTitle",
+      "jobRecruiter",
+      "jobRecruiterProfileUrl",
+      "jobSeniority",
+      "jobSummary",
+      "jobTags",
+      "jobTaxonomyList",
+      "jobTaxonomyV3",
+      "jobTitle",
+      "jobtargetEasyapply",
+      "jobtargetJobId",
+      "jobtargetQuestionnaire",
+      "lat",
+      "lng",
+      "maxSalary",
+      "maxYearsOfExperience",
+      "minSalary",
+      "minYearsOfExperience",
+      "originalUrl",
+      "oteAvailable",
+      "personalSocialConnections",
+      "publishTime",
+      "publishTimeDesc",
+      "qualifications",
+      "recommendationScores",
+      "recommendationTags",
+      "repost",
+      "salaryDesc",
+      "skillMatchingScores",
+      "skillSummaries",
+      "socialConnections",
+      "source",
+      "sourceId",
+      "whyJoinUs",
+      "workModel"
+    ]
+  }
+]
