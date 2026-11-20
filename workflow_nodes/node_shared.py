@@ -30,7 +30,6 @@ from utilities.terminal_progress import log_node_stage, log_tool_calls
 from workflow_observability import await_with_progress
 from utilities.custom_tools import application_answer_model, generate_application_answer
 from utilities.cover_letter import create_cover_letter_tool, create_cover_letter
-from utilities.form_fill import verified_fill
 from utilities.opencode import OPENCODE_USER_AGENT, opencode_session_headers
 from utilities.profile_memory import applicable_profile, load_profile
 
