@@ -683,6 +683,62 @@
       "context": "https://jobright.ai/jobs/info/6ae3510cd45dc30fb7d285fc",
       "source": "user",
       "updated_at": "2026-10-30T07:22:14.181129+00:00"
+    },
+    "f7a6085ec8f6464fc27787b5662efe701f9c9b101e3f17027d15d5109f07657c": {
+      "question": "Which other companies are you currently interviewing with (or reply 'None' if not interviewing elsewhere)?",
+      "answer": "Done",
+      "scope": "job",
+      "context": "https://jobright.ai/jobs/info/6aaaa223c85610f4a4840b1d",
+      "source": "user",
+      "updated_at": "2026-11-02T09:34:19.024181+00:00"
+    },
+    "c9dcac06b6ba5f994f2bb70cb15b61b569c579ac06e1a88dd0aab65bc3c6045e": {
+      "question": "What is your OPT expiration date (MM/DD/YYYY)?",
+      "answer": "06/31/2028",
+      "scope": "job",
+      "context": "https://jobright.ai/jobs/info/6aeb6921f40efa43f4a17134",
+      "source": "user",
+      "updated_at": "2026-11-05T07:02:23.745130+00:00"
+    },
+    "2b1cd2ba60c19409b3f3c05c6c59ca8d1c9e11464ef47960404dc47391ac589a": {
+      "question": "What is your valid OPT expiration date (MM/DD/YYYY)? You provided 06/31/2028, but June has only 30 days so the form shows 'The date isn't valid.'",
+      "answer": "06/30/2028",
+      "scope": "job",
+      "context": "https://jobright.ai/jobs/info/6aeb6921f40efa43f4a17134",
+      "source": "user",
+      "updated_at": "2026-11-05T07:03:41.059350+00:00"
+    },
+    "07bdad66e8a1274228dfc0eaa669e59d3830cc14f30dff36c5095fe1c5f10b9f": {
+      "question": "Did you complete your undergraduate degree in the United States — Yes or No?",
+      "answer": "No",
+      "scope": "job",
+      "context": "https://www.linkedin.com/jobs/view/4491877137",
+      "source": "user",
+      "updated_at": "2026-11-19T08:59:43.698348+00:00"
+    },
+    "70a7417d4cb3bbbf5f2cd49f6821b16011034d857bb617ae0f5aa43d8cbadfdb": {
+      "question": "Do you or your spouse have, or plan to have, a role on a board, advisory group, management team, or any business interest in a company or organization that competes, or could be perceived to compete, with PayPal? Please answer Yes or No.",
+      "answer": "No",
+      "scope": "job",
+      "context": "https://paypal.eightfold.ai/careers/job/274922421821",
+      "source": "user",
+      "updated_at": "2026-11-19T09:32:18.353281+00:00"
+    },
+    "44b7ddb21f55203cee98017f8c4a45fe43247cc5046a5b2de40b5cb1a608cb81": {
+      "question": "Do you have a family or close personal relationship with a PayPal employee? Yes or No?",
+      "answer": "No",
+      "scope": "job",
+      "context": "https://paypal.eightfold.ai/careers/job/274922421821",
+      "source": "user",
+      "updated_at": "2026-11-19T09:33:01.429162+00:00"
+    },
+    "6d3fe9859cb7ebb5611214fea5c83673dbeffdb459ad5c13c8930a186814ae41": {
+      "question": "Are you a current Government Official as defined in the PayPal application? Please answer Yes or No.",
+      "answer": "No",
+      "scope": "job",
+      "context": "https://paypal.eightfold.ai/careers/job/274922421821",
+      "source": "user",
+      "updated_at": "2026-11-19T09:33:30.002095+00:00"
     }
   }
 }
