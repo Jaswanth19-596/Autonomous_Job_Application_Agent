@@ -16,7 +16,7 @@ from langchain_openai import ChatOpenAI
 from db.repositories.database_repository import DatabaseRepository
 from config import filters, search_url
 from service_layer.jobright_service import JobRightService
-
+from config import llmModel
 load_dotenv()
 
 TOOL_TIMEOUT=10
@@ -69,6 +69,16 @@ class ChatAgent:
         return "I hit my tool-step limit. Please narrow the request"
 
 
+def create_agent_system_prompt(user_profile):
+    return f"""
+        You are an assistant that helps users with the job applications. You have been given access to multiple different tools. 
+        When the user provides a job URL, your job is to use the custom tool to add_to_job_queue tool So that the job is added to the queue and a worker can apply for it. 
+
+        Use the tools to perform the necessary work. 
+        
+        User Details: {user_profile['name'], user_profile['banned_companies']}
+    """
+
 
 async def main():
 
@@ -76,40 +86,17 @@ async def main():
 
     user_profile = await db.get_user_profile(1)
 
-    SYSTEM_PROMPT = f"""
-        You are an assistant that helps users with the job applications. You have been given access to multiple different tools. 
-        When the user provides a job URL, your job is to use the custom tool to add_to_job_queue tool So that the job is added to the queue and a worker can apply for it. 
-
-        Use the tools to perform the necessary work. 
-        
-        User Details: {user_profile['name'], user_profile['banned_companies']}
-
-    """
-
-
-
+    SYSTEM_PROMPT = create_agent_system_prompt(user_profile)
     
     jobright_service = JobRightService(search_url, filters)
     get_jobright_jobs = create_jobright_tool(jobright_service)
-
 
 
     mcp_manager = MCPManager()
     mcp_tools = await mcp_manager.start(['sqlite'])
     tools = [*mcp_tools, add_to_job_queue, ban_company, unban_company, update_user_name, get_banned_companies, get_job_status, get_job_events, get_jobright_jobs]
 
-
-    headers = {"x-opencode-session": "111"}
-    model = ChatOpenAI(
-        model="muse-spark-1.3-contributor",
-        api_key=os.getenv("OPENCODE_API_KEY"),
-        base_url="https://opencode.ai/zen/go/v1",
-        default_headers=headers,
-        use_responses_api=True,
-        timeout=120.0,
-        max_retries=2,
-        temperature = 0
-    )
+    model = ChatOpenAI(**llmModel.model_dump())
     agent = ChatAgent(model, tools, SYSTEM_PROMPT)
 
     while True:
