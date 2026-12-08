@@ -1,22 +1,17 @@
 import asyncio, json
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage, ToolMessage
 from prompts import load_prompt
-from workflow_nodes.node_shared import (
-    application_answer_source,
-    get_custom_model_with_tools,
-    get_custom_structured_model,
-)
 from utilities.custom_tools import add_to_job_queue, ban_company, unban_company, update_user_name, get_banned_companies, get_job_status, get_job_events, create_jobright_tool
 
 import os
 from dotenv import load_dotenv
 from mcp_connection.mcp_manager import MCPManager
-from utilities.opencode import OPENCODE_USER_AGENT, opencode_session_headers
+from utilities.opencode import opencode_session_headers
 from langchain_openai import ChatOpenAI
 from db.repositories.database_repository import DatabaseRepository
 from config import filters, search_url
 from service_layer.jobright_service import JobRightService
-from config import llmModel
+from config import llm_model_settings
 load_dotenv()
 
 TOOL_TIMEOUT=10
@@ -60,7 +55,7 @@ class ChatAgent:
 
             if not ai.tool_calls:
                 self.history = msgs
-                return ai.content if isinstance(ai.content, str) else str(ai.content[1]['text'])
+                return ai.text
             
             results = await asyncio.gather(*(self._run_tool(tool_call) for tool_call in ai.tool_calls))
             msgs.extend(results)
@@ -93,10 +88,12 @@ async def main():
 
 
     mcp_manager = MCPManager()
-    mcp_tools = await mcp_manager.start(['sqlite'])
+    await mcp_manager.start()
+
+    mcp_tools = mcp_manager.get_tools(['sqlite'])
     tools = [*mcp_tools, add_to_job_queue, ban_company, unban_company, update_user_name, get_banned_companies, get_job_status, get_job_events, get_jobright_jobs]
 
-    model = ChatOpenAI(**llmModel.model_dump())
+    model = ChatOpenAI(**llm_model_settings.model_dump())
     agent = ChatAgent(model, tools, SYSTEM_PROMPT)
 
     while True:

@@ -1,30 +1,73 @@
 import aio_pika
+from aio_pika.exceptions import AMQPConnectionError
+from custom_exceptions.exceptions import MessageBrokerConnectionError, MessageBrokerError, MessageBrokerPublishingError, MessageBrokerConsumingError
+import json
 
 class RabbitMQPublisher:
 
-    def __init__(self, queue_url, queue_name):
-        self.queue_url = queue_url
-        self.queue_name = queue_name
+    def __init__(self, connection_url: str, exchange_name: str, queue_names: list[str]):
+        self.connection_url = connection_url
+        self.exchange_name = exchange_name
+        self.queue_names = queue_names
         self.conn = None
         self.channel = None
+        self.exchange = None
+        self.queue_mappings = {}
 
     
     async def connect(self):
-        # conn = await aio_pika.connect_robust("amqp://guest:guest@localhost/")
-        self.conn = await aio_pika.connect_robust(self.queue_url)
-        self.channel = await self.conn.channel()
 
-        # await channel.declare_queue("jobs", durable = True)
-        await self.channel.declare_queue(self.queue_name, durable = True)
+        try: 
 
-    async def publish(self, url):
+            self.conn = await aio_pika.connect_robust(self.connection_url)
+            self.channel = await self.conn.channel()
+
+            self.exchange = await self.channel.declare_exchange(
+                self.exchange_name,
+                aio_pika.ExchangeType.FANOUT,
+                durable = True
+            )
+
+            for queue_name in self.queue_names:
+                queue = await self.channel.declare_queue(queue_name, durable = True)
+                await queue.bind(self.exchange)
+                self.queue_mappings[queue_name] = queue
+
+        except Exception as e:
+            raise MessageBrokerConnectionError(f'Failed to connect to Rabbit MQ, check if the rabbit MQ server is running : {e}') from e
+
+    async def publish(self, payload: dict):
         if self.channel is None:
-            raise RuntimeError("Publisher is not connected")
+            raise MessageBrokerError("Publisher is not connected")
             
-        message = aio_pika.Message(body = str(url).encode())
-        await self.channel.default_exchange.publish(message, routing_key = self.queue_name)
+        message = aio_pika.Message(
+            body = json.dumps(payload).encode(),
+            content_type = "application/json"
+        )
+
+        try:
+            await self.exchange.publish(message, routing_key = "")
+        except Exception as e:
+            raise MessageBrokerPublishingError(f"Failed to publish the message: {e}") from e
+            
+
+    async def consume(self, queue_name, handler):
+        queue = self.queue_mappings.get(queue_name)
+        try:
+            async with queue.iterator() as messages:
+                async for message in messages:
+                    
+                    payload = json.loads(message.body.decode())
+                    await handler(payload['job_id'], payload['user_id'], job_url = payload['job_url'])
+                    await message.ack()
+        except Exception as e:
+            raise MessageBrokerConsumingError(f"Failed to consume message: {e}") from e
+
 
     async def close(self):
         if self.conn is not None:
-            await self.conn.close()
+            try: 
+                await self.conn.close()
+            except Exception as e:
+                raise MessageBrokerError("Exception while closing the connection")
 

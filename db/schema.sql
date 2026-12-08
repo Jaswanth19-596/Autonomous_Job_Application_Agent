@@ -23,7 +23,7 @@ CREATE TABLE job_applications (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     current_node TEXT
-);
+, user_id INTEGER REFERENCES users(user_id));
 CREATE TRIGGER job_applications_updated_at
 AFTER UPDATE ON job_applications
 FOR EACH ROW
@@ -74,9 +74,22 @@ BEGIN
     SET updated_at = CURRENT_TIMESTAMP
     WHERE id = NEW.id;
 END;
+CREATE TABLE job_application_contacts (
+    contact_id INTEGER PRIMARY KEY,
+    job_id INTEGER NOT NULL REFERENCES job_applications(id) ON DELETE CASCADE,
+    employee_name TEXT NOT NULL,
+    role TEXT,
+    email TEXT,
+    linkedin_url TEXT
+);
+CREATE INDEX idx_job_application_contacts_job_id
+    ON job_application_contacts(job_id);
 -- Dbmate schema migrations
 INSERT INTO "schema_migrations" (version) VALUES
   ('20261023065330'),
   ('20261025075509'),
   ('20261106114107'),
-  ('20261112092550');
+  ('20261112092550'),
+  ('20261123191940'),
+  ('20261123202319'),
+  ('20261123203000');

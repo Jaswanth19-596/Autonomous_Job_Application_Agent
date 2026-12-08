@@ -14,7 +14,7 @@ APP_LOG_FILE_PATH = LOGS_DIR / "app.log"
 _HANDLER_NAME = "job_agent_app_file"
 
 OWN_LOGGERS = (
-    "application_nodes", "user_nodes", "job_nodes", "node_shared", "nodes",
+    "application_nodes", "user_nodes", "job_nodes", "nodes",
     "utilities", "workbook", "jobs", "models", "prompts", "mcp_connection",
     "app", "workflow_state", "workflow_observability", "__main__",
     "workflow_nodes", "workflow", "agent", "consumer",

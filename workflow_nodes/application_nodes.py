@@ -11,11 +11,6 @@ from langgraph.types import Overwrite, interrupt
 from langgraph.errors import GraphInterrupt
 from pydantic import ValidationError
 
-from workflow_nodes.node_shared import (
-    visible_response_text,
-    get_custom_model_with_tools,
-    get_custom_structured_model,
-)
 from prompts import load_prompt
 from utilities.terminal_progress import log_node_stage
 from utilities.notifications import notify_human_input
@@ -26,19 +21,27 @@ from langchain_core.messages import SystemMessage, HumanMessage, convert_to_mess
 from custom_exceptions.exceptions import StructuredOutputError
 from langgraph.runtime import Runtime
 from utilities.contexts import AppContext
+from utilities.opencode import bind_model_and_tools, get_custom_structured_model
+from langchain_core.runnables import RunnableConfig
+
 
 logger = logging.getLogger(__name__)
 
 
 @trace_node
-async def resolve_application_url(state, runtime: Runtime[AppContext]):
+async def resolve_application_url(state, runtime: Runtime[AppContext], config : RunnableConfig):
     """Resolve the selected job's application URL without authenticating it."""
     await append_run_event(state, runtime, "resolve_application_url", "Finding the application page.")
     node_name = "resolve_application_url"
     logger.info("RESOLVE_APPLICATION_URL.entered", extra = {"job_url": state.get("job_url")})
 
-    model_with_tools = await get_custom_model_with_tools(["chrome"])
-    structured_model = get_custom_structured_model("application_url_resolution_model")
+    tools = runtime.context.mcp_manager.get_tools(['chrome'])
+    model = runtime.context.model
+
+    model_with_tools = bind_model_and_tools(model, tools, config['configurable']['thread_id'])
+    structured_model = get_custom_structured_model(model, "application_url_resolution_model")
+    # model_with_tools = model.bind_tools(tools)
+
     logger.debug("RESOLVE_APPLICATION_URL.models.loaded", extra = {"job_url": state.get("job_url")})
 
     messages = state.get("resolve_application_url_messages")
@@ -162,7 +165,7 @@ async def resolve_application_url(state, runtime: Runtime[AppContext]):
 
 
 @trace_node
-async def perform_login(state, runtime: Runtime[AppContext]):
+async def perform_login(state, runtime: Runtime[AppContext], config: RunnableConfig):
     """Authenticate the current application page, then return to its caller."""
     await append_run_event(state, runtime, "perform_login", "Signing in to the application site.")
     node_name = "perform_login"
@@ -185,8 +188,13 @@ async def perform_login(state, runtime: Runtime[AppContext]):
         raise ValueError("Messages are required for perform_login node")
 
 
-    model_with_tools = await get_custom_model_with_tools(["chrome", "gmail"])
-    structured_model = get_custom_structured_model("authentication_model")
+    tools = runtime.context.mcp_manager.get_tools(['chrome', 'gmail'])
+    model = runtime.context.model
+
+    model_with_tools = bind_model_and_tools(model, tools, config["configurable"]["thread_id"])
+    structured_model = get_custom_structured_model(model, "authentication_model")
+    # model_with_tools = model.bind_tools(tools)
+
 
     response = await await_with_progress(
         node_name,
@@ -307,31 +315,33 @@ def remove_snapshots(messages, keep_last=2):
             for i, m in enumerate(messages)]
 
 @trace_node
-async def submit_job_application(state, runtime: Runtime[AppContext]):
+async def submit_job_application(state, runtime: Runtime[AppContext], config: RunnableConfig):
     await append_run_event(state, runtime, "submit_job_application", "Completing the job application.")
     node_name = "submit_job_application"
     logger.info("SUBMIT_JOB_APPLICATION.started", extra={
         "job_url": state.get("actual_job_url")
     })
 
-    # Normalize older checkpoints before accessing message attributes.
+    # Converts messages into langchain message objects
     messages = convert_to_messages(state['submit_job_application_messages'])
 
     # Checkpoints may contain a prompt from before the current instructions changed.
     # Refresh only this invocation's system instruction; preserve the saved dialogue.
-    messages = [
-        SystemMessage(content=load_prompt("apply_for_job/system.txt")),
-        *[
-            message for message in messages
-            if message.type != "system"
-        ],
-    ]
+    # messages = [
+    #     SystemMessage(content=load_prompt("apply_for_job/system.txt")),
+    #     *[
+    #         message for message in messages
+    #         if message.type != "system"
+    #     ],
+    # ]
 
     redacted_messages = remove_snapshots(messages)
-    model_with_tools = await get_custom_model_with_tools(
-        ["chrome", "gmail", "application_answers"],
-    )
-    structured_model = get_custom_structured_model("job_application_model")
+
+    tools = runtime.context.mcp_manager.get_tools(['chrome', 'gmail'])
+    model = runtime.context.model
+    
+    model_with_tools = bind_model_and_tools(model, tools, config['configurable']['thread_id'])
+    structured_model = get_custom_structured_model(model, "job_application_model")
 
     response = await await_with_progress(
         node_name,
@@ -339,17 +349,11 @@ async def submit_job_application(state, runtime: Runtime[AppContext]):
         model_with_tools.ainvoke(redacted_messages),
     )
 
-    action_summary = visible_response_text(response.content).strip()
-    if response.tool_calls and not action_summary:
+    models_reason_for_tool_call = response.text.strip()
 
-        tool_names = ", ".join(call["name"] for call in response.tool_calls)
-        action_summary = (
-            f"Next tools: {tool_names}. "
-            "The model did not provide an action explanation for this batch."
-        )
-    if action_summary:
-        log_node_stage(node_name, action_summary)
-        await append_run_event(state, runtime, node_name, action_summary)
+    if models_reason_for_tool_call:
+        log_node_stage(node_name, models_reason_for_tool_call)
+        await append_run_event(state, runtime, node_name, models_reason_for_tool_call)
 
     if response.tool_calls:
         logger.debug("SUBMIT_JOB_APPLICATION.tool_calls", extra={
@@ -495,15 +499,19 @@ async def submit_job_application(state, runtime: Runtime[AppContext]):
 
 
 @trace_node
-async def verify_job_status(state, runtime: Runtime[AppContext]):
+async def verify_job_status(state, runtime: Runtime[AppContext], config: RunnableConfig):
     await append_run_event(state, runtime, "verify_job_status", "Checking whether the application was submitted.")
     node_name = "verify_job_status"
     logger.info("VERIFY_JOB_STATUS.started", extra={
         "job_url": state.get("actual_job_url")
     })
 
-    model_with_tools = await get_custom_model_with_tools(["chrome", "gmail"])
-    structured_model = get_custom_structured_model("application_verification_model")
+    model = runtime.context.model
+    tools = runtime.context.mcp_manager.get_tools(['chrome', 'gmail'])
+
+    model_with_tools = bind_model_and_tools(model, tools, config["configurable"]["thread_id"])
+    structured_model = get_custom_structured_model(model, "application_verification_model")
+
     messages = state["verify_job_status_messages"]
 
     response = await await_with_progress(
@@ -625,6 +633,7 @@ async def update_job_status(state, runtime: Runtime[AppContext]):
     await append_run_event(state, runtime, "update_job_status", "Saving the application outcome.")
 
     repo = runtime.context.job_applications_repo
+    user_id = runtime.context.user_id
 
     from workflow_observability import finish_application_tracking
     
@@ -635,7 +644,7 @@ async def update_job_status(state, runtime: Runtime[AppContext]):
         })
 
         reason = state.get("reason_for_not_applying") or "No eligibility reason supplied."
-        await repo.update_job_status(state['job_id'], 'not_eligible', reason)
+        await repo.update_job_status(state['job_id'], user_id, 'not_eligible', reason)
         await append_run_event(state, runtime, "update_job_status", f"Saved outcome: not eligible. Reason: {reason}")
 
         return {
@@ -664,11 +673,11 @@ async def update_job_status(state, runtime: Runtime[AppContext]):
     })
 
     if application_status == "Applied":
-        await repo.update_job_status(job_id, 'applied')
+        await repo.update_job_status(job_id, user_id, 'applied')
         await append_run_event(state, runtime, node_name, "Saved outcome: applied successfully.")
     else:
         reason = reason_for_not_applying or "Application was not completed."
-        await repo.update_job_status(job_id, 'rejected', reason)
+        await repo.update_job_status(job_id, user_id, 'rejected', reason)
         await append_run_event(state, runtime, node_name, f"Saved outcome: rejected/skipped by the agent (not an employer rejection). Reason: {reason}")
 
     logger.info("UPDATE_JOB_STATUS.completed", extra={
@@ -836,3 +845,11 @@ async def human_in_the_loop(state, runtime: Runtime[AppContext]):
             "human_intervention_reason": "",
             "human_intervention_prompt": "",
         }
+
+
+async def close_application_browser(state, runtime: Runtime[AppContext]):
+    """Run after the outcome is checkpointed, before dispatching another job."""
+    await append_run_event(state, runtime, "close_application_browser", "Disconnecting the application browser session.")
+    log_node_stage("close_application_browser", "Disconnecting from shared Chrome after job completion")
+    await runtime.context.mcp_manager.close_browser()
+    return {}

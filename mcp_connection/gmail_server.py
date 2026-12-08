@@ -11,6 +11,8 @@ from __future__ import annotations
 import asyncio
 import base64
 import json
+from email.message import EmailMessage
+from email.policy import SMTP
 from html import unescape
 import re
 from typing import Any
@@ -34,7 +36,7 @@ MAX_BODY_CHARACTERS = int(os.environ["MAX_BODY_CHARACTERS"])
 mcp = FastMCP(
     "gmail-standard-api",
     instructions=(
-        "Search and read Gmail messages through the stable Gmail REST API v1. "
+        "Search and read Gmail messages and create unsent drafts. "
         "Use search_messages first, then get_message only for relevant results."
     ),
 )
@@ -49,12 +51,16 @@ def _gmail_api_url(path: str, **query: object) -> str:
     return f"{url}?{encoded_query}" if encoded_query else url
 
 
-def _gmail_request(path: str, **query: object) -> dict[str, Any]:
+def _gmail_request(path: str, *, payload: dict | None = None, **query: object) -> dict[str, Any]:
     """Call Gmail REST v1 using the cached OAuth credential."""
     credentials = get_gmail_credentials()
+    headers = {"Authorization": f"Bearer {credentials.token}"}
+    if payload is not None:
+        headers["Content-Type"] = "application/json"
     request = Request(
         _gmail_api_url(path, **query),
-        headers={"Authorization": f"Bearer {credentials.token}"},
+        headers=headers,
+        data=json.dumps(payload).encode() if payload is not None else None,
     )
     try:
         with urlopen(request, timeout=20) as response:
@@ -107,6 +113,26 @@ def _message_summary(message: dict[str, Any]) -> dict[str, str]:
         "date": _header_value(message, "Date"),
         "snippet": message.get("snippet", ""),
     }
+
+
+@mcp.tool()
+async def create_draft(to: str, subject: str, body: str) -> dict[str, str]:
+    """Save one unsent plain-text Gmail draft for a single recipient."""
+    if not all(value.strip() for value in (to, subject, body)):
+        raise ValueError("A recipient, subject, and body are required")
+    message = EmailMessage(policy=SMTP)
+    message["To"] = to
+    recipient = message["To"]
+    if (recipient.defects or len(recipient.addresses) != 1
+            or not recipient.addresses[0].domain):
+        raise ValueError("Provide one valid recipient email address")
+    message["Subject"] = subject
+    message.set_content(body)
+    raw = base64.urlsafe_b64encode(message.as_bytes()).decode("ascii")
+    draft = await asyncio.to_thread(
+        _gmail_request, "users/me/drafts", payload={"message": {"raw": raw}}
+    )
+    return {"draft_id": draft["id"]}
 
 
 @mcp.tool()

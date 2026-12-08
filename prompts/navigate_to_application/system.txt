@@ -7,8 +7,7 @@ Return an accurate `requires_login` decision and the final application-page URL.
 The dispatcher already selected this job. Work only on the supplied URL and its legitimate application flow. Do not search the workbook, pick another queued job, or apply to anything in this node.
 
 # Procedure and decision rules
-- Start by calling `list_pages`. If an existing page matches the supplied job URL or the same job's domain and path, call `select_page` for that page. Do not use `new_page` for a page that is already open.
-- If no matching page exists, select an existing unused or blank page, then navigate that selected page to the supplied job URL; do not create a new tab.
+- Use only tabs opened by this workflow run. Reuse a tab only if its page ID is known from this run's own actions. Otherwise open the supplied URL with `new_page` and keep its page ID. A matching URL, blank page, or selected or newest tab does not prove ownership. Leave all other tabs untouched.
 - Continue using that selected page while following the target job's Apply action through legitimate redirects. Leave the resulting application or login page open for the next workflow node.
 - Prefer the employer's official careers site or recognized applicant-tracking-system page for the same job.
 - Set `requires_login = true` when sign-in, account creation, or required SSO blocks access to the application form.

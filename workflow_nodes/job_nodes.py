@@ -3,33 +3,26 @@
 from workflow_observability import append_run_event
 
 from utilities.jev import JevTokenLimitExceededException
-import asyncio
 import json
 import logging
 import random
 from pathlib import Path
 
-import pandas as pd
-
-from workflow_nodes.node_shared import (
-    get_custom_model_with_tools,
-    get_custom_structured_model,
-    mcp_manager,
-    visible_response_text,
-)
 from prompts import load_prompt
 from utilities.latex import compile_resume_pdf, resume_latex_source, safe_resume_filename_part
 from utilities.terminal_progress import log_node_stage
 from workflow_observability import await_with_progress, trace_node
 from utilities.jev import use_jev
-from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
+from langchain_core.messages import SystemMessage, HumanMessage
 from pydantic import ValidationError
 from custom_exceptions.exceptions import StructuredOutputError
-from db.repositories.database_repository import DatabaseRepository
 from langgraph.runtime import Runtime
+from langgraph.types import Overwrite
 from utilities.mapper import to_database_record
-from langgraph.runtime import Runtime
 from utilities.contexts import AppContext
+
+from utilities.opencode import get_custom_structured_model, opencode_session_headers
+from utilities.text_cleaning import visible_response_text
 
 logger = logging.getLogger(__name__)
 
@@ -42,9 +35,10 @@ async def is_job_valid(state, runtime: Runtime[AppContext]):
     log_node_stage(node_name, "Started — connecting to browser tools")
 
     repo = runtime.context.job_applications_repo
+    user_id = runtime.context.user_id
 
     # Check if job URL already exists in applied_jobs.xlsx
-    is_already_applied =  await repo.check_if_already_applied(state['job_url'], state['actual_job_url'])
+    is_already_applied =  await repo.check_if_already_applied(state['job_url'], state['actual_job_url'], user_id)
 
     if is_already_applied:
         await append_run_event(state, runtime, node_name, "Eligibility check stopped: a previous application record already exists.")
@@ -54,8 +48,10 @@ async def is_job_valid(state, runtime: Runtime[AppContext]):
             "is_applied": False,
         }
 
-    # Defining model with tools
-    model_with_tools = await get_custom_model_with_tools(["chrome"])
+    model = runtime.context.model
+    mcp_tools = runtime.context.mcp_manager.get_tools(['chrome'])
+
+    model_with_tools = model.bind_tools(mcp_tools, extra_headers = opencode_session_headers())
 
     messages = state["is_job_valid_messages"]
 
@@ -138,141 +134,43 @@ async def is_job_valid(state, runtime: Runtime[AppContext]):
     }
 
 
-
-
-
-async def _get_page_text_via_chrome(job_url: str) -> str:
-    """Navigate the shared Chrome browser to *job_url* and return its body text.
-
-    Uses the Chrome DevTools MCP tools already managed by ``mcp_manager`` so
-    that ``extract_job_details`` no longer needs to spin up a separate
-    Playwright browser.
-    """
-    import re as _re
-
-    chrome_tools = await mcp_manager.start(["chrome"])
-    by_name = {t.name: t for t in chrome_tools}
-
-    # --- helpers --------------------------------------------------------
-    def _first_text(result: object) -> str:
-        if isinstance(result, list) and result:
-            item = result[0]
-            return item.get("text", "") if isinstance(item, dict) else str(item)
-        if isinstance(result, dict):
-            return result.get("text", "")
-        return str(result)
-
-    def _parse_page_id(raw: str) -> int | None:
-        m = _re.search(r"(\d+):\s*\S+\s*\[selected\]", raw)
-        if m:
-            return int(m.group(1))
-        m = _re.search(r"(\d+):\s*\S+", raw)
-        return int(m.group(1)) if m else None
-
-    def _unwrap_eval(raw: str) -> str:
-        m = _re.search(r"```(?:json)?\s*(.*?)\s*```", raw, _re.DOTALL)
-        if m:
-            try:
-                import json as _json
-                val = _json.loads(m.group(1))
-                return val if isinstance(val, str) else _json.dumps(val)
-            except Exception:
-                return m.group(1)
-        return raw
-
-    if "browser_navigate" in by_name:
-        await by_name["browser_navigate"].ainvoke({"url": job_url})
-        result = await by_name["browser_evaluate"].ainvoke(
-            {"function": "() => document.body.innerText"}
-        )
-        raw = _first_text(result)
-        # Playwright wraps the JSON result in a markdown Result section.
-        match = _re.search(r"### Result\s*\n(.*?)(?=\n### |\Z)", raw, _re.DOTALL)
-        if match:
-            import json as _json
-            try:
-                return _json.loads(match.group(1).strip())
-            except ValueError:
-                pass
-        return _unwrap_eval(raw)
-
-    # --- 1. find or open a page ----------------------------------------
-    page_id = None
-    if "list_pages" in by_name:
-        pages_raw = _first_text(await by_name["list_pages"].ainvoke({}))
-        page_id = _parse_page_id(pages_raw)
-
-    if page_id is not None and "navigate_page" in by_name:
-        await by_name["navigate_page"].ainvoke(
-            {"pageId": page_id, "type": "url", "url": job_url}
-        )
-    elif "new_page" in by_name:
-        new_raw = _first_text(await by_name["new_page"].ainvoke({"url": job_url}))
-        page_id = _parse_page_id(new_raw)
-    else:
-        raise RuntimeError("Chrome MCP tools missing navigate_page and new_page")
-
-    if page_id is None:
-        raise RuntimeError("Could not determine Chrome page ID for job URL")
-
-    # --- 2. wait briefly for JS-heavy pages ----------------------------
-    await asyncio.sleep(2)
-
-    # --- 3. extract body text ------------------------------------------
-    page_text = ""
-    if "evaluate_script" in by_name:
-        eval_raw = _first_text(
-            await by_name["evaluate_script"].ainvoke(
-                {
-                    "pageId": page_id,
-                    "function": "() => document.body.innerText",
-                    "waitForStableDom": True,
-                }
-            )
-        )
-        page_text = _unwrap_eval(eval_raw)
-
-    # Fallback to accessibility snapshot if evaluate_script failed.
-    if not page_text or page_text.startswith("Error"):
-        if "take_snapshot" in by_name:
-            page_text = _first_text(
-                await by_name["take_snapshot"].ainvoke({"pageId": page_id})
-            )
-
-    return page_text
-
-from utilities.text_cleaning import sanitize_text
-
 @trace_node
 async def extract_job_details(state, runtime: Runtime[AppContext]):
-    # Logging
-    await append_run_event(state, runtime, "extract_job_details", "Extracting job details.")
+    """Gather browser evidence and save structured details for the target job."""
     node_name = "extract_job_details"
-    log_node_stage(node_name, "Started — loading the job page")
+    job_url = state["job_url"]
+    messages = state.get("extract_job_details_messages")
+    if not messages:
+        await append_run_event(state, runtime, node_name, "Extracting job details.")
+        messages = [
+            SystemMessage(content=load_prompt("fetch_job_description/system.txt")),
+            HumanMessage(content=load_prompt("fetch_job_description/user.txt", job_url=job_url)),
+        ]
+        new_messages = messages
+    else:
+        new_messages = []
 
-    # Defining model
-    model_with_tools = await get_custom_model_with_tools(["chrome"])
-    structured_model = get_custom_structured_model("job_details_model")
+    model = runtime.context.model
+    browser_tools = runtime.context.mcp_manager.get_tools(["chrome"])
+    model_with_tools = model.bind_tools(browser_tools, extra_headers=opencode_session_headers())
+    response = await await_with_progress(
+        node_name,
+        "Agent is reading the job listing",
+        model_with_tools.ainvoke(messages),
+    )
 
-    # Getting the arguments
-    job_url = state['job_url']
+    if response.tool_calls:
+        return {
+            "extraction_phase": "NEEDS_TOOLS",
+            "tool_call_origin": node_name,
+            "extract_job_details_messages": [*new_messages, response],
+        }
 
-    logger.debug("Job URL: %s", job_url)
-
-    # Use the shared Chrome browser via MCP tools instead of launching a
-    # separate Playwright browser, so the session (cookies, tabs, etc.)
-    # stays consistent with every other node in the workflow.
-    page_text = await _get_page_text_via_chrome(job_url)
-
-    page_text = sanitize_text(page_text)
-
-    messages = [
-        SystemMessage(content = load_prompt("fetch_job_description/system.txt")),
-        HumanMessage(content = load_prompt(
-            "fetch_job_description/user.txt",
-            job_url=job_url,
-            page_text=page_text,
-        ))
+    structured_model = get_custom_structured_model(model, "job_details_model")
+    structured_messages = [
+        SystemMessage(content=load_prompt("fetch_job_description/structured_system.txt")),
+        *messages[1:],
+        response,
     ]
 
     job_details = None
@@ -281,7 +179,7 @@ async def extract_job_details(state, runtime: Runtime[AppContext]):
             job_details = await await_with_progress(
                 node_name,
                 "Agent is extracting job details",
-                structured_model.ainvoke(messages),
+                structured_model.ainvoke(structured_messages),
             )
             if job_details is None:
                 raise StructuredOutputError("No structured tool call was returned")
@@ -289,7 +187,7 @@ async def extract_job_details(state, runtime: Runtime[AppContext]):
 
         except StructuredOutputError as error:
             logger.warning("EXTRACT_JOB_DETAILS.structured_output.no_structured_output_tool_call", extra={"error": error, "job_url": job_url})
-            messages.append(HumanMessage(content=(
+            structured_messages.append(HumanMessage(content=(
                 "No structured tool call was returned. "
                 "Call the JobDetailsModel tool with the result as its arguments. "
                 "Do not return the JSON as ordinary response text."
@@ -300,7 +198,7 @@ async def extract_job_details(state, runtime: Runtime[AppContext]):
                 f"{'.'.join(map(str, item['loc']))}: {item['msg']}"
                 for item in error.errors(include_input=False, include_url=False)
             )
-            messages.append(HumanMessage(content=(
+            structured_messages.append(HumanMessage(content=(
                 f"The structured output failed validation: {issues}. "
                 "Return a corrected result using the job-page evidence above. "
                 "Call the JobDetailsModel tool with the result as its arguments."
@@ -313,31 +211,18 @@ async def extract_job_details(state, runtime: Runtime[AppContext]):
     log_node_stage(node_name, "Completed — job details extracted")
     logger.debug("Extracted job details: %s", job_details)
 
-    repo = runtime.context.database_repo
+    repo = runtime.context.job_applications_repo
+    user_id = runtime.context.user_id
     record = to_database_record(job_details)
 
-    await repo.update(state['job_id'], record)
+    await repo.update(state['job_id'], user_id, record)
     await append_run_event({**state, "job_details": job_details}, runtime, node_name, "Job details extracted and saved.")
     
     return {
-        "job_details": job_details
+        "extraction_phase": "COMPLETE",
+        "extract_job_details_messages": Overwrite([]),
+        "job_details": job_details,
     }
-
-
-# class JobDetailsModel(BaseModel):
-#     title: str | None = Field(default=None, description="Job title.")
-#     companyName: str | None = Field(default=None, description="Name of the company offering the job.")
-#     location: str | None = Field(default=None, description="Job location, such as city, state, country, remote, or hybrid.")
-#     postedAt: str | None = Field(default=None, description="Date or relative time when the job was posted.")
-#     applyUrl: str | None = Field(default=None, description="URL used to apply for the job.")
-#     salary: str | None = Field(default=None, description="Salary or compensation range exactly as stated in the posting.")
-#     descriptionText: str | None = Field(default=None, description="Clean plain-text job description.")
-#     seniorityLevel: str | None = Field(default=None, description="Seniority level, such as Entry level, Associate, Mid-Senior, Director, or Executive.")
-#     employmentType: str | None = Field(default=None, description="Employment type such as Full-time, Part-time, Contract, Internship, or Temporary.")
-#     jobboard: str | None = Field(default=None, description="Job board or ATS hosting the listing, such as LinkedIn, Workday, Greenhouse, Lever, or Indeed.")
-
-
-
 
 
 @trace_node
@@ -381,9 +266,10 @@ async def customize_resume(state, runtime: Runtime[AppContext]):
         reference_resume_tex=reference_resume_path.read_text(encoding="utf-8"),
     )
 
-    model_with_tools = await get_custom_model_with_tools([])
+    model = runtime.context.model
+    model = model.bind_tools([], extra_headers=opencode_session_headers())
 
-    response = await model_with_tools.ainvoke([
+    response = await model.ainvoke([
         SystemMessage(content = system_prompt),
         HumanMessage(content = user_prompt)
     ])

@@ -20,6 +20,13 @@ data/drive-migration-backups/
 logs/
 *.log
 
+# Local workspace files
+.DS_Store
+/jobs.db
+/jobs.db-wal
+/jobs.db-shm
+/jobs.db-journal
+
 my_database.db*
 problems.md
 graphify-out/

@@ -16,7 +16,6 @@ from langchain_mcp_adapters.tools import load_mcp_tools
 from mcp_connection.chrome import (
     chrome_debugger_is_ready,
     chrome_server_config,
-    close_chrome_debugger,
     ensure_chrome_debugger,
 )
 from mcp_connection.gmail_auth import get_gmail_server_config
@@ -53,33 +52,29 @@ class MCPManager:
         self._gmail_error = None
         self._sqlite_error = None
 
-    async def start(self, servers_to_use: list[str]) -> list:
+    async def start(self) -> list:
         """Start requested persistent sessions in manager-owned tasks."""
-        if "chrome" in servers_to_use:
+        # If chrome is already open, close it
+        if self.chrome_session is not None and not await asyncio.to_thread(
+            chrome_debugger_is_ready
+        ):
+            await self._stop_chrome_session()
 
-            # If chrome is already open, close it
-            if self.chrome_session is not None and not await asyncio.to_thread(
-                chrome_debugger_is_ready
-            ):
-                await self._stop_chrome_session()
+        # start the chorme session
+        if self.chrome_session is None:
+            await self._ensure_chrome_session()
 
-            # start the chorme session
-            if self.chrome_session is None:
-                await self._ensure_chrome_session()
+        
+        self.mcp_client.connections["gmail"] = get_gmail_server_config()
+        await self._ensure_gmail_session()
 
-        if "gmail" in servers_to_use and self.gmail_session is None:
-            self.mcp_client.connections["gmail"] = get_gmail_server_config()
-            await self._ensure_gmail_session()
-
-        if "sqlite" in servers_to_use and self.sqlite_session is None:
+        if self.sqlite_session is None:
             self.mcp_client.connections["sqlite"] = {
-                "transport": "stdio",          # "transport", not "type"
+                "transport": "stdio",         
                 "command": "npx",
                 "args": ["-y", "mcp-sqlite@1.0.9", "/Users/jaswanth/mydocs/myprojects/JobApplicationAgent/jobs.db",],
             }
             await self._ensure_sqlite_session()
-
-        return self.get_tools(servers_to_use)
 
     def get_tools(self, servers_to_use: list[str]) -> list:
         tools = []
@@ -92,12 +87,11 @@ class MCPManager:
         return tools
 
     async def close_browser(self):
-        """Release MCP collectors, then exit the dedicated browser between jobs."""
+        """Disconnect this manager from the shared Chrome browser."""
         await self._stop_chrome_session()
-        await close_chrome_debugger()
 
     async def stop(self):
-        """Close persistent MCP sessions and the dedicated Chrome browser."""
+        """Close only the MCP sessions owned by this manager."""
         errors = []
 
         for task, stop_event in (
@@ -127,13 +121,6 @@ class MCPManager:
         self._sqlite_ready = None
         self._sqlite_stop = None
         self.mcp_client.connections.pop("sqlite", None)
-
-        # Disconnecting MCP does not exit the independently launched Chrome.
-        # Attempt browser cleanup even if a session failed during shutdown.
-        try:
-            await close_chrome_debugger()
-        except BaseException as exc:
-            errors.append(exc)
 
         if errors:
             raise errors[0]

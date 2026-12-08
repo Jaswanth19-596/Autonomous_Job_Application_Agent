@@ -3,7 +3,7 @@ from collections import deque
 import os
 from dotenv import load_dotenv
 from utilities.application_logging import setup_application_logging
-
+import traceback
 
 from langgraph.graph import StateGraph, START, END
 from nodes import (
@@ -16,7 +16,6 @@ from nodes import (
     is_job_valid,
     tool_node,
     verify_job_status,
-    shutdown_mcp_tools,
     human_in_the_loop,
     customize_resume
 )
@@ -30,17 +29,17 @@ from utilities.routing import (
     route_after_login,
     route_after_verification
 )
-from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
-from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
-import aiosqlite
+
+
 from langgraph.types import Command
-from uuid import uuid4
+
 from langgraph.types import RetryPolicy
 from langchain_core.exceptions import OutputParserException
 from langchain_openai.chat_models.base import OpenAIRateLimitError
 from workflow_state import MyState
-from workflow_nodes.node_shared import close_application_browser
+from workflow_nodes.application_nodes import close_application_browser
 from langchain_core.messages import SystemMessage
+from utilities.contexts import AppContext
 
 load_dotenv()
 # Agent addressing and project naming are mutually exclusive in LangSmith.
@@ -51,36 +50,24 @@ if not any(os.getenv(name) for name in (
     "LANGSMITH_AGENT_ENVIRONMENT",
 )):
     os.environ["LANGSMITH_PROJECT"] = "JobApplicationAgent"
+    
 setup_application_logging()
 
-graph = StateGraph(MyState)
-
-retry_policy = RetryPolicy(
-    initial_interval=0.5,
-    backoff_factor = 2.0,
-    max_interval = 64,
-    max_attempts = 3,
-    jitter = True,
-    retry_on = [OpenAIRateLimitError, OutputParserException]
-)
+graph = StateGraph(MyState, context_schema=AppContext)
 
 
 
-
-
-
-
-graph.add_node(initialize_user_data, retry_policy=retry_policy)
-graph.add_node(extract_job_details, retry_policy=retry_policy)
-graph.add_node(is_job_valid, retry_policy=retry_policy)
-graph.add_node(resolve_application_url, retry_policy=retry_policy)
-graph.add_node(perform_login, retry_policy=retry_policy)
-graph.add_node(submit_job_application, retry_policy=retry_policy)
-graph.add_node(update_job_status, retry_policy=retry_policy)
-graph.add_node(verify_job_status, retry_policy=retry_policy)
-graph.add_node("tool_node", tool_node, retry_policy=retry_policy)
-graph.add_node(human_in_the_loop, retry_policy=retry_policy)
-graph.add_node(customize_resume, retry_policy=retry_policy)
+graph.add_node(initialize_user_data)
+graph.add_node(extract_job_details)
+graph.add_node(is_job_valid)
+graph.add_node(resolve_application_url)
+graph.add_node(perform_login)
+graph.add_node(submit_job_application)
+graph.add_node(update_job_status)
+graph.add_node(verify_job_status)
+graph.add_node("tool_node", tool_node)
+graph.add_node(human_in_the_loop)
+graph.add_node(customize_resume)
 graph.add_node(close_application_browser)
 
 
@@ -96,7 +83,11 @@ graph.add_conditional_edges(
     route_after_validation
 )
 
-graph.add_edge("extract_job_details", "customize_resume")
+graph.add_conditional_edges(
+    "extract_job_details",
+    lambda state: state["extraction_phase"],
+    {"NEEDS_TOOLS": "tool_node", "COMPLETE": "customize_resume"},
+)
 graph.add_edge("customize_resume" , "resolve_application_url")
 graph.add_conditional_edges(
     "resolve_application_url",
@@ -121,6 +112,7 @@ graph.add_conditional_edges(
     lambda state: state["tool_call_origin"],
     {
         "is_job_valid": "is_job_valid",
+        "extract_job_details": "extract_job_details",
         "resolve_application_url": "resolve_application_url",
         "perform_login": "perform_login",
         "submit_job_application": "submit_job_application",
@@ -136,36 +128,28 @@ graph.add_conditional_edges("human_in_the_loop", lambda state: state.get("human_
 })
 
 
-from utilities.contexts import AppContext
 from db.repositories.job_applications_repository import JobApplicationsRepository
+from db.repositories.database_repository import DatabaseRepository
 
-
-async def start_workflow(job_url: str):
+async def start_workflow(job_id: int, user_id: int, job_url: str, model,
+mcp_manager, repo, job_applications_repo, checkpointer, thread_id):
     """Run the graph from the command line.
 
     User data is loaded automatically by the initialize_user_data node,
     so we only need to provide the system prompt message.
     """
 
-    repo = DatabaseRepository("jobs.db")
-    context = AppContext(repo)
+    session_id= f"{job_id}:{thread_id}"
 
-    job_id = await repo.insert({'url': job_url})
+    context = AppContext(repo, job_applications_repo, mcp_manager, model, user_id)
 
-    conn = await aiosqlite.connect("my_database.db")
-    checkpointer = AsyncSqliteSaver(
-        conn,
-        serde=JsonPlusSerializer(
-            allowed_msgpack_modules=[("models.sub_schemas", "JobQueryFilter")]
-        ),
-    )
     workflow = graph.compile(
         checkpointer=checkpointer
     )
 
     config = {
         "configurable": {
-            "thread_id": f"{job_id}:{uuid4()}"
+            "thread_id": session_id
         }
     }
 
@@ -181,9 +165,11 @@ async def start_workflow(job_url: str):
             else:
                 user_input = input(interrupt_data["prompt"])
             result = await workflow.ainvoke(Command(resume=user_input), config, context = context)
-    finally:
-        await shutdown_mcp_tools()
-        await conn.close()
+
+    except Exception as e:
+        print(f"Exception while running the workflow : {str(e)}")
+        traceback.print_exc()
+        
 
 
 

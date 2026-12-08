@@ -12,8 +12,15 @@ filters = config["jobright"]["filters"]
 search_url = config["jobright"]["search_url"]
 
 
+class RabbitMQSettings(BaseModel):
+    connection_url: str 
+    jobs_queue_name: str
+    reach_out_queue_name: str
+    exchange_name: str
 
-class LLMModel(BaseModel):
+
+
+class LLMModelSettings(BaseModel):
     model: str
     api_key: str = Field(repr=False)
     base_url: str
@@ -24,7 +31,11 @@ class LLMModel(BaseModel):
     temperature: int
 
 
-llmModel = LLMModel(
+llm_model_settings = LLMModelSettings(
     **config["llm"],
     api_key = os.environ["OPENCODE_API_KEY"]
+)
+
+rabbit_mq_settings = RabbitMQSettings(
+    **config['rabbit_mq']
 )

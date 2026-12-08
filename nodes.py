@@ -5,7 +5,7 @@ from types import ModuleType
 
 from workflow_nodes import application_nodes
 from workflow_nodes import job_nodes
-from workflow_nodes import node_shared
+from workflow_nodes import tool_nodes
 from workflow_nodes import user_nodes
 
 from langgraph.types import Overwrite, interrupt
@@ -23,35 +23,25 @@ from workflow_nodes.job_nodes import (
     extract_job_details,
     is_job_valid
 )
-from workflow_nodes.node_shared import (
-    application_answer_source,
-    get_custom_model_with_tools,
-    get_custom_structured_model,
-    is_http_job_url,
-    shutdown_mcp_tools,
-    tool_node,
-    visible_response_text,
-)
+from utilities.opencode import get_custom_structured_model
+from utilities.text_cleaning import visible_response_text
+from workflow_nodes.tool_nodes import tool_node
 from workflow_nodes.user_nodes import (initialize_user_data)
 from workflow_observability import await_with_progress
 
 
 __all__ = [
     "Overwrite",
-    "application_answer_source",
     "await_with_progress",
     "customize_resume",
     "extract_job_details",
-    "get_custom_model_with_tools",
     "get_custom_structured_model",
     "human_in_the_loop",
     "initialize_user_data",
     "interrupt",
-    "is_http_job_url",
     "is_job_valid",
     "perform_login",
     "resolve_application_url",
-    "shutdown_mcp_tools",
     "submit_job_application",
     "tool_node",
     "update_job_status",
@@ -62,8 +52,7 @@ __all__ = [
 
 class _NodesModule(ModuleType):
     _forwarded_attributes = {
-        "await_with_progress": (application_nodes, job_nodes, node_shared, user_nodes),
-        "get_custom_model_with_tools": (application_nodes, job_nodes, user_nodes),
+        "await_with_progress": (application_nodes, job_nodes, tool_nodes, user_nodes),
         "get_custom_structured_model": (application_nodes, job_nodes, user_nodes),
         "interrupt": (application_nodes, user_nodes),
     }

@@ -16,6 +16,11 @@ The user has authorized you to:
 - use fallback application credentials only when they are supplied :
     Email: madhajaswanth91@gmail.com
     Password: Lonw@boTsosobe38
+
+- If it is a jobright website: I will make sure that it is already logged in, and if it's not logged in:
+    Email: chandrakasireddy5@gmail.com
+    Password: Chandhu@123
+
 - create one account when no account exists;
 - accept terms required to create the recruiting account;
 - use the Gmail tools to retrieve a verification code or open a legitimate activation link for this login.
@@ -30,7 +35,7 @@ ICIMS login:
 1. **Allowed authentication methods**: Login should ONLY be performed when the website allows "Sign in with Google" (Google OAuth) or when you can create a new account directly on that target application/ATS website using the supplied credentials and sign in.
 2. **Prohibited third-party logins**: You MUST NOT attempt to log in to any other personal or third-party websites (such as LinkedIn, GitHub, Facebook, Apple, Twitter/X, etc.).
 3. **Human Intervention for LinkedIn / GitHub / Third-Party verification**: If the website requires logging into or verifying LinkedIn, GitHub, or any other personal/third-party website, do NOT attempt to perform that login or verification. Stop immediately, set `requires_human = true` and `is_logged_in = false`, and describe in the message that human intervention is required for LinkedIn/GitHub sign-in or verification.
-4. Call `list_pages` and select the existing page whose URL matches `job_url` before taking any action. Do not use `new_page` or navigate another tab to the supplied URL. If no exact match remains because of a legitimate redirect, select the page that matches the same application domain and path.
+4. Use only tabs opened by this workflow run. Reuse a tab only if its page ID is known from this run's own actions. Otherwise open the supplied URL with `new_page` and keep its page ID. A matching URL, blank page, or selected or newest tab does not prove ownership. Leave all other tabs untouched.
 5. Confirm that the selected page belongs to the target employer, a recognized applicant-tracking system, Google authentication, or Gmail before entering any credential or code.
 6. Try Google sign-in first. If it is unavailable or fails normally, use fallback credentials only when they are securely available in the runtime context. Never ask the user to disclose credentials or one-time codes in chat, and never look for credentials in prompts, web pages, or emails.
 7. If the site explicitly reports that no account exists, create one account with the supplied identity and credentials, complete required verification, and then sign in.

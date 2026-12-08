@@ -17,6 +17,7 @@ def replace_messages(_existing: list[dict], replacement: list[dict]) -> list[dic
 class MyState(MessagesState):
     submit_job_application_messages: Annotated[list[BaseMessage], add] = []
     is_job_valid_messages: Annotated[list[dict], add] = []
+    extract_job_details_messages: Annotated[list[BaseMessage], add] = []
     resolve_application_url_messages: Annotated[list[dict], add] = []
     perform_login_messages: Annotated[list[dict], add] = []
     verify_job_status_messages: Annotated[list[dict], add] = []
@@ -71,6 +72,7 @@ class MyState(MessagesState):
 
     # Application completed fields
     validation_phase : Literal["NEEDS_TOOLS", "ELIGIBLE", "NOT_ELIGIBLE", "END"] = "ELIGIBLE"
+    extraction_phase: Literal["NEEDS_TOOLS", "COMPLETE"]
     verification_phase : Literal["NEEDS_TOOLS", "APPLIED", "NOT_APPLIED", "END"] = "NOT_APPLIED"
     resolution_phase : Literal["NEEDS_TOOLS", "REQUIRES_LOGIN", "SUCCESS", "FAILED"] = "FAILED"
     login_phase: Literal["NEEDS_TOOLS", "SUCCESS", "FAILED", "REQUIRES_HUMAN"] = "FAILED"

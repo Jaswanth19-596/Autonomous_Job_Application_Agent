@@ -7,7 +7,6 @@ from dotenv import load_dotenv
 from langchain_core.runnables import RunnableConfig
 from langchain_openai import ChatOpenAI
 from prompts import load_prompt
-from utilities.opencode import OPENCODE_USER_AGENT, opencode_session_headers
 from langchain.tools import tool
 from pydantic import BaseModel, Field, HttpUrl, field_validator, model_validator, StringConstraints
 
@@ -17,7 +16,7 @@ from db.repositories.database_repository import DatabaseRepository
 from service_layer.job_queue_service import JobQueueService
 from service_layer.jobright_service import JobRightService
 from messaging.rabbitmq import RabbitMQPublisher
-
+from config import rabbit_mq_settings
 
 
 import asyncio, aio_pika
@@ -124,12 +123,12 @@ async def add_to_job_queue(job_urls: list[str]) -> dict:
         successfully queued.
     """
     # Replace with actual queue persistence logic.
-    publisher = RabbitMQPublisher("amqp://guest:guest@localhost/", "jobs")
+    publisher = RabbitMQPublisher(rabbit_mq_settings.connection_url, rabbit_mq_settings.exchange_name, [rabbit_mq_settings.jobs_queue_name, rabbit_mq_settings.reach_out_queue_name])
     repo = JobApplicationsRepository("jobs.db")
 
     job_queue_service = JobQueueService(publisher, repo)
     
-    res = await job_queue_service.add_to_queue(job_urls)
+    res = await job_queue_service.add_to_queue(job_urls, USER_ID)
 
 
     return {
@@ -278,14 +277,11 @@ async def get_job_events(
     }
 
 
-
-
-
 application_answer_model = ChatOpenAI(
     model="gpt-5.6-luna",
     api_key=os.getenv("OPENCODE_API_KEY"),
     base_url="https://opencode.ai/zen/go/v1",
-    default_headers={"User-Agent": OPENCODE_USER_AGENT},
+    default_headers={"User-Agent": "jobapplicationagent/0.1.0"},
     use_responses_api=True,
     timeout=120.0,
     max_retries=2,

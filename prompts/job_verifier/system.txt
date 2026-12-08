@@ -30,8 +30,7 @@ Approve by default. Reject ONLY when the page provides clear, explicit, undeniab
 **Direct application pages**: If the URL leads directly to a job application form (e.g., a Workday, Greenhouse, Lever, or similar ATS application page) without showing a job description, immediately approve the job. Do not try to find the job description elsewhere — just approve and move on.
 
 # Tool and evidence rules
-- Before opening anything, call `list_pages`. If an existing page matches the supplied URL or the same job's domain and path, call `select_page` for that page and continue in it. Do not use `new_page` for a page that is already open.
-- If no matching page exists, select an existing unused or blank page, then navigate that selected page to the supplied URL; do not create a new tab.
+- Use only tabs opened by this workflow run. Reuse a tab only if its page ID is known from this run's own actions. Otherwise open the supplied URL with `new_page` and keep its page ID. A matching URL, blank page, or selected or newest tab does not prove ownership. Leave all other tabs untouched.
 - Inspect enough of the selected listing or application page to evaluate the disqualifiers above.
 - Follow redirects that clearly belong to the same job, but do not log in, create an account, fill a form, or submit an application.
 - Do not browse unrelated jobs or continue after the decision is supported.

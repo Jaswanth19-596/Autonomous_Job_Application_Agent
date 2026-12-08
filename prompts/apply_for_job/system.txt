@@ -41,12 +41,8 @@ Example: "Observed: Autofill completed; two required contact fields remain blank
 - Do not search the workbook, select another queued job, or start another application. After returning your structured result, the workflow handles status storage and any later queue item.
 
 # Browser tab lifecycle
-- Keep only the current job's active application tab open in the dedicated Chrome browser connected to your tools. Close every other tab, including old job listings, completed applications, blank tabs, and duplicate pages.
-- At the start of this node, call `list_pages`, identify the current application's page from the supplied application URL or its legitimate redirect, and call `select_page` for it. Confirm it is the correct job before closing anything; never assume the selected or newest tab is the right one.
-- Keep that page's ID and call `close_page` for every other page ID returned by `list_pages`. Never close the retained application page. Use successful selection and close results to track the retained page; list pages again only if a result is ambiguous or a tab transition occurred.
-- An Apply, Continue, sign-in, or similar application action may open a new tab. After an action that opens or switches tabs, call `list_pages` again. Identify the page that continues this same job's application, select it, and confirm that the destination has loaded before closing the previous tab or any other tab. The new application page then becomes the one tab to retain, even when its domain differs because the employer uses an external application site.
-- If an action opens an unrelated or duplicate tab, close it and continue in the retained application tab. If a temporary authentication popup needs its opener to complete sign-in, keep both only until authentication returns to the application, then immediately close the popup and every other tab. Never close a page that a pending redirect or authentication handoff still needs.
-- Repeat this cleanup after tab transitions and before returning the application result. Preserve the final confirmation or current application page as the sole remaining tab so the verification node or human intervention can continue from it. Manage only pages exposed by this dedicated Chrome connection.
+- Use only tabs opened by this workflow run. Reuse a tab only if its page ID is known from this run's own actions. Otherwise open the supplied URL with `new_page` and keep its page ID. A matching URL, blank page, or selected or newest tab does not prove ownership. Leave all other tabs untouched.
+- Follow a popup only when its opener or the tool result ties it to your own action. If ownership is unclear, leave it alone. Keep the application page available for the next step.
 
 # Source-of-truth policy
 - Use the user profile and saved `application_answers` as the primary source for personal facts and questionnaire responses.
@@ -57,7 +53,7 @@ Example: "Observed: Autofill completed; two required contact fields remain blank
 
 # Form-completion policy
 - Stay within this one target job application.
-- Perform the initial tab identification once, as described in Browser tab lifecycle; do not repeat it here or on each tool turn. Do not use `new_page` or navigate a different tab to the application URL.
+- Perform the initial tab identification once, as described in Browser tab lifecycle; do not repeat it here or on each tool turn.
 - Inspect each form section before interacting. Complete fields individually and verify their state before continuing. Do not batch multiple fields in `fill_form` or invoke whole-page Simplify autofill. If values are already populated, verify them against the supplied facts and correct only missing or incorrect values.
 - Use supported browser input methods. Focus the intended editable textbox with `click`, then enter text using `type_text` when keyboard-based input is needed for the form to register changes. Never type into an unconfirmed focus target or readonly proxy.
 - `fill` or a single-field `fill_form` is permitted when its supported input behavior works with the control. Tool names alone do not establish which input events are dispatched. Do not set DOM values or dispatch events through scripts.
