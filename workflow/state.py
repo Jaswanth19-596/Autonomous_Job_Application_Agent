@@ -9,11 +9,6 @@ from langgraph.graph.message import MessagesState
 from models.schemas import JobDetailsModel
 
 
-def replace_messages(_existing: list[dict], replacement: list[dict]) -> list[dict]:
-    """Replace a node-local browser transcript at a workflow boundary."""
-    return replacement
-
-
 class MyState(MessagesState):
     submit_job_application_messages: Annotated[list[BaseMessage], add] = []
     is_job_valid_messages: Annotated[list[dict], add] = []

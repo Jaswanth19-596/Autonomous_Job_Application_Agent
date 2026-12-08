@@ -2,7 +2,7 @@ import asyncio
 import signal
 import aio_pika
 from custom_exceptions.exceptions import MessageBrokerConnectionError, MessageBrokerError, MessageBrokerConsumingError
-from workflow import start_workflow
+from workflow.runner import start_workflow
 from messaging.rabbitmq import RabbitMQPublisher
 from config import rabbit_mq_settings
 from mcp_connection.mcp_manager import MCPManager
@@ -39,16 +39,6 @@ async def main():
 
     thread_id = uuid4()
 
-    # model = ChatOpenAI(
-    #     model="muse-spark-1.3-contributor",
-    #     api_key=os.getenv("OPENCODE_API_KEY"),
-    #     base_url="https://opencode.ai/zen/go/v1",
-    #     default_headers={"User-Agent": "jobapplicationagent/0.1.0"},
-    #     use_responses_api=True,
-    #     timeout=120.0,
-    #     max_retries=2,
-    #     temperature = 0
-    # )
     model = ChatOpenAI(**llm_model_settings.model_dump())
 
     handler = partial(start_workflow, model = model,mcp_manager = mcp_manager_instance, repo = repo, job_applications_repo = job_applications_repo, checkpointer = checkpointer, thread_id = thread_id)
