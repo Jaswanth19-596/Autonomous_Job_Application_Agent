@@ -41,7 +41,7 @@ async def main():
 
     model = ChatOpenAI(**llm_model_settings.model_dump())
 
-    handler = partial(start_workflow, model = model,mcp_manager = mcp_manager_instance, repo = repo, job_applications_repo = job_applications_repo, checkpointer = checkpointer, thread_id = thread_id)
+    handler = partial(start_workflow, model = model, mcp_manager = mcp_manager_instance, repo = repo, job_applications_repo = job_applications_repo, checkpointer = checkpointer, thread_id = thread_id)
 
     try:
         await client.connect()

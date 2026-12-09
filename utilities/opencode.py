@@ -32,7 +32,12 @@ def opencode_session_headers(config: RunnableConfig | None = None) -> dict[str, 
 
 
 def bind_model_and_tools(model, tool_list, session_id):
-    return model.bind_tools(tool_list, extra_headers={"x-opencode-session": session_id})
+    try:
+        binded_model = model.bind_tools(tool_list, extra_headers={"x-opencode-session": session_id})
+        return binded_model
+    except Exception as e:
+        print(f"Exception while binding the model : {str(e)}")
+        raise
 
 
 def _with_go_structured_output(

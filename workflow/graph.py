@@ -1,6 +1,7 @@
 
 from langgraph.graph import StateGraph
 from utilities.contexts import AppContext
+from langgraph.graph import START, END
 from nodes import (
     extract_job_details,
     initialize_user_data,
@@ -12,7 +13,8 @@ from nodes import (
     tool_node,
     verify_job_status,
     human_in_the_loop,
-    customize_resume
+    customize_resume,
+    close_application_browser
 )
 from utilities.routing import (
     submit_application_decision,
@@ -21,8 +23,7 @@ from utilities.routing import (
     route_after_login,
     route_after_verification
 )
-
-from state import MyState
+from workflow.my_state import MyState
 
 
 def build_graph()-> StateGraph:

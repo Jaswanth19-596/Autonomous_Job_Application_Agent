@@ -58,7 +58,7 @@ class RabbitMQPublisher:
                 async for message in messages:
                     
                     payload = json.loads(message.body.decode())
-                    await handler(payload['job_id'], payload['user_id'], job_url = payload['job_url'])
+                    await handler(job_id = payload['job_id'], user_id=payload['user_id'], job_url = payload['job_url'])
                     await message.ack()
         except Exception as e:
             raise MessageBrokerConsumingError(f"Failed to consume message: {e}") from e

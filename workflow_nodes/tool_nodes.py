@@ -12,13 +12,14 @@ from langgraph.runtime import Runtime
 from utilities.contexts import AppContext
 from utilities.custom_tools import generate_application_answer
 from utilities.terminal_progress import log_node_stage, log_tool_calls
-from workflow_observability import append_run_event, await_with_progress
+from workflow_observability import append_run_event, await_with_progress, log_node_execution
 
 
 logger = logging.getLogger(__name__)
 tools_by_name = {generate_application_answer.name: generate_application_answer}
 
 
+@log_node_execution
 async def tool_node(state, runtime: Runtime[AppContext]):
     await append_run_event(state, runtime, "tool_node", "Executing tools for the current application stage.")
     origin_node = state.get("tool_call_origin", "unknown_node")

@@ -52,7 +52,7 @@ class MCPManager:
         self._gmail_error = None
         self._sqlite_error = None
 
-    async def start(self) -> list:
+    async def start(self):
         """Start requested persistent sessions in manager-owned tasks."""
         # If chrome is already open, close it
         if self.chrome_session is not None and not await asyncio.to_thread(

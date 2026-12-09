@@ -17,6 +17,7 @@ from workflow_nodes.application_nodes import (
     submit_job_application,
     update_job_status,
     verify_job_status,
+    close_application_browser
 )
 from workflow_nodes.job_nodes import (
     customize_resume,
@@ -46,6 +47,7 @@ __all__ = [
     "tool_node",
     "update_job_status",
     "verify_job_status",
+    "close_application_browser",
     "visible_response_text",
 ]
 

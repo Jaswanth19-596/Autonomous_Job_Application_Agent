@@ -847,6 +847,7 @@ async def human_in_the_loop(state, runtime: Runtime[AppContext]):
         }
 
 
+@trace_node
 async def close_application_browser(state, runtime: Runtime[AppContext]):
     """Run after the outcome is checkpointed, before dispatching another job."""
     await append_run_event(state, runtime, "close_application_browser", "Disconnecting the application browser session.")

@@ -12,3 +12,11 @@ class AppContext:
     mcp_manager: MCPManager
     model: ChatOpenAI
     user_id: int
+
+
+
+@dataclass
+class OutreachWorkflowContext:
+    mcp_manager: MCPManager
+    model: ChatOpenAI
+    tools_by_name: dict

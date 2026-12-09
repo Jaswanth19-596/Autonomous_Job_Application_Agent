@@ -15,84 +15,32 @@ from dotenv import load_dotenv
 from typing import Literal
 from mcp_connection.mcp_manager import MCPManager
 from langchain_core.runnables import RunnableConfig
-from db.repositories.job_contacts_repository import ContactInput, JobContactsRepository
+from utilities.contexts import OutreachWorkflowContext
+from utilities.custom_tools import get_resume, save_contact, get_contacts, get_job_details
+from langgraph.runtime import Runtime
+from utilities.opencode import bind_model_and_tools
+from utilities.application_logging import setup_application_logging
+from workflow_observability import log_node_execution
+from pydantic import BaseModel
+from messaging.rabbitmq import RabbitMQPublisher
+from config import rabbit_mq_settings
+from custom_exceptions.exceptions import MessageBrokerError, MessageBrokerConsumingError, MessageBrokerConnectionError
+from utilities.contexts import OutreachWorkflowContext
+from functools import partial
+from config import llm_model_settings
+from langchain_openai import ChatOpenAI
 load_dotenv()
 
-class OutreachState(MessagesState):
+class OutreachState(BaseModel):
     extract_information_messages : Annotated[list[AnyMessage], add_messages]
     reach_out_messages: Annotated[list[AnyMessage], add_messages]
-    tool_call_origin: Literal['reach_out', 'extract_information']
-    tool_call: bool
+    tool_call_origin: Literal['reach_out', 'extract_information'] = 'extract_information'
+    tool_call: bool = False
+    next_node: Literal['reach_out', 'extract_information', "END"] = 'extract_information'
 
 
 
-@tool
-async def save_contacts(contact: ContactInput, config: RunnableConfig):
-    """
-        Saves recruiter and employee contacts found during the job search to
-        the jobs database. Use it after you find contact details that you want
-        to keep. Send many contacts in one call (up to 50), not one call per
-        contact.
-
-        Do not use it to check if a contact is already saved. This tool does not
-        search or return saved contacts. If a contact with the same email or
-        LinkedIn URL already exists, it is updated and not added again.
-
-        Returns a short message with the number of contacts saved. If saving
-        fails, returns an error message that says what to fix.
-    """
-    repo = JobContactsRepository('jobs.db')
-    context = config['configurable']
-
-    total_changes = await repo.save_contact(context['job_id'], contact, user_id = context['user_id'])
-
-    return f"Saved {total_changes} contact(s) to the jobs database."
-
-@tool
-async def get_contacts(config: RunnableConfig) -> str:
-    """Retrieve saved contacts for the current application."""
-    context = config["configurable"]
-    job_id = context["job_id"]
-    user_id = context["user_id"]
-
-    repo = JobContactsRepository('jobs.db')
-
-    contacts = await repo.list_contacts(job_id, user_id=user_id)
-
-    return str(contacts)
-
-@tool
-async def get_job_details(config: RunnableConfig) -> str:
-    """Wait for and retrieve the current application's saved job description and details."""
-    context = config["configurable"]
-    job_id = context["job_id"]
-
-    repo = JobContactsRepository("jobs.db")
-
-    try:
-        job_details = await repo.get_job_details(job_id, user_id=context["user_id"])
-    except (TimeoutError, ValueError) as error:
-        return str(error)
-    return json.dumps(job_details, ensure_ascii=False)
-
-
-@tool
-def get_resume() -> str:
-    """Retrieve the candidate resume text used by the application workflow."""
-    try:
-        resume = (Path(__file__).resolve().parent / "user/resume.txt").read_text(encoding="utf-8")
-    except OSError:
-        return "Resume unavailable."
-    return resume.strip() or "Resume unavailable."
-
-
-tools_by_name = {}
-mcp_manager = MCPManager()
-
-
-async def run_tool_call(tool_call):
-    global tools_by_name
-    # print(tools_by_name)
+async def run_tool_call(tool_call, tools_by_name):
 
     tool_name = tool_call['name']
     tool_args = tool_call['args']
@@ -102,7 +50,6 @@ async def run_tool_call(tool_call):
 
     tool_response = await tool.ainvoke(tool_args)
 
-
     return ToolMessage(
         content = tool_response,
         tool_call_id = tool_id,
@@ -111,8 +58,9 @@ async def run_tool_call(tool_call):
 
 
 
-async def tool_node(state: OutreachState):
-    tool_call_origin = state['tool_call_origin']
+@log_node_execution
+async def tool_node(state: OutreachState, runtime: Runtime[OutreachWorkflowContext]):
+    tool_call_origin = state.tool_call_origin
 
     mapping = {
         'extract_information': 'extract_information_messages',
@@ -120,20 +68,18 @@ async def tool_node(state: OutreachState):
     }
 
     messages_list_name = mapping.get(tool_call_origin)
-    response = state.get(messages_list_name)[-1]
+    response = getattr(state, messages_list_name)[-1]
 
     tool_calls = response.tool_calls
 
     if response.text.strip():
         print(response.text, flush = True)
 
-    tool_responses: list[ToolMessage] = []
-
+    print("Tool calls: ")
     for tool_call in tool_calls:
-        tool_response = await run_tool_call(tool_call)
         print(f"Tool Call: {tool_call['name']}")
 
-        tool_responses.append(tool_response)
+    tool_responses = await asyncio.gather(*[run_tool_call(tool_call, runtime.context.tools_by_name) for tool_call in tool_calls])
 
     if tool_call_origin == 'extract_information':
         return {
@@ -149,41 +95,43 @@ async def tool_node(state: OutreachState):
 
 
 async def route_after_tool(state: OutreachState):
-    if state['tool_call_origin'] == 'extract_information':
+    if state.tool_call_origin == 'extract_information':
         return 'extract_information'
-    if state['tool_call_origin'] == 'reach_out':
+    if state.tool_call_origin == 'reach_out':
         return 'reach_out'
 
+from pydantic import BaseModel
+from typing import Literal
+
+class TaskResult(BaseModel):
+    status: Literal["in_progress", "completed", "blocked"]
+    reason: str
 
 
-async def get_model_with_tools(mcp_servers):
-    global tools_by_name
-    tools = await mcp_manager.start(mcp_servers)
+@log_node_execution
+async def extract_information(state: OutreachState, config: RunnableConfig, runtime: Runtime[OutreachWorkflowContext]):
 
-    if 'save_contacts' in mcp_servers:
-        tools.append(save_contacts)
+    tools = [
+        *runtime.context.mcp_manager.get_tools(['chrome']),
+        save_contact,
+        get_contacts
+    ]
+    model = runtime.context.model
 
-    if 'get_contacts' in mcp_servers:
-        tools.append(get_contacts)
+    model = model.with_structured_output(
+        TaskResult,
+        tools = tools,
+        method = 'json_schema',
+        strict = True,
+        include_raw=True,
+        extra_headers = {"x-opencode-session": config['configurable']['thread_id']}
+    )
 
-    if 'get_job_details' in mcp_servers:
-        tools.append(get_job_details)
+    result = await model.ainvoke(state.extract_information_messages)
 
-    if 'get_resume' in mcp_servers:
-        tools.append(get_resume)
+    response = result["raw"]
 
-    tools_by_name = {f'{tool.name}': tool for tool in tools}
-    model = ChatOpenAI(**(llm_model_settings.model_dump()))
-
-    return model.bind_tools(tools = tools)
-
-
-
-async def extract_information(state: OutreachState):
-
-    model = await get_model_with_tools(['chrome', 'save_contacts'])
-
-    response = await model.ainvoke(state['extract_information_messages'])
+    print(response.text)
 
     if response.tool_calls:
         return {
@@ -192,28 +140,88 @@ async def extract_information(state: OutreachState):
             'tool_call_origin': 'extract_information'
         }
 
+    if result["parsed"]:
+        if result['parsed'].status == "completed":
+            return {
+                'extract_information_messages': response,
+                "next_node": "reach_out",
+                "tool_call": False
+            }
+        elif result['parsed'].status == "in_progress":
+            return {
+                "extract_information_messages": response,
+                "next_node": "extract_information",
+                "tool_call": False
+            }
+
     return {
         'extract_information_messages': response,
         'tool_call': False,
+        'next_node': 'extract_information'
     }
 
-async def reach_out(state:OutreachState):
+@log_node_execution
+async def reach_out(state:OutreachState, runtime: Runtime[OutreachWorkflowContext], config: RunnableConfig):
+    model = runtime.context.model
+    tools = [
+        *runtime.context.mcp_manager.get_tools(['gmail']),
+        get_contacts, get_job_details, get_resume
+    ]
 
-    model = await get_model_with_tools(['get_contacts', 'get_job_details', 'get_resume', 'gmail'])
+    model = model.with_structured_output(
+        schema = TaskResult,
+        method =  "json_schema",
+        include_raw = True,
+        strict = True,
+        tools = tools,
+        extra_headers = {"x-opencode-session": config['configurable']['thread_id']}
+    )
 
-    response = await model.ainvoke(state['reach_out_messages'])
+    result = await model.ainvoke(state.reach_out_messages)
+
+    response = result["raw"]
 
     if response.tool_calls:
         return {
+            'tool_call': True,
             'reach_out_messages': response,
-            'tool_call_origin': 'reach_out',
-            'tool_call': True
+            'tool_call_origin': 'reach_out'
         }
 
-    return {
-        'reach_out_messages': response
-    }
+    if result["parsed"]:
+        print(f"In the parsed phase {result['parsed'].status}")
+        if result['parsed'].status == "completed":
+            return {
+                'reach_out_messages': response,
+                "next_node": "END",
+                "tool_call": False
+            }
+        elif result['parsed'].status == "in_progress":
+            return {
+                "reach_out_messages": response,
+                "next_node": "reach_out",
+                "tool_call": False
+            }
 
+    if result["parsing_error"] is not None:
+        raise result["parsing_error"]
+
+
+    raise ValueError(
+        "Model returned neither tool calls nor valid task status."
+    )
+
+def extract_information_condition(state: OutreachState):
+    if state.tool_call:
+        return 'tool_node'
+    
+    return state.next_node
+
+def reach_out_condition(state: OutreachState):
+    if state.tool_call:
+        return 'tool_node'
+    return END if state.next_node == "END" else state.next_node
+    
 
 
 graph = StateGraph(OutreachState)
@@ -221,20 +229,20 @@ graph.add_node(extract_information)
 graph.add_node(reach_out)
 graph.add_node(tool_node)
 graph.add_edge(START, 'extract_information')
+graph.add_conditional_edges('extract_information', extract_information_condition)
+graph.add_conditional_edges('reach_out', reach_out_condition)
 graph.add_conditional_edges('tool_node', route_after_tool, {
     'reach_out': 'reach_out',
     'extract_information': 'extract_information'
 })
 
-graph.add_conditional_edges('extract_information', lambda x : 'tool_node' if x['tool_call'] else 'reach_out')
-graph.add_conditional_edges('reach_out', lambda x : 'tool_node' if x['tool_call'] else END)
-
 
 workflow = graph.compile()
 
 
-async def start_workflow(job_id: int, user_id: int, job_url: str = "") -> OutreachState:
+async def start_workflow(model: ChatOpenAI, mcp_manager: MCPManager, tools_by_name: dict, job_id: int, user_id: int, job_url: str = "") -> OutreachState:
     """Load fresh agent prompts and run outreach for the supplied request."""
+    setup_application_logging()
     extraction_messages = [SystemMessage(content=load_prompt(
         "jobright_outreach/extract_information/system.txt"
     ))]
@@ -244,30 +252,50 @@ async def start_workflow(job_id: int, user_id: int, job_url: str = "") -> Outrea
     if job_url.strip():
         extraction_messages.append(HumanMessage(content=job_url))
         outreach_messages.append(HumanMessage(content=job_url))
+
+    outreach_context = OutreachWorkflowContext(mcp_manager, model, tools_by_name)
+
+    thread_id = f'{job_id}:{job_url}'
+
     try:
         return await workflow.ainvoke({
             'extract_information_messages': extraction_messages,
             'reach_out_messages': outreach_messages
-            }, config = {"configurable": {"job_id": job_id, "user_id": user_id}}
+            }, config = {"configurable": {"job_id": job_id, "user_id": user_id, 'thread_id': thread_id}},
+            context = outreach_context
         )
+    except Exception as e:
+        print(f"Exception while executing the workflow : {str(e)}")
+        raise e
+
     finally:
-        tools_by_name.clear()
         await mcp_manager.stop()
 
 
-from messaging.rabbitmq import RabbitMQPublisher
-from config import rabbit_mq_settings
-from custom_exceptions.exceptions import MessageBrokerError, MessageBrokerConsumingError, MessageBrokerConnectionError
+
 
 async def main() -> None:
     client = RabbitMQPublisher(rabbit_mq_settings.connection_url, rabbit_mq_settings.exchange_name, [rabbit_mq_settings.reach_out_queue_name])
 
+    mcp_manager = MCPManager()
+    await mcp_manager.start()
+
+    tools = [
+        *mcp_manager.get_tools(['gmail', 'chrome']),
+        get_resume, save_contact, get_contacts, get_job_details
+    ]
+
+    tools_by_name = {f'{tool.name}': tool for tool in tools}
+
+    model = ChatOpenAI(**llm_model_settings.model_dump())
+
+    handler = partial(start_workflow, model = model, mcp_manager = mcp_manager, tools_by_name = tools_by_name)
 
     try:
         await client.connect()
         print("Outreach Agent Worker connected to the queue")
 
-        await client.consume(rabbit_mq_settings.reach_out_queue_name, start_workflow)
+        await client.consume(rabbit_mq_settings.reach_out_queue_name, handler)
 
     except MessageBrokerConnectionError as e:
         print(f"Cannot connect to Message Broker : {str(e)}")

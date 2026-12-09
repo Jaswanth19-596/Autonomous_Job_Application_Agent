@@ -18,11 +18,11 @@ from langgraph.types import Command
 from langgraph.types import RetryPolicy
 from langchain_core.exceptions import OutputParserException
 from langchain_openai.chat_models.base import OpenAIRateLimitError
-from workflow_state import MyState
 from workflow_nodes.application_nodes import close_application_browser
 from langchain_core.messages import SystemMessage
 from utilities.contexts import AppContext
 
+from workflow.my_state import MyState
 from db.repositories.job_applications_repository import JobApplicationsRepository
 from db.repositories.database_repository import DatabaseRepository
 from workflow.graph import build_graph

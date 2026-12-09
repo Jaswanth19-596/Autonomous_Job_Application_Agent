@@ -17,7 +17,8 @@ from service_layer.job_queue_service import JobQueueService
 from service_layer.jobright_service import JobRightService
 from messaging.rabbitmq import RabbitMQPublisher
 from config import rabbit_mq_settings
-
+from db.repositories.job_contacts_repository import ContactInput, JobContactsRepository
+from pathlib import Path
 
 import asyncio, aio_pika
 NonEmptyStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
@@ -379,3 +380,106 @@ async def generate_application_answer(
         if answer_options and result.answer not in answer_options:
             raise ValueError("Generated answer does not match an available option")
     return result.model_dump_json()
+
+
+
+
+@tool
+async def save_contact(contact: ContactInput, config: RunnableConfig):
+    """
+        Saves recruiter and employee contacts found during the job search to
+        the jobs database. Use it after you find contact details that you want
+        to keep. Send many contacts in one call (up to 50), not one call per
+        contact.
+
+        Do not use it to check if a contact is already saved. This tool does not
+        search or return saved contacts. If a contact with the same email or
+        LinkedIn URL already exists, it is updated and not added again.
+
+        Returns a short message with the number of contacts saved. If saving
+        fails, returns an error message that says what to fix.
+    """
+    repo = JobContactsRepository('jobs.db')
+    context = config['configurable']
+
+    total_changes = await repo.save_contact(context['job_id'], contact, user_id = context['user_id'])
+
+    if total_changes < 1:
+        return f"The contact is not inserted into the database as it already exists."
+
+
+    # Providing additional information to the agent : Number of contacts 
+
+    return f"Saved {contact.employee_name} to the jobs database."
+
+@tool
+async def get_contacts(config: RunnableConfig) -> str:
+    """
+    Retrieve all previously saved employee contacts associated with the
+    current job application.
+
+    Returns contact information, including employee names, professional
+    roles, email addresses, and LinkedIn profile URLs.
+
+    Use this tool to see how many contacts are present for this application before searching for additional contacts to avoid
+    redundant searches, or before drafting personalized outreach emails
+    to identify the intended recipients.
+    """
+    context = config["configurable"]
+    job_id = context["job_id"]
+    user_id = context["user_id"]
+
+    repo = JobContactsRepository('jobs.db')
+
+    contacts = await repo.list_contacts(job_id, user_id=user_id)
+
+    if len(contacts) == 0:
+        return 'No contacts are found.'
+
+    return str(contacts)
+
+@tool
+async def get_job_details(config: RunnableConfig) -> str:
+    """
+    Retrieve the saved job details for the current job application.
+
+    Returns available job information, such as the job title, company
+    name, job description, responsibilities, and qualifications.
+
+    Use this tool to understand the position, identify relevant employees
+    within the company, and personalize outreach messages based on the
+    job requirements.
+
+    The job application is automatically identified from the current
+    execution context.
+    """
+    context = config["configurable"]
+    job_id = context["job_id"]
+
+    repo = JobContactsRepository("jobs.db")
+
+    try:
+        job_details = await repo.get_job_details(job_id, user_id=context["user_id"])
+    except (TimeoutError, ValueError) as error:
+        return str(error)
+    return json.dumps(job_details, ensure_ascii=False)
+
+@tool
+def get_resume() -> str:
+    """
+    Retrieve the candidate's resume as plain text.
+
+    The resume contains information about the candidate's professional
+    experience, education, technical skills, projects, and qualifications.
+
+    Use this tool to identify relevant candidate strengths, evaluate
+    alignment with the job requirements, and draft personalized outreach
+    messages that highlight relevant experience.
+    """
+    resume_path = Path(__file__).resolve().parents[1] / "user" / "resume.txt"
+    try:
+        resume = resume_path.read_text(encoding="utf-8")
+    except OSError:
+        return "Resume unavailable."
+    return resume.strip() or "Resume unavailable."
+

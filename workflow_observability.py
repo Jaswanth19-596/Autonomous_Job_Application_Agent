@@ -1,7 +1,10 @@
 """Terminal progress, logging context, and business-status persistence."""
+from collections.abc import Mapping
+from contextlib import contextmanager
 from inspect import iscoroutinefunction
 from functools import wraps
 import logging
+from time import perf_counter
 from langgraph.errors import GraphBubbleUp
 from utilities.terminal_progress import (
     activity_status,
@@ -14,46 +17,73 @@ from utilities.terminal_progress import (
 from langgraph.config import get_config
 from structlog.contextvars import bound_contextvars
 
+logger = logging.getLogger(__name__)
 
 
 def trace_node(function):
-    """Add terminal lifecycle output and logging context to a graph node."""
-    if function.__name__ == "tool_node":
-        return function
-
-    return bind_data_to_logs(trace_node_progress(function))
+    """Add terminal progress and file logging to a graph node."""
+    return log_node_execution(trace_node_progress(function))
 
 
-def bind_data_to_logs(function):
-    def context():
+def log_node_execution(function):
+    """Log each node invocation while retaining its LangGraph signature."""
+    node_name = function.__name__
+
+    @contextmanager
+    def execution(state):
         try:
-            thread_id = get_config().get("configurable", {}).get("thread_id")
+            configurable = get_config().get("configurable", {})
         except RuntimeError:
-            thread_id = None
-        return bound_contextvars(thread_id=thread_id, node=function.__name__)
+            configurable = {}
+        job_id = state.get("job_id") if isinstance(state, Mapping) else None
+        if job_id is None:
+            job_id = configurable.get("job_id")
+
+        with bound_contextvars(
+            node=node_name, thread_id=configurable.get("thread_id"), job_id=job_id,
+        ):
+            started = perf_counter()
+            logger.info("node.started")
+            try:
+                yield
+            except GraphBubbleUp:
+                logger.info("node.paused", extra={
+                    "duration_ms": round((perf_counter() - started) * 1000, 2),
+                })
+                raise
+            except Exception as exc:
+                logger.exception("node.failed", extra={
+                    "duration_ms": round((perf_counter() - started) * 1000, 2),
+                    "error_type": type(exc).__name__,
+                })
+                raise
+            else:
+                logger.info("node.completed", extra={
+                    "duration_ms": round((perf_counter() - started) * 1000, 2),
+                })
 
     if iscoroutinefunction(function):
         @wraps(function)
         async def async_wrapper(state, *args, **kwargs):
-            with context():
+            with execution(state):
                 try:
                     return await function(state, *args, **kwargs)
                 except GraphBubbleUp:
                     raise  # Waiting for human input is not a node failure.
                 except Exception as exc:
                     runtime = kwargs.get("runtime") or (args[0] if args else None)
-                    if runtime is not None and state.get("job_id") is not None:
+                    if runtime is not None and isinstance(state, Mapping) and state.get("job_id") is not None:
                         try:
                             await append_run_event(state, runtime, function.__name__,
                                 f"Step failed: {type(exc).__name__}. This attempt failed; a retry may follow. Check application logs for details.")
                         except Exception:
-                            logging.getLogger(__name__).exception("Could not save node failure event")
+                            logger.exception("Could not save node failure event")
                     raise
         return async_wrapper
 
     @wraps(function)
     def wrapper(state, *args, **kwargs):
-        with context():
+        with execution(state):
             return function(state, *args, **kwargs)
     return wrapper
 
