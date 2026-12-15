@@ -41,7 +41,7 @@ def bind_model_and_tools(model, tool_list, session_id):
 
 
 def _with_go_structured_output(
-    model, schema, config: RunnableConfig | None = None, *, tool_choice: str = "required"
+    model, schema, config: RunnableConfig | None = None, *, tool_choice: str = "auto"
 ):
     """Use the requested tool selection mode for OpenCode Go."""
     return model.with_structured_output(

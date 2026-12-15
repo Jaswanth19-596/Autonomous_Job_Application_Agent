@@ -76,22 +76,4 @@ def get_gmail_credentials() -> Credentials:
     _save_gmail_credentials(credentials)
     return credentials
 
-def get_gmail_server_config():
-    """Configure the local adapter backed by the stable Gmail REST API v1.
 
-    ``gmail.googleapis.com`` exposes Gmail's REST API, not an MCP endpoint.
-    Running a small local stdio server lets the workflow retain its MCP tool
-    interface without depending on the Workspace Developer Preview server at
-    ``gmailmcp.googleapis.com``.
-    """
-    # Authorize (and refresh) before the server is started so OAuth failures
-    # surface at the workflow boundary rather than during an arbitrary tool
-    # call. The refreshed credentials are saved to GMAIL_TOKEN_PATH; the child
-    # process reads that file directly and never receives a token via its args.
-    get_gmail_credentials()
-    return {
-        "transport": "stdio",
-        "command": sys.executable,
-        "args": ["-m", "mcp_connection.gmail_server"],
-        "cwd": str(PROJECT_ROOT),
-    }

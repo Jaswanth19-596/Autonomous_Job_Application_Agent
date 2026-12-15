@@ -9,7 +9,7 @@ load_dotenv()
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-CHROME_BINARY = Path(
+CHROME_BINARY_PATH = Path(
     os.getenv(
         "JOB_AGENT_CHROME_BINARY",
         "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",

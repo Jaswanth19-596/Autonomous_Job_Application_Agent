@@ -42,11 +42,11 @@ async def tool_node(state, runtime: Runtime[AppContext]):
     tool_calls = last_message.tool_calls
     log_tool_calls(origin_node, tool_calls)
 
-    mcp_manager = runtime.context.mcp_manager
+    mcp_client = runtime.context.mcp_client
     if origin_node == "extract_job_details":
-        available_tools = {tool.name: tool for tool in mcp_manager.get_tools(["chrome"])}
+        available_tools = {tool.name: tool for tool in mcp_client.get_tools(["chrome"])}
     else:
-        mcp_tools = mcp_manager.get_tools(["chrome", "gmail"])
+        mcp_tools = mcp_client.get_tools(["chrome", "gmail"])
         available_tools = {**tools_by_name, **{tool.name: tool for tool in mcp_tools}}
     tool_messages = await asyncio.gather(
         *(run_tool_call(tool_call, available_tools) for tool_call in tool_calls)
@@ -57,7 +57,6 @@ async def tool_node(state, runtime: Runtime[AppContext]):
 async def run_tool_call(tool_call, available_tools):
     tool_name = tool_call["name"]
     tool = available_tools.get(tool_name)
-
     if tool is None:
         result = f"Unknown tool requested: {tool_name}"
         logger.warning(result)

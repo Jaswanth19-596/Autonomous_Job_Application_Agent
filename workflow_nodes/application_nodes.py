@@ -35,7 +35,7 @@ async def resolve_application_url(state, runtime: Runtime[AppContext], config : 
     node_name = "resolve_application_url"
     logger.info("RESOLVE_APPLICATION_URL.entered", extra = {"job_url": state.get("job_url")})
 
-    tools = runtime.context.mcp_manager.get_tools(['chrome'])
+    tools = runtime.context.mcp_client.get_tools(['chrome'])
     model = runtime.context.model
 
     model_with_tools = bind_model_and_tools(model, tools, config['configurable']['thread_id'])
@@ -188,7 +188,7 @@ async def perform_login(state, runtime: Runtime[AppContext], config: RunnableCon
         raise ValueError("Messages are required for perform_login node")
 
 
-    tools = runtime.context.mcp_manager.get_tools(['chrome', 'gmail'])
+    tools = runtime.context.mcp_client.get_tools(['chrome', 'gmail'])
     model = runtime.context.model
 
     model_with_tools = bind_model_and_tools(model, tools, config["configurable"]["thread_id"])
@@ -337,7 +337,7 @@ async def submit_job_application(state, runtime: Runtime[AppContext], config: Ru
 
     redacted_messages = remove_snapshots(messages)
 
-    tools = runtime.context.mcp_manager.get_tools(['chrome', 'gmail'])
+    tools = runtime.context.mcp_client.get_tools(['chrome', 'gmail'])
     model = runtime.context.model
     
     model_with_tools = bind_model_and_tools(model, tools, config['configurable']['thread_id'])
@@ -368,7 +368,7 @@ async def submit_job_application(state, runtime: Runtime[AppContext], config: Ru
     logger.info("SUBMIT_JOB_APPLICATION.agent_decided_next_step")
     structured_messages = [
         SystemMessage(content=load_prompt("apply_for_job/structured_system.txt")),
-        *messages[1:],
+        *redacted_messages[1:],
         response,
         HumanMessage(content="Based on the browsing evidence above, you MUST return the structured output evaluation now."),
     ]
@@ -507,7 +507,7 @@ async def verify_job_status(state, runtime: Runtime[AppContext], config: Runnabl
     })
 
     model = runtime.context.model
-    tools = runtime.context.mcp_manager.get_tools(['chrome', 'gmail'])
+    tools = runtime.context.mcp_client.get_tools(['chrome', 'gmail'])
 
     model_with_tools = bind_model_and_tools(model, tools, config["configurable"]["thread_id"])
     structured_model = get_custom_structured_model(model, "application_verification_model")
@@ -852,5 +852,5 @@ async def close_application_browser(state, runtime: Runtime[AppContext]):
     """Run after the outcome is checkpointed, before dispatching another job."""
     await append_run_event(state, runtime, "close_application_browser", "Disconnecting the application browser session.")
     log_node_stage("close_application_browser", "Disconnecting from shared Chrome after job completion")
-    await runtime.context.mcp_manager.close_browser()
+    await runtime.context.mcp_client.disconnect_chrome_mcp()
     return {}

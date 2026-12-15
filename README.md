@@ -59,7 +59,7 @@ pending entries are removed, so a failed save does not discard the queued job.
 
 MCP code is grouped by responsibility in `mcp_connection/`:
 
-- `mcp_manager.py`: the workflow's entry point; starts sessions, returns tools,
+- `mcp_client.py`: the workflow's entry point; starts sessions, returns tools,
   resets the browser, and stops sessions. Each background task opens and closes
   its own session so MCP's async context stays in the same task.
 - `config.py`: environment settings, project paths, and Chrome server arguments.

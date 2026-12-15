@@ -13,7 +13,7 @@ from config import llm_model_settings
 import os
 from dotenv import load_dotenv
 from typing import Literal
-from mcp_connection.mcp_manager import MCPManager
+from mcp_connection.mcp_client import MCPClient
 from langchain_core.runnables import RunnableConfig
 from utilities.contexts import OutreachWorkflowContext
 from utilities.custom_tools import get_resume, save_contact, get_contacts, get_job_details
@@ -112,7 +112,7 @@ class TaskResult(BaseModel):
 async def extract_information(state: OutreachState, config: RunnableConfig, runtime: Runtime[OutreachWorkflowContext]):
 
     tools = [
-        *runtime.context.mcp_manager.get_tools(['chrome']),
+        *runtime.context.mcp_client.get_tools(['chrome']),
         save_contact,
         get_contacts
     ]
@@ -164,7 +164,7 @@ async def extract_information(state: OutreachState, config: RunnableConfig, runt
 async def reach_out(state:OutreachState, runtime: Runtime[OutreachWorkflowContext], config: RunnableConfig):
     model = runtime.context.model
     tools = [
-        *runtime.context.mcp_manager.get_tools(['gmail']),
+        *runtime.context.mcp_client.get_tools(['gmail']),
         get_contacts, get_job_details, get_resume
     ]
 
@@ -240,7 +240,7 @@ graph.add_conditional_edges('tool_node', route_after_tool, {
 workflow = graph.compile()
 
 
-async def start_workflow(model: ChatOpenAI, mcp_manager: MCPManager, tools_by_name: dict, job_id: int, user_id: int, job_url: str = "") -> OutreachState:
+async def start_workflow(model: ChatOpenAI, mcp_client: MCPClient, tools_by_name: dict, job_id: int, user_id: int, job_url: str = "") -> OutreachState:
     """Load fresh agent prompts and run outreach for the supplied request."""
     setup_application_logging()
     extraction_messages = [SystemMessage(content=load_prompt(
@@ -253,7 +253,7 @@ async def start_workflow(model: ChatOpenAI, mcp_manager: MCPManager, tools_by_na
         extraction_messages.append(HumanMessage(content=job_url))
         outreach_messages.append(HumanMessage(content=job_url))
 
-    outreach_context = OutreachWorkflowContext(mcp_manager, model, tools_by_name)
+    outreach_context = OutreachWorkflowContext(mcp_client, model, tools_by_name)
 
     thread_id = f'{job_id}:{job_url}'
 
@@ -269,19 +269,21 @@ async def start_workflow(model: ChatOpenAI, mcp_manager: MCPManager, tools_by_na
         raise e
 
     finally:
-        await mcp_manager.stop()
+        await mcp_client.stop()
 
 
 
+from mcp_connection.chrome_mcp import ChromeMCP
 
 async def main() -> None:
     client = RabbitMQPublisher(rabbit_mq_settings.connection_url, rabbit_mq_settings.exchange_name, [rabbit_mq_settings.reach_out_queue_name])
 
-    mcp_manager = MCPManager()
-    await mcp_manager.start()
+    chrome_mcp_instance = ChromeMCP()
+    mcp_client = MCPClient(chrome_mcp_instance)
+    await mcp_client.start()
 
     tools = [
-        *mcp_manager.get_tools(['gmail', 'chrome']),
+        *mcp_client.get_tools(['gmail', 'chrome']),
         get_resume, save_contact, get_contacts, get_job_details
     ]
 
@@ -289,7 +291,7 @@ async def main() -> None:
 
     model = ChatOpenAI(**llm_model_settings.model_dump())
 
-    handler = partial(start_workflow, model = model, mcp_manager = mcp_manager, tools_by_name = tools_by_name)
+    handler = partial(start_workflow, model = model, mcp_client = mcp_client, tools_by_name = tools_by_name)
 
     try:
         await client.connect()

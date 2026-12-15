@@ -1,8 +1,8 @@
 """State definition for the job-application workflow."""
 
-from operator import add
-from typing import Annotated, Literal
 
+from typing import Annotated, Literal
+from langgraph.graph import add_messages
 from langchain_core.messages import BaseMessage
 from langgraph.graph.message import MessagesState
 
@@ -10,12 +10,12 @@ from models.schemas import JobDetailsModel
 
 
 class MyState(MessagesState):
-    submit_job_application_messages: Annotated[list[BaseMessage], add] = []
-    is_job_valid_messages: Annotated[list[dict], add] = []
-    extract_job_details_messages: Annotated[list[BaseMessage], add] = []
-    resolve_application_url_messages: Annotated[list[dict], add] = []
-    perform_login_messages: Annotated[list[dict], add] = []
-    verify_job_status_messages: Annotated[list[dict], add] = []
+    submit_job_application_messages: Annotated[list[BaseMessage], add_messages] = []
+    is_job_valid_messages: Annotated[list[dict], add_messages] = []
+    extract_job_details_messages: Annotated[list[BaseMessage], add_messages] = []
+    resolve_application_url_messages: Annotated[list[dict], add_messages] = []
+    perform_login_messages: Annotated[list[dict], add_messages] = []
+    verify_job_status_messages: Annotated[list[dict], add_messages] = []
 
     user_profile: dict = {}
     resume_data: str = ""

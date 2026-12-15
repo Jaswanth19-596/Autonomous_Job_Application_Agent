@@ -49,7 +49,7 @@ async def is_job_valid(state, runtime: Runtime[AppContext]):
         }
 
     model = runtime.context.model
-    mcp_tools = runtime.context.mcp_manager.get_tools(['chrome'])
+    mcp_tools = runtime.context.mcp_client.get_tools(['chrome'])
 
     model_with_tools = model.bind_tools(mcp_tools, extra_headers = opencode_session_headers())
 
@@ -151,7 +151,7 @@ async def extract_job_details(state, runtime: Runtime[AppContext]):
         new_messages = []
 
     model = runtime.context.model
-    browser_tools = runtime.context.mcp_manager.get_tools(["chrome"])
+    browser_tools = runtime.context.mcp_client.get_tools(["chrome"])
     model_with_tools = model.bind_tools(browser_tools, extra_headers=opencode_session_headers())
     response = await await_with_progress(
         node_name,

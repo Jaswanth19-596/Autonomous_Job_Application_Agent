@@ -43,7 +43,7 @@ setup_application_logging()
 
 
 async def start_workflow(job_id: int, user_id: int, job_url: str, model,
-mcp_manager, repo, job_applications_repo, checkpointer, thread_id):
+mcp_client, repo, job_applications_repo, checkpointer, thread_id):
     """Run the graph from the command line.
 
     User data is loaded automatically by the initialize_user_data node,
@@ -51,7 +51,7 @@ mcp_manager, repo, job_applications_repo, checkpointer, thread_id):
     """
     session_id= f"{job_id}:{thread_id}"
 
-    context = AppContext(repo, job_applications_repo, mcp_manager, model, user_id)
+    context = AppContext(repo, job_applications_repo, mcp_client, model, user_id)
 
     graph = build_graph()
 

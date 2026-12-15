@@ -5,13 +5,15 @@ from utilities.custom_tools import add_to_job_queue, ban_company, unban_company,
 
 import os
 from dotenv import load_dotenv
-from mcp_connection.mcp_manager import MCPManager
+from mcp_connection.mcp_client import MCPClient
 from utilities.opencode import opencode_session_headers
 from langchain_openai import ChatOpenAI
 from db.repositories.database_repository import DatabaseRepository
 from config import filters, search_url
 from service_layer.jobright_service import JobRightService
 from config import llm_model_settings
+from mcp_connection.chrome_mcp import ChromeMCP
+from mcp_connection.sqlite_mcp import SqliteMCP
 load_dotenv()
 
 TOOL_TIMEOUT=10
@@ -75,6 +77,7 @@ def create_agent_system_prompt(user_profile):
     """
 
 
+
 async def main():
 
     db = DatabaseRepository('jobs.db')
@@ -86,11 +89,11 @@ async def main():
     jobright_service = JobRightService(search_url, filters)
     get_jobright_jobs = create_jobright_tool(jobright_service)
 
+    sqlite_mcp_instance = SqliteMCP()
+    mcp_client = MCPClient(sqlite_mcp=sqlite_mcp_instance)
+    await mcp_client.connect()
 
-    mcp_manager = MCPManager()
-    await mcp_manager.start()
-
-    mcp_tools = mcp_manager.get_tools(['sqlite'])
+    mcp_tools = mcp_client.get_tools(['sqlite'])
     tools = [*mcp_tools, add_to_job_queue, ban_company, unban_company, update_user_name, get_banned_companies, get_job_status, get_job_events, get_jobright_jobs]
 
     model = ChatOpenAI(**llm_model_settings.model_dump())
