@@ -14,7 +14,6 @@ from nodes import (
     verify_job_status,
     human_in_the_loop,
     customize_resume,
-    close_application_browser
 )
 from utilities.routing import (
     submit_application_decision,
@@ -43,7 +42,6 @@ def build_graph()-> StateGraph:
     graph.add_node("tool_node", tool_node)
     graph.add_node(human_in_the_loop)
     graph.add_node(customize_resume)
-    graph.add_node(close_application_browser)
 
 
     # Adding edges
@@ -69,8 +67,7 @@ def build_graph()-> StateGraph:
         "resolve_application_url",
         route_after_resolving_url
     )
-    graph.add_edge("update_job_status", "close_application_browser")
-    graph.add_edge("close_application_browser", END)
+    graph.add_edge("update_job_status", END)
 
 
     graph.add_conditional_edges(

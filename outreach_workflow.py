@@ -14,6 +14,8 @@ import os
 from dotenv import load_dotenv
 from typing import Literal
 from mcp_connection.mcp_client import MCPClient
+from mcp_connection.chrome_mcp import ChromeMCP
+from mcp_connection.gmail_mcp import GmailMCP
 from langchain_core.runnables import RunnableConfig
 from utilities.contexts import OutreachWorkflowContext
 from utilities.custom_tools import get_resume, save_contact, get_contacts, get_job_details
@@ -258,42 +260,34 @@ async def start_workflow(model: ChatOpenAI, mcp_client: MCPClient, tools_by_name
     thread_id = f'{job_id}:{job_url}'
 
     try:
-        return await workflow.ainvoke({
-            'extract_information_messages': extraction_messages,
-            'reach_out_messages': outreach_messages
-            }, config = {"configurable": {"job_id": job_id, "user_id": user_id, 'thread_id': thread_id}},
-            context = outreach_context
-        )
+        async with mcp_client.chrome_mcp.chrome.job_tabs():
+            return await workflow.ainvoke({
+                'extract_information_messages': extraction_messages,
+                'reach_out_messages': outreach_messages
+                }, config = {"configurable": {"job_id": job_id, "user_id": user_id, 'thread_id': thread_id}},
+                context = outreach_context
+            )
     except Exception as e:
         print(f"Exception while executing the workflow : {str(e)}")
-        raise e
+        raise
 
-    finally:
-        await mcp_client.stop()
-
-
-
-from mcp_connection.chrome_mcp import ChromeMCP
 
 async def main() -> None:
     client = RabbitMQPublisher(rabbit_mq_settings.connection_url, rabbit_mq_settings.exchange_name, [rabbit_mq_settings.reach_out_queue_name])
 
-    chrome_mcp_instance = ChromeMCP()
-    mcp_client = MCPClient(chrome_mcp_instance)
-    await mcp_client.start()
-
-    tools = [
-        *mcp_client.get_tools(['gmail', 'chrome']),
-        get_resume, save_contact, get_contacts, get_job_details
-    ]
-
-    tools_by_name = {f'{tool.name}': tool for tool in tools}
-
-    model = ChatOpenAI(**llm_model_settings.model_dump())
-
-    handler = partial(start_workflow, model = model, mcp_client = mcp_client, tools_by_name = tools_by_name)
+    chrome_mcp_instance = ChromeMCP(ip_address='127.0.0.1', port=18702, user_profile='outreach')
+    mcp_client = MCPClient(chrome_mcp_instance, GmailMCP())
 
     try:
+        await mcp_client.connect()
+        tools = [
+            *mcp_client.get_tools(['gmail', 'chrome']),
+            get_resume, save_contact, get_contacts, get_job_details
+        ]
+        tools_by_name = {tool.name: tool for tool in tools}
+        model = ChatOpenAI(**llm_model_settings.model_dump())
+        handler = partial(start_workflow, model=model, mcp_client=mcp_client, tools_by_name=tools_by_name)
+
         await client.connect()
         print("Outreach Agent Worker connected to the queue")
 
@@ -305,6 +299,11 @@ async def main() -> None:
         print(f"Cannot consume data from Message Broker : {str(e)}")
     except MessageBrokerError as e:
         print(f"Unknowne exception from Message Broker : {str(e)}")
+    finally:
+        try:
+            await client.close()
+        finally:
+            await mcp_client.disconnect()
 
 
 if __name__ == "__main__":

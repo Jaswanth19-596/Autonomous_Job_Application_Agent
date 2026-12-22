@@ -18,7 +18,6 @@ from langgraph.types import Command
 from langgraph.types import RetryPolicy
 from langchain_core.exceptions import OutputParserException
 from langchain_openai.chat_models.base import OpenAIRateLimitError
-from workflow_nodes.application_nodes import close_application_browser
 from langchain_core.messages import SystemMessage
 from utilities.contexts import AppContext
 
@@ -43,7 +42,7 @@ setup_application_logging()
 
 
 async def start_workflow(job_id: int, user_id: int, job_url: str, model,
-mcp_client, repo, job_applications_repo, checkpointer, thread_id):
+mcp_client, repo, job_applications_repo, thread_id)-> bool:
     """Run the graph from the command line.
 
     User data is loaded automatically by the initialize_user_data node,
@@ -55,9 +54,7 @@ mcp_client, repo, job_applications_repo, checkpointer, thread_id):
 
     graph = build_graph()
 
-    workflow = graph.compile(
-        checkpointer=checkpointer
-    )
+    workflow = graph.compile()
 
     config = {
         "configurable": {
@@ -66,21 +63,25 @@ mcp_client, repo, job_applications_repo, checkpointer, thread_id):
     }
 
     try:
-        result = await workflow.ainvoke({'job_url': job_url, 'job_id': job_id}, config, context=context)
+        async with mcp_client.chrome_mcp.chrome.job_tabs():
+            result = await workflow.ainvoke({'job_url': job_url, 'job_id': job_id}, config, context=context)
 
-        while result.get("__interrupt__"):
-            interrupt_data = result["__interrupt__"][0].value
-            if interrupt_data.get("timeout_seconds"):
-                user_input = await timed_human_input(
-                    interrupt_data["prompt"], interrupt_data["timeout_seconds"],
-                )
-            else:
-                user_input = input(interrupt_data["prompt"])
-            result = await workflow.ainvoke(Command(resume=user_input), config, context = context)
+            while result.get("__interrupt__"):
+                interrupt_data = result["__interrupt__"][0].value
+                if interrupt_data.get("timeout_seconds"):
+                    user_input = await timed_human_input(
+                        interrupt_data["prompt"], interrupt_data["timeout_seconds"],
+                    )
+                else:
+                    user_input = input(interrupt_data["prompt"])
+                result = await workflow.ainvoke(Command(resume=user_input), config, context = context)
+
+        return True
 
     except Exception as e:
         print(f"Exception while running the workflow : {str(e)}")
         traceback.print_exc()
+        return False
         
 
 

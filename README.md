@@ -20,6 +20,17 @@ each new conversation. IDs must contain printable ASCII characters without
 spaces. Direct callers of the model factories in `nodes.py` can pass
 `config={"configurable": {"thread_id": "your-conversation-id"}}` explicitly.
 
+### Resume source
+
+To switch resumes, add the new PDF to `user/` and set `resume.pdf_path` in
+`config.yaml` to its filename, for example `resume_ai.pdf`. You can also enter
+a project-relative path such as `resumes/resume_ai.pdf`. Restart any running
+application or outreach worker to load the new setting. Both workflows default
+to `user/resume.pdf`.
+
+Text is extracted from the selected PDF with Poppler's `pdftotext` on `PATH`.
+On macOS, install Poppler with `brew install poppler`. The PDF needs selectable text.
+
 ### Application logging
 
 Application logging and terminal progress remain independent. `JOB_AGENT_LOG_LEVEL`
@@ -81,9 +92,8 @@ The existing `JOB_AGENT_NODE_BINARY` and `JOB_AGENT_CHROME_*` settings still app
 The Python Playwright library remains an internal helper for graceful Chrome
 shutdown over CDP; it does not provide the agent's tools.
 
-After each job's final outcome is saved, the workflow stops the browser MCP
-session and gracefully exits the dedicated Chrome instance. The next job
-reopens Chrome when it first needs browser tools, using the same profile to
-preserve saved logins. Chrome also closes after the final job. Login/CAPTCHA pauses keep the browser open.
-Only the configured dedicated debugging endpoint is closed; do not point it
-at your everyday browser. Shutdown failures stop the batch before the next job.
+The application and outreach workers use separate dedicated Chrome profiles.
+After each job, the worker closes tabs opened during that job, including on
+workflow errors. Tabs already open at job start stay open. Login and CAPTCHA
+pauses keep the job's tabs available, and workers reuse their Chrome sessions
+between jobs. Use your regular Chrome window for personal browsing.

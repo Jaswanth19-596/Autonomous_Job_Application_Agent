@@ -56,52 +56,52 @@
 
 \vspace{-6pt}
 
-\section{Summary}
-Applied AI / Machine Learning Engineer specializing in multi-agent orchestration, production RAG pipelines, and LLM application development.
-
 \section{Experience}
 \textbf{Zenith Technology} \hfill Jul 2026 -- Present \\
 \textit{AI/ML Engineer}
 \begin{itemize}
-    \item Architected an agentic QA automation platform using Python, LangGraph, and Playwright that converts user stories and acceptance criteria into structured test plans and executable browser workflows, leading to 50\% reduction in manual test preparation time.
-    \item Built independent test execution and verification agents that evaluate UI behavior using DOM state, screenshots, network responses, console logs, and expected acceptance criteria, with a 100-case human-reviewed evaluation set designed to measure pass/fail agreement.
-    \item Engineered an automated failure investigation and recovery workflow that distinguishes application defects, agent execution errors, and infrastructure failures, gathers supporting browser and application evidence, retries recoverable failures.
-    \item Implemented stage-specific context and evidence selection, retry policies, and telemetry to track token usage, test latency, agent failures, and model cost, leading to a 25\% reduction in LLM token consumption without degrading verification quality.
+    \item Built a customer support agent that handles requests end to end: looking up orders, checking refund eligibility, processing refunds, and responding to customer complaints without manual intervention.
+    \item Designed a supervisor agent that routes each request to one of four specialized agents, every one with its own instructions, tools, and clearly defined execution boundaries.
+    \item Built a retrieval pipeline combining semantic and BM25 search, so agents ground their decisions in company policies and product documentation.
+    \item Made the system resilient to API failures, rate limits, and duplicate transactions using exponential backoff, fallback mechanisms, and idempotency keys.
+    \item Optimized for speed and cost with model routing, semantic caching, and parallel tool execution, achieving a median latency of 2.7s at \$0.07 per conversation.
 \end{itemize}
 
 \textbf{Accessifiers} \hfill Aug 2025 -- Jun 2026 \\
 \textit{Machine Learning Engineer}
 \begin{itemize}
-    \item Engineered a RAG document intelligence platform using Python, FastAPI, LangGraph, LangChain and Pinecone, enabling research and engineering teams to query enterprise policy and technical documentation with source-grounded responses and reducing document lookup time by 35\%.
-    \item Built an event-driven AWS S3 + Lambda ingestion pipeline to parse, chunk, embed 100K+ pages of PDF and Markdown content, maintaining an up-to-date vector knowledge base while avoiding unnecessary full-document reprocessing.
-    \item Implemented hybrid retrieval, metadata filtering, reranking, and iterative retrieval workflows, leading to higher answer relevance and reduced irrelevant answers by 25\%.
-    \item Developed an automated LLM evaluation framework using RAGAS, pytest, and GitHub Actions to measure retrieval quality and answer groundedness before deployment, reducing release-related issues by 30\%.
-    \item Containerized the FastAPI inference service with Docker and logged response latency, token consumption, retrieval failures, application errors, and model costs, maintaining average end-to-end response latency below 3 seconds.
+    \item Replaced manual document searching for engineering teams with an AI assistant that answers questions and points to the source, helping teams find the information they need 35\% faster.
+    \item Built an ingestion pipeline that splits documents by their structure (sections, FAQ entries), embeds each chunk, and upserts it with source, section, and document-type metadata, so every answer can point back to its origin.
+    \item Reduced irrelevant answers by 25\% through hybrid retrieval, metadata filtering and reranking.
+    \item Built an automated evaluation framework that measures search quality and answer accuracy before every deployment using RAGAS, pytest and GitHub Actions.
+    \item Deployed the FastAPI service as a Docker container and added per-request tracking of latency, token usage, cost, and errors, keeping average response time under 3 seconds.
 \end{itemize}
 
 \section{Skills}
 \begin{itemize}
-    \item Languages, ML \& Evaluation: Python, PyTorch, Scikit-learn, NumPy, Pandas, RAGAS, pytest
-    \item Search, Ranking \& Retrieval: Hybrid Search, Reranking, Embeddings, Pinecone, Prompt Engineering
-    \item Agents, Backend \& APIs: LangGraph, LangChain, FastAPI, REST APIs, Playwright, MCP, Pydantic, SQLite, Git
-    \item MLOps \& Cloud: Docker, GitHub Actions, DVC, AWS (S3, Lambda, EC2, SQS, DynamoDB, CloudWatch)
+    \item Languages: Python, SQL, Java, JavaScript, React.js
+    \item AI \& Machine Learning: PyTorch, Scikit-learn, NumPy, Pandas, LangChain, LangGraph, RAG, Hybrid Search, Reranking, Embeddings
+    \item Databases: PostgreSQL, SQLite, Redis, MongoDB, Pinecone
+    \item Cloud, Delivery \& Monitoring: Docker, GitHub Actions, DVC, AWS (S3, Lambda, EC2, SQS, DynamoDB, CloudWatch)
+    \item Backend Development: RabbitMQ, Node.js, FastAPI, asyncio, JWT
 \end{itemize}
 
 \section{Projects}
-\textbf{Job Application Agent} \hfill \href{https://github.com/Jaswanth19-596/Autonomous_Multi_Agent_Job_Application_System}{GitHub} \\
-\textit{Python, LangGraph, LangChain, MCP, Playwright, SQLite, Apify}
+\textbf{Job Application Agent} \hfill \href{https://github.com/Jaswanth19-596/Autonomous_Multi_Agent_Job_Application_System}{GitHub}
 \begin{itemize}
-    \item Built AI job-search agent with stateful LangGraph workflow for job discovery via Apify, URL-normalized deduplication, opportunity validation, and queue management across hiring portals.
-    \item Built personalized application-material generation to produce role-specific LaTeX/PDF resumes and screening answers using job requirements, project evidence, and scoped persistent memory.
-    \item Integrated MCP browser automation with field verification/repair, SQLite checkpoints, human-in-the-loop for CAPTCHAs, and Gmail plus page-fallback verification to confirm submissions.
+    \item Built an autonomous job application system that discovers, navigates hiring portals, completes application forms, and verifies submissions through browser and email confirmation.
+    \item Decoupled job applications from recruiter outreach with a message-queue architecture, letting each side scale and fail independently.
+    \item Built a modular MCP client layer to manage browser, email, and database connections, incorporating isolated browser sessions, asynchronous resource initialization, and graceful shutdown.
+    \item Built stateful LangGraph workflows with saved checkpoints, structured LLM outputs, context pruning, and human approval steps, so long-running applications can pause and resume after interruptions.
+    \item Integrated browser and email-based submission verification, structured node-level logging, and LangSmith tracing to track execution, inspect tool calls, and diagnose failures across workflows.
 \end{itemize}
 
 \textbf{Fraud Detection ML System} \hfill \href{https://github.com/Jaswanth19-596/fraud-detection-mlsystem}{GitHub} \\
 \textit{Python, Scikit-learn, FastAPI, PostgreSQL, Docker, DVC, GitHub Actions}
 \begin{itemize}
-    \item Built training, evaluation, and inference pipelines on 211K synthetic transactions with time-ordered splits, leakage-safe scaling, class-balanced Random Forest, and precision-aware thresholding for imbalanced classification.
+    \item Built training, evaluation, and inference pipelines on 211K synthetic transactions with time-ordered splits, leakage-safe scaling, class-balanced Random Forest, and precision-aware thresholding.
     \item Versioned training outputs with DVC and verified model artifacts using SHA-256 manifests before loading; tested authentication, inference, metrics, and artifact-tampering rejection in CI.
-    \item Containerized a FastAPI service with auth, validation, Prometheus metrics, and CI tests; local synthetic-data benchmarks showed 96$\times$ faster batch scoring than a one-record-at-a-time loop, reaching 7,249 rows/sec.
+    \item Containerized FastAPI service with auth, validation, Prometheus metrics, and CI tests; local synthetic-data benchmarks showed 96$\times$ faster batch scoring than a one-record-at-a-time loop, reaching 7,249 rows/sec.
 \end{itemize}
 
 \section{Education}

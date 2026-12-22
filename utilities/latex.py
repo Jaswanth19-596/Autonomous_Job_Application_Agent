@@ -9,6 +9,11 @@ _SUPPORTED_LATEX_ENGINES = {"xelatex", "lualatex", "pdflatex"}
 _DOCUMENT_START = r"\documentclass"
 _DOCUMENT_BEGIN = r"\begin{document}"
 _DOCUMENT_END = r"\end{document}"
+_OUTPUT_PAGE_COUNT = re.compile(r"^Output written on\s+.*?\((\d+) pages?[),]", re.MULTILINE | re.DOTALL)
+
+
+class ResumePageCountError(ValueError):
+    """The PDF was generated, but its page count differs from the requested count."""
 
 
 def safe_resume_filename_part(value: str) -> str:
@@ -43,7 +48,9 @@ def resume_latex_source(response_text: str) -> str:
     return source + "\n"
 
 
-async def compile_resume_pdf(tex_path: Path, latex_engine: str = "xelatex") -> Path:
+async def compile_resume_pdf(
+    tex_path: Path, latex_engine: str = "xelatex", *, expected_pages: int | None = None
+) -> Path:
     """Compile a resume twice so references and layout settle before publishing."""
     if latex_engine not in _SUPPORTED_LATEX_ENGINES:
         supported = ", ".join(sorted(_SUPPORTED_LATEX_ENGINES))
@@ -88,6 +95,15 @@ async def compile_resume_pdf(tex_path: Path, latex_engine: str = "xelatex") -> P
     pdf_path = output_dir / f"{tex_path.stem}.pdf"
     if not pdf_path.is_file():
         raise RuntimeError("LaTeX completed without creating the expected resume PDF.")
+    if expected_pages is not None:
+        page_count = _OUTPUT_PAGE_COUNT.search(stdout.decode("utf-8", errors="replace"))
+        if page_count is None:
+            raise RuntimeError("Could not verify the resume PDF page count from LaTeX output.")
+        actual_pages = int(page_count[1])
+        if actual_pages != expected_pages:
+            raise ResumePageCountError(
+                f"Resume PDF has {actual_pages} pages, expected {expected_pages}."
+            )
 
     # The build directory is the published-resume directory.  Retain only the
     # finished PDF, not LaTeX's auxiliary files from either compiler pass.

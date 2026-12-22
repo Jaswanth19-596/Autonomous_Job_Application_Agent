@@ -74,7 +74,7 @@ class ChromeMCP:
 
     async def disconnect(self):
             # Stop the chrome
-            self.chrome.stop()
+            await self.chrome.stop()
 
             # Signal the background task to stop
             self._chrome_mcp_stop_event.set()

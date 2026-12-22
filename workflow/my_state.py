@@ -18,8 +18,6 @@ class MyState(MessagesState):
     verify_job_status_messages: Annotated[list[dict], add_messages] = []
 
     user_profile: dict = {}
-    resume_data: str = ""
-    resume_file_path: str = ""
     current_state: str = ""
 
     #user request phase output

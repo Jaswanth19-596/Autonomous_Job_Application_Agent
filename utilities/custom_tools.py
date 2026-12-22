@@ -18,7 +18,7 @@ from service_layer.jobright_service import JobRightService
 from messaging.rabbitmq import RabbitMQPublisher
 from config import rabbit_mq_settings
 from db.repositories.job_contacts_repository import ContactInput, JobContactsRepository
-from pathlib import Path
+from utilities.resume_pdf import read_resume_pdf
 
 import asyncio, aio_pika
 NonEmptyStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
@@ -467,7 +467,7 @@ async def get_job_details(config: RunnableConfig) -> str:
 @tool
 def get_resume() -> str:
     """
-    Retrieve the candidate's resume as plain text.
+    Retrieve the candidate's resume PDF as plain text.
 
     The resume contains information about the candidate's professional
     experience, education, technical skills, projects, and qualifications.
@@ -476,10 +476,8 @@ def get_resume() -> str:
     alignment with the job requirements, and draft personalized outreach
     messages that highlight relevant experience.
     """
-    resume_path = Path(__file__).resolve().parents[1] / "user" / "resume.txt"
     try:
-        resume = resume_path.read_text(encoding="utf-8")
-    except OSError:
-        return "Resume unavailable."
-    return resume.strip() or "Resume unavailable."
+        return read_resume_pdf()
+    except (OSError, RuntimeError, ValueError) as exc:
+        return f"Resume unavailable. {exc}"
 

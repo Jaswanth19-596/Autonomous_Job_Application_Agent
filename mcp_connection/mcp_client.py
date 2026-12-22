@@ -42,8 +42,9 @@ class MCPClient:
             tools += self.sqlite_mcp.get_tools()
         return tools
 
-    async def disconnect():
-        await asyncio.gather(*[self.chrome_mcp.disconnect(), self.gmail_mcp.disconnect(), self.sqlite_mcp.disconnect()])
-
-
-    
+    async def disconnect(self):
+        await asyncio.gather(*(
+            server.disconnect()
+            for server in (self.chrome_mcp, self.gmail_mcp, self.sqlite_mcp)
+            if server is not None
+        ))

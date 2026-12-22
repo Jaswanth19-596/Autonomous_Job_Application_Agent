@@ -6,10 +6,18 @@ from utilities.jev import JevTokenLimitExceededException
 import json
 import logging
 import random
+import time
 from pathlib import Path
 
 from prompts import load_prompt
-from utilities.latex import compile_resume_pdf, resume_latex_source, safe_resume_filename_part
+from utilities.latex import safe_resume_filename_part
+from utilities.resume_pdf import RESUME_PDF_PATH, read_resume_pdf
+from utilities.resume_tailoring import (
+    ResumeEdits,
+    compile_tailored_resume,
+    relevant_resume_evidence,
+    resume_slots,
+)
 from utilities.terminal_progress import log_node_stage
 from workflow_observability import await_with_progress, trace_node
 from utilities.jev import use_jev
@@ -22,7 +30,6 @@ from utilities.mapper import to_database_record
 from utilities.contexts import AppContext
 
 from utilities.opencode import get_custom_structured_model, opencode_session_headers
-from utilities.text_cleaning import visible_response_text
 
 logger = logging.getLogger(__name__)
 
@@ -225,24 +232,15 @@ async def extract_job_details(state, runtime: Runtime[AppContext]):
     }
 
 
+# Turn this off to resume job-specific tailoring.
+_USE_PROVIDED_RESUME = True
+
+
 @trace_node
 async def customize_resume(state, runtime: Runtime[AppContext]):
-    await append_run_event(state, runtime, "customize_resume", "Customizing your resume for this job.")
     node_name = "customize_resume"
-    log_node_stage(node_name, "Started — customizing resume")
-
     job_details = state.get("job_details")
-    resume_data = state.get("resume_data")
     projects = state.get("projects")
-
-    reference_resume_path = Path(
-        state.get("reference_resume_path")
-        or Path(__file__).resolve().parent / "user/master_resume.tex"
-    )
-    if not reference_resume_path.is_file():
-        raise FileNotFoundError(
-            f"Resume LaTeX template not found: {reference_resume_path}"
-        )
 
     # Older checkpoints predate the experiences state field. Recover the briefs
     # from disk instead of silently omitting them when resuming customization.
@@ -254,52 +252,25 @@ async def customize_resume(state, runtime: Runtime[AppContext]):
             for path in sorted(experiences_dir.rglob("*.md")) if path.is_file()
         )
 
-    system_prompt = load_prompt("resume_customizer/system.txt")
-    user_prompt = load_prompt(
-        "resume_customizer/user.txt",
-        descriptionText=job_details.description or "",
-        resume_text = resume_data,
-        projects=projects,
-        experiences=experiences,
-        title=job_details.title or "",
-        companyName=job_details.companyName or "",
-        reference_resume_tex=reference_resume_path.read_text(encoding="utf-8"),
-    )
-
-    model = runtime.context.model
-    model = model.bind_tools([], extra_headers=opencode_session_headers())
-
-    response = await model.ainvoke([
-        SystemMessage(content = system_prompt),
-        HumanMessage(content = user_prompt)
-    ])
-
-    # Save the generated source and compile the matching PDF beside it.
-    company = safe_resume_filename_part(job_details.companyName or "Resume")
-    title = safe_resume_filename_part(job_details.title or f"Job_{random.randint(1000, 9999)}")
-    tex_path = Path("resumes") / f"{company}_{title}/jaswanth_resume.tex"
-    tex_path.parent.mkdir(parents=True, exist_ok=True)
-    latex_source = resume_latex_source(visible_response_text(response.content))
-    tex_path.write_text(latex_source, encoding="utf-8")
-
-    pdf_path = await compile_resume_pdf(
-        tex_path,
-        latex_engine=state.get("latex_engine", "xelatex"),
-    )
-    await append_run_event(state, runtime, "customize_resume", "Customized resume PDF generated; ready for the application.")
+    pdf_path = RESUME_PDF_PATH
+    resume_text = read_resume_pdf(pdf_path)
+    if _USE_PROVIDED_RESUME:
+        await append_run_event(state, runtime, node_name, "Using the supplied resume PDF for this application.")
+    else:
+        pdf_path = await _tailor_resume(state, runtime, job_details, resume_text, projects, experiences)
+        resume_text = read_resume_pdf(pdf_path)
 
     return {
         "customized_resume_path": str(pdf_path),
-        "customized_resume": latex_source,
+        "customized_resume": resume_text,
         "submit_job_application_messages": [
             SystemMessage(content = load_prompt("apply_for_job/system.txt")),
             HumanMessage(content= load_prompt(
                 "apply_for_job/user.txt",
                 user_profile=json.dumps(state.get("user_profile")),
-                resume_data=state.get("resume_data"),
                 resume_file_path=str(pdf_path),
                 job_details=json.dumps(job_details, default=str),
-                customized_resume=latex_source,
+                customized_resume=resume_text,
                 projects=json.dumps(projects, default=str),
                 experiences=experiences,
             ))
@@ -316,3 +287,91 @@ async def customize_resume(state, runtime: Runtime[AppContext]):
             SystemMessage(content = load_prompt("perform_login/system.txt")),
         ]
     }
+
+
+async def _tailor_resume(state, runtime, job_details, resume_text, projects, experiences) -> Path:
+    node_name = "customize_resume"
+    started = time.perf_counter()
+    await append_run_event(state, runtime, node_name, "Customizing your resume for this job.")
+    log_node_stage(node_name, "Started — customizing resume")
+
+    reference_resume_path = Path(
+        state.get("reference_resume_path")
+        or Path(__file__).resolve().parents[1] / "user/master_resume.tex"
+    )
+    if not reference_resume_path.is_file():
+        raise FileNotFoundError(
+            f"Resume LaTeX template not found: {reference_resume_path}"
+        )
+
+    template = reference_resume_path.read_text(encoding="utf-8")
+    slots = resume_slots(template)
+    job = f"{job_details.title or ''}\n{job_details.description or ''}"
+    system_prompt = load_prompt("resume_customizer/system.txt")
+    user_prompt = load_prompt(
+        "resume_customizer/user.txt",
+        descriptionText=job_details.description or "",
+        resume_text=resume_text,
+        projects=relevant_resume_evidence(projects, job),
+        experiences=relevant_resume_evidence(experiences, job),
+        title=job_details.title or "",
+        companyName=job_details.companyName or "",
+        slots=json.dumps([
+            {"slot": number, "section": slot.label, "text": slot.text}
+            for number, slot in enumerate(slots, start=1)
+        ], ensure_ascii=False, separators=(",", ":")),
+    )
+
+    model = runtime.context.model
+    resume_model_name = model.model_name
+    model_options = {}
+    if model.use_responses_api:
+        if resume_model_name == "muse-spark-1.3-contributor":
+            model_options["reasoning"] = {"effort": "minimal"}
+        elif resume_model_name.startswith("deepseek-v4"):
+            model_options["reasoning"] = {"effort": "none"}
+    edit_model = model.with_structured_output(
+        ResumeEdits,
+        method="json_schema",
+        strict=True,
+        include_raw=True,
+        extra_headers=opencode_session_headers(),
+        **model_options,
+    )
+    model_started = time.perf_counter()
+    logger.info("resume.prompt_ready", extra={
+        "model": resume_model_name,
+        "duration_ms": round((model_started - started) * 1000, 2),
+        "input_chars": len(system_prompt) + len(user_prompt),
+    })
+    messages = [SystemMessage(content=system_prompt), HumanMessage(content=user_prompt)]
+    output = None
+    try:
+        output = await await_with_progress(node_name, "Tailoring resume content", edit_model.ainvoke(messages))
+    finally:
+        logger.info("resume.model_finished", extra={
+            "model": resume_model_name,
+            "duration_ms": round((time.perf_counter() - model_started) * 1000, 2),
+            "token_usage": getattr(output.get("raw"), "usage_metadata", None) if output else None,
+        })
+    if output["parsing_error"] or output["parsed"] is None:
+        raise StructuredOutputError("The model did not return valid resume edits.")
+
+    # Publish both files after the local render passes the page count check.
+    company = safe_resume_filename_part(job_details.companyName or "Resume")
+    title = safe_resume_filename_part(job_details.title or f"Job_{random.randint(1000, 9999)}")
+    tex_path = Path("resumes") / f"{company}_{title}/jaswanth_resume.tex"
+    compile_started = time.perf_counter()
+    try:
+        _, pdf_path = await compile_tailored_resume(
+            template, slots, output["parsed"].edits, tex_path, state.get("latex_engine", "xelatex")
+        )
+    finally:
+        logger.info("resume.render_finished", extra={
+            "duration_ms": round((time.perf_counter() - compile_started) * 1000, 2),
+        })
+    await append_run_event(
+        state, runtime, node_name, "Customized resume PDF generated; ready for the application."
+    )
+
+    return pdf_path

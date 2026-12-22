@@ -48,13 +48,13 @@ async def tool_node(state, runtime: Runtime[AppContext]):
     else:
         mcp_tools = mcp_client.get_tools(["chrome", "gmail"])
         available_tools = {**tools_by_name, **{tool.name: tool for tool in mcp_tools}}
-    tool_messages = await asyncio.gather(
+    tool_results = await asyncio.gather(
         *(run_tool_call(tool_call, available_tools) for tool_call in tool_calls)
     )
-    return {message_key: tool_messages}
+    return {message_key: [tool_result["data"] if tool_result["success"] else tool_result["error"] for tool_result in tool_results]}
 
 
-async def run_tool_call(tool_call, available_tools):
+async def run_tool_call(tool_call, available_tools)-> dict:
     tool_name = tool_call["name"]
     tool = available_tools.get(tool_name)
     if tool is None:
@@ -65,13 +65,13 @@ async def run_tool_call(tool_call, available_tools):
             result = await await_with_progress(
                 f"tool_call {tool_name}",
                 "Tool is executing",
-                tool.ainvoke(tool_call["args"]),
+                asyncio.wait_for(tool.ainvoke(tool_call["args"]), timeout=30),
             )
         except asyncio.TimeoutError:
-            result = {"error": f"Tool {tool_name} timed out after 60 seconds"}
+            result = {"success": False, "error": f"Tool {tool_name} timed out after 30 seconds"}
             logger.exception("Tool %s timed out", tool_name)
         except Exception as exc:
-            result = {"error": f"{type(exc).__name__}: {exc}"}
+            result = {"success": False, "error": f"{type(exc).__name__}: {exc}"}
             logger.exception("Tool %s failed", tool_name)
 
-    return ToolMessage(content=result, tool_call_id=tool_call["id"], name=tool_name)
+    return {"success": True, "data" : ToolMessage(content=result, tool_call_id=tool_call["id"], name=tool_name)}

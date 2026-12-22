@@ -40,19 +40,13 @@ async def main():
     job_applications_repo = JobApplicationsRepository('jobs.db')
 
 
-    conn = await aiosqlite.connect("my_database.db")
-    checkpointer = AsyncSqliteSaver(
-        conn,
-        serde=JsonPlusSerializer(
-            allowed_msgpack_modules=[("models.sub_schemas", "JobQueryFilter")]
-        ),
-    )
+    # conn = await aiosqlite.connect("my_database.db")
 
     thread_id = uuid4()
 
     model = ChatOpenAI(**llm_model_settings.model_dump())
 
-    handler = partial(start_workflow, model = model, mcp_client = mcp_manager_instance, repo = repo, job_applications_repo = job_applications_repo, checkpointer = checkpointer, thread_id = thread_id)
+    handler = partial(start_workflow, model = model, mcp_client = mcp_manager_instance, repo = repo, job_applications_repo = job_applications_repo, thread_id = thread_id)
 
     try:
         await client.connect()
@@ -68,10 +62,13 @@ async def main():
 
     except MessageBrokerError as e:
         print(f'Unknown Exception from Message Broker: {str(e)}')
+    except KeyboardInterrupt as e:
+        print(f'User Stopped the Application')
     finally:
         try:
             await client.close()
         finally:
+            await conn.close()
             await mcp_manager_instance.disconnect()
 
 

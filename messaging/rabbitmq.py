@@ -1,7 +1,8 @@
 import aio_pika
-from aio_pika.exceptions import AMQPConnectionError
+from aio_pika.exceptions import AMQPConnectionError, ChannelInvalidStateError
 from custom_exceptions.exceptions import MessageBrokerConnectionError, MessageBrokerError, MessageBrokerPublishingError, MessageBrokerConsumingError
 import json
+
 
 class RabbitMQPublisher:
 
@@ -16,7 +17,6 @@ class RabbitMQPublisher:
 
     
     async def connect(self):
-
         try: 
 
             self.conn = await aio_pika.connect_robust(self.connection_url)
@@ -42,7 +42,8 @@ class RabbitMQPublisher:
             
         message = aio_pika.Message(
             body = json.dumps(payload).encode(),
-            content_type = "application/json"
+            content_type = "application/json",
+            delivery_mode=aio_pika.DeliveryMode.PERSISTENT
         )
 
         try:
@@ -53,17 +54,23 @@ class RabbitMQPublisher:
 
     async def consume(self, queue_name, handler):
         queue = self.queue_mappings.get(queue_name)
-        try:
-            async with queue.iterator() as messages:
-                async for message in messages:
-                    
+        
+        async with queue.iterator() as messages:
+            async for message in messages:
+                try:            
                     payload = json.loads(message.body.decode())
-                    await handler(job_id = payload['job_id'], user_id=payload['user_id'], job_url = payload['job_url'])
-                    await message.ack()
-        except Exception as e:
-            raise MessageBrokerConsumingError(f"Failed to consume message: {e}") from e
-
-
+                    result = await handler(job_id = payload['job_id'], user_id=payload['user_id'], job_url = payload['job_url'])
+                    if result:                         
+                        await message.ack()
+                    else:
+                        await message.reject(requeue = True)
+                except (UnicodeDecodeError, json.JSONDecodeError) as e:
+                    await message.reject(requeue = False)
+                except (AMQPConnectionError, ChannelInvalidStateError) as e:
+                    raise MessageBrokerConsumingError("Consumer connection interrupted") from e
+                except Exception as e:
+                    raise MessageBrokerConsumingError(f"Failed to consume message: {e}") from e
+                    
     async def close(self):
         if self.conn is not None:
             try: 

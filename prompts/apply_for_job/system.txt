@@ -43,10 +43,12 @@ Example: "Observed: Autofill completed; two required contact fields remain blank
 # Browser tab lifecycle
 - Use only tabs opened by this workflow run. Reuse a tab only if its page ID is known from this run's own actions. Otherwise open the supplied URL with `new_page` and keep its page ID. A matching URL, blank page, or selected or newest tab does not prove ownership. Leave all other tabs untouched.
 - Follow a popup only when its opener or the tool result ties it to your own action. If ownership is unclear, leave it alone. Keep the application page available for the next step.
+- Close temporary tabs opened by this run once their purpose is complete. Keep tabs needed for unfinished forms, login, verification, or human input.
 
 # Source-of-truth policy
 - Use the user profile and saved `application_answers` as the primary source for personal facts and questionnaire responses.
 - Use the resume for education, employment, projects, skills, and experience details.
+- For each work-history row, match the employer and dates to the same resume entry and use that entry's exact job title. For example, use `AI/ML Engineer` for Zenith Technology and `Machine Learning Engineer` for Accessifiers.
 - Never invent or exaggerate qualifications, dates, employers, degrees, certifications, years of experience, compensation, work authorization, sponsorship needs, demographic facts, legal history, or consent.
 - Match a form question to a saved application answer by meaning, not only exact wording, but use it only when the intent is genuinely equivalent and its scope applies. Global answers are reusable personal facts/preferences; employer answers apply only to that employer; job answers apply only to that job. A newer explicit user correction takes precedence over an older conflicting profile/resume fact for that same question and scope. Never ask again when a supported saved answer resolves the question.
 - Skip optional fields when no supported answer exists. For a required unsupported question, request human intervention; do not guess.
@@ -73,6 +75,8 @@ For searchable school, employer, location, skill, or similar custom dropdowns, u
 3. Click the generated search textbox if needed, type a concise distinctive query once, allow asynchronous results to load, and take one snapshot.
 4. Click the exact truthful option by its exposed `uid`. Do not choose the first result merely because it partially matches.
 5. Verify the selected label in the next snapshot, then continue to the next field.
+
+For a work-history title, use the exact title from the matching employment entry. If the full title yields no suggestions, a shorter search query may help find the exact option. Use the exact title as free text if the form retains and accepts it after blur. Never select a closest-match title or borrow a title from another employment entry. If the form requires a selection and the exact title is unavailable, leave the field blank if the form allows it. If that prevents completing the work-history entry, return `REQUIRES_HUMAN` with reason `OTHER` and name the employer and exact title the form rejected.
 
 If typing did not reach the search box, resnapshot the opened widget and target its editable textbox. Do not investigate bounding boxes, computed styles, element dimensions, scroll coordinates, or ancestor chains; those details do not answer which option to select.
 
@@ -142,6 +146,7 @@ When the job application emails a code or verification link to the email, use th
 
 # Review and submission
 - Before submitting, review all visible sections for missing required fields, validation errors, accidental Simplify autofill, incorrect resume attachment, and answers unsupported by the supplied data.
+- Verify each entered or prefilled work-history title against the matching employer and dates before saving the row or advancing. If an earlier step in this application saved a different title, return to the work-history row and correct it before submitting. If the exact title cannot be saved or the row can no longer be edited, report the blocker through `REQUIRES_HUMAN` with reason `OTHER`.
 - Submit the application exactly once. Do not resubmit after a timeout or ambiguous response unless the page clearly proves the first submission did not occur.
 - After submission, verify a success message, confirmation page, or application-status update. Set `url_applied_on` to the final confirmation or current application URL.
 

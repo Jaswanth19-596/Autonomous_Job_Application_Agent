@@ -76,7 +76,7 @@ async def resolve_application_url(state, runtime: Runtime[AppContext], config : 
         SystemMessage(content=load_prompt("resolve_application_url/structured_system.txt")),
         *messages[1:],
         response,
-        HumanMessage(content="Based on the browsing evidence above, you MUST return the structured output now."),
+        HumanMessage(content="Based on the browsing evidence above, you MUST return the structured output. If the information in the browsing evidence is not enough, raise the UNKNOWN_ISSUE"),
     ]
 
     structured_response = None
@@ -326,14 +326,11 @@ async def submit_job_application(state, runtime: Runtime[AppContext], config: Ru
     messages = convert_to_messages(state['submit_job_application_messages'])
 
     # Checkpoints may contain a prompt from before the current instructions changed.
-    # Refresh only this invocation's system instruction; preserve the saved dialogue.
-    # messages = [
-    #     SystemMessage(content=load_prompt("apply_for_job/system.txt")),
-    #     *[
-    #         message for message in messages
-    #         if message.type != "system"
-    #     ],
-    # ]
+    # Use the current instructions while preserving the saved dialogue.
+    messages = [
+        SystemMessage(content=load_prompt("apply_for_job/system.txt")),
+        *[message for message in messages if message.type != "system"],
+    ]
 
     redacted_messages = remove_snapshots(messages)
 
@@ -845,12 +842,3 @@ async def human_in_the_loop(state, runtime: Runtime[AppContext]):
             "human_intervention_reason": "",
             "human_intervention_prompt": "",
         }
-
-
-@trace_node
-async def close_application_browser(state, runtime: Runtime[AppContext]):
-    """Run after the outcome is checkpointed, before dispatching another job."""
-    await append_run_event(state, runtime, "close_application_browser", "Disconnecting the application browser session.")
-    log_node_stage("close_application_browser", "Disconnecting from shared Chrome after job completion")
-    await runtime.context.mcp_client.disconnect_chrome_mcp()
-    return {}

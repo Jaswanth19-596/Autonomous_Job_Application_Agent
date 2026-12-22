@@ -97,7 +97,7 @@ After closing the email modal:
 4. Click "View LinkedIn Profile".
 5. Identify the newly opened browser tab, or detect navigation in the current tab.
 6. Extract the full LinkedIn profile URL from the browser address or navigation result.
-7. Return to the original Jobright page.
+7. Close the LinkedIn tab if your action opened it in a separate tab, then return to the original Jobright page.
 8. Close the LinkedIn modal if it remains open.
 
 You only need the LinkedIn profile URL.

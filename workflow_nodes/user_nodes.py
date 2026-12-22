@@ -13,6 +13,7 @@ from pathlib import Path
 from langgraph.types import interrupt
 
 from prompts import load_prompt
+from utilities.resume_pdf import RESUME_PDF_PATH
 from utilities.terminal_progress import print_message
 from workflow_observability import await_with_progress, trace_node
 from utilities.jev import use_jev
@@ -28,7 +29,7 @@ async def initialize_user_data(state, runtime: Runtime[AppContext]):
     This node runs first, making the graph work both from main() and
     LangGraph Studio without requiring external input.
     """
-    await append_run_event(state, runtime, "initialize_user_data", "Loading your profile and resume.")
+    await append_run_event(state, runtime, "initialize_user_data", "Loading your profile and locating your resume PDF.")
     node_name = "initialize_user_data"
     project_root = Path(__file__).resolve().parent.parent
 
@@ -37,9 +38,6 @@ async def initialize_user_data(state, runtime: Runtime[AppContext]):
     # Load user profile
     with (project_root / "user/user_profile.json").open(encoding="utf-8") as f:
         user_profile = json.load(f)
-
-    # Load resume text
-    resume_data = (project_root / "user/resume.txt").read_text(encoding="utf-8")
 
     # Load every project brief. Keeping the filename with its content gives
     # downstream resume-customization prompts clear boundaries between projects.
@@ -60,9 +58,8 @@ async def initialize_user_data(state, runtime: Runtime[AppContext]):
     )
 
     # Resolve resume PDF path
-    resume_file_path = project_root / "user/resume.pdf"
-    if not resume_file_path.is_file():
-        raise FileNotFoundError(f"Resume file not found: {resume_file_path}")
+    if not RESUME_PDF_PATH.is_file():
+        raise FileNotFoundError(f"Resume PDF not found: {RESUME_PDF_PATH}")
 
     reference_resume_path = project_root / "user/master_resume.tex"
     if not reference_resume_path.is_file():
@@ -72,7 +69,7 @@ async def initialize_user_data(state, runtime: Runtime[AppContext]):
 
     reference_cover_letter_path = project_root / "user/master_cover_letter.tex"
 
-    logger.debug(f"The resume file path: {resume_file_path}")
+    logger.debug(f"The resume file path: {RESUME_PDF_PATH}")
     logger.debug(f"The reference resume path: {reference_resume_path}")
     logger.debug(f"The reference cover letter path: {reference_cover_letter_path}")
 
@@ -80,10 +77,8 @@ async def initialize_user_data(state, runtime: Runtime[AppContext]):
 
     return {
         "user_profile": user_profile,
-        "resume_data": resume_data,
         "projects": projects,
         "experiences": experiences,
-        "resume_file_path": str(resume_file_path),
         "reference_resume_path": str(reference_resume_path),
         "reference_cover_letter_path": str(reference_cover_letter_path) if reference_cover_letter_path.is_file() else "",
         "actual_job_url": "",

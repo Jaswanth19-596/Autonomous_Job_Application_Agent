@@ -3,7 +3,7 @@
 {job_details}
 </job_details>
 
-# Customized resume text
+# Text from the resume PDF being uploaded
 <customized_resume>
 {customized_resume}
 </customized_resume>
@@ -22,11 +22,6 @@
 <user_profile>
 {user_profile}
 </user_profile>
-
-# Resume text
-<resume_text>
-{resume_data}
-</resume_text>
 
 # Resume file to upload
 <resume_file_path>

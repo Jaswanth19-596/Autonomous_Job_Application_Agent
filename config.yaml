@@ -1,3 +1,7 @@
+resume:
+  # Filenames are looked up in user/. Paths are relative to the project root.
+  pdf_path: 'resume.pdf'
+
 jobright:
   search_url: 'https://jobright.ai/swan/recommend/search'
 
@@ -20,10 +24,10 @@ jobright:
     annualSalaryMinimum: 60000
 
 llm:
-  model: 'muse-spark-1.3-contributor'
+  model: 'muse-ember-1.1'
   base_url: 'https://opencode.ai/zen/go/v1'
   use_responses_api: true
-  timeout: 120
+  timeout: 90
   max_retries: 2
   temperature: 0
   default_headers:
@@ -34,3 +38,11 @@ rabbit_mq:
   exchange_name: 'my_exchange'
   jobs_queue_name: 'jobs'
   reach_out_queue_name: 'reach_out'
+
+database:
+  database_name: 'jobs.db'
+
+chrome:
+  ip_address: '127.0.0.1'
+  port: 18701
+  user_profile: 'apply'
