@@ -1,6 +1,3 @@
-import aio_pika
-from db.repositories.job_applications_repository import JobApplicationsRepository
-
 class JobQueueService:
 
     def __init__(self, publisher, repo):
@@ -15,8 +12,7 @@ class JobQueueService:
         await self.publisher.connect()
 
         for job_url in queued_urls:
-            job_applications_repo = JobApplicationsRepository("jobs.db")
-            job_id = await job_applications_repo.insert({'url': job_url, 'user_id': user_id})
+            job_id = await self.repo.insert({'url': job_url, 'user_id': user_id})
 
             await self.publisher.publish({'job_id': job_id, 'job_url': job_url, 'user_id': user_id})
 
@@ -27,6 +23,3 @@ class JobQueueService:
         return {
             'queued_urls': queued_urls,
         }
-
-
-    

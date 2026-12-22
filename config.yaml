@@ -40,9 +40,25 @@ rabbit_mq:
   reach_out_queue_name: 'reach_out'
 
 database:
+  # Paths are relative to the project root unless absolute.
   database_name: 'jobs.db'
 
 chrome:
   ip_address: '127.0.0.1'
   port: 18701
   user_profile: 'apply'
+
+outreach_chrome:
+  ip_address: '127.0.0.1'
+  port: 18702
+  user_profile: 'outreach'
+
+chat:
+  user_id: 1
+  max_steps: 8
+  tool_timeout_seconds: 10
+
+workflow:
+  tool_timeout_seconds: 30
+  human_input_timeout_seconds: 300
+  jobright_timeout_seconds: 30

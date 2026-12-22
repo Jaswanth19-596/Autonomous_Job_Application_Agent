@@ -36,9 +36,10 @@ load_dotenv()
 
 class JobRightService:
 
-    def __init__(self, search_url, filters):
+    def __init__(self, search_url, filters, *, timeout_seconds: float = 30):
         self.search_url = search_url
         self.filters = filters
+        self.timeout_seconds = timeout_seconds
 
 
     def _get_session_cookie(self):
@@ -68,7 +69,7 @@ class JobRightService:
         cookie = self._get_session_cookie()
 
         try:
-            async with asyncio.timeout(30), httpx.AsyncClient(timeout=30) as client:
+            async with asyncio.timeout(self.timeout_seconds), httpx.AsyncClient(timeout=self.timeout_seconds) as client:
                 response = await client.post(
                     self.search_url, params=params, json=self.filters,
                     headers={"Cookie": cookie, "Accept": "application/json"},

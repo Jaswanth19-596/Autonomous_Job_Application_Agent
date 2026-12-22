@@ -1,24 +1,24 @@
 import asyncio
-import signal
-import aio_pika
-from custom_exceptions.exceptions import MessageBrokerConnectionError, MessageBrokerError, MessageBrokerConsumingError
-from workflow.runner import start_workflow
-from messaging.rabbitmq import RabbitMQPublisher
-from config import rabbit_mq_settings
-from mcp_connection.mcp_client import MCPClient
 from functools import partial
+from uuid import uuid4
+
+from langchain_openai import ChatOpenAI
+
+from config import chrome_settings, database_settings, llm_model_settings, rabbit_mq_settings
+from custom_exceptions.exceptions import (
+    MessageBrokerConnectionError,
+    MessageBrokerConsumingError,
+    MessageBrokerError,
+)
 from db.repositories.database_repository import DatabaseRepository
 from db.repositories.job_applications_repository import JobApplicationsRepository
-import aiosqlite
-from uuid import uuid4
-from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
-from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
-from langchain_openai import ChatOpenAI
-import os
-from config import llm_model_settings
 from mcp_connection.chrome_mcp import ChromeMCP
 from mcp_connection.gmail_mcp import GmailMCP
+from mcp_connection.mcp_client import MCPClient
 from mcp_connection.sqlite_mcp import SqliteMCP
+from messaging.rabbitmq import RabbitMQPublisher
+from workflow.runner import start_workflow
+
 
 async def main():
     client = RabbitMQPublisher(
@@ -27,20 +27,18 @@ async def main():
         queue_names=[rabbit_mq_settings.jobs_queue_name],
     )
 
-    chrome_mcp_instance = ChromeMCP(ip_address = '127.0.0.1', port = 18701, user_profile='apply')
+    database_path = database_settings.database_path
+    chrome_mcp_instance = ChromeMCP(**chrome_settings.model_dump())
     gmail_mcp_instance = GmailMCP()
-    sqlite_mcp_instance = SqliteMCP()
+    sqlite_mcp_instance = SqliteMCP(database_path)
 
     mcp_manager_instance = MCPClient(chrome_mcp_instance, gmail_mcp_instance, sqlite_mcp_instance)
     await mcp_manager_instance.connect()
     
     print("Successfully Connected to MCP")
 
-    repo = DatabaseRepository("jobs.db")
-    job_applications_repo = JobApplicationsRepository('jobs.db')
-
-
-    # conn = await aiosqlite.connect("my_database.db")
+    repo = DatabaseRepository(database_path)
+    job_applications_repo = JobApplicationsRepository(database_path)
 
     thread_id = uuid4()
 
@@ -62,13 +60,12 @@ async def main():
 
     except MessageBrokerError as e:
         print(f'Unknown Exception from Message Broker: {str(e)}')
-    except KeyboardInterrupt as e:
-        print(f'User Stopped the Application')
+    except KeyboardInterrupt:
+        print('User Stopped the Application')
     finally:
         try:
             await client.close()
         finally:
-            await conn.close()
             await mcp_manager_instance.disconnect()
 
 

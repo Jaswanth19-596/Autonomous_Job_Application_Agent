@@ -1,7 +1,7 @@
 import asyncio, json
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage, ToolMessage
 from prompts import load_prompt
-from utilities.custom_tools import add_to_job_queue, ban_company, unban_company, update_user_name, get_banned_companies, get_job_status, get_job_events, create_jobright_tool
+from utilities.custom_tools import create_add_to_job_queue_tool, create_jobright_tool, get_resume, create_database_tools
 
 import os
 from dotenv import load_dotenv
@@ -9,15 +9,13 @@ from mcp_connection.mcp_client import MCPClient
 from utilities.opencode import opencode_session_headers
 from langchain_openai import ChatOpenAI
 from db.repositories.database_repository import DatabaseRepository
-from config import filters, search_url
+from config import chat_settings, database_settings, filters, search_url, workflow_settings
 from service_layer.jobright_service import JobRightService
-from config import llm_model_settings
+from config import llm_model_settings, rabbit_mq_settings
 from mcp_connection.chrome_mcp import ChromeMCP
 from mcp_connection.sqlite_mcp import SqliteMCP
 load_dotenv()
 
-TOOL_TIMEOUT=10
-MAX_STEPS = 8
 class ChatAgent:
 
     def __init__(self, model, tools, system_prompt):
@@ -40,7 +38,7 @@ class ChatAgent:
             return make_tool_msg(f'Unknown tool {name}: error')
 
         try:
-            result = await asyncio.wait_for(tool.ainvoke(args), 10)
+            result = await asyncio.wait_for(tool.ainvoke(args), timeout=chat_settings.tool_timeout_seconds)
             text = result if isinstance(result, str) else json.dumps(result, default = str)
             return make_tool_msg(text)
 
@@ -51,7 +49,7 @@ class ChatAgent:
     async def turn(self, user_text: str)-> str:
         msgs = [*self.history, HumanMessage(content = user_text)]
 
-        for _ in range(MAX_STEPS):
+        for _ in range(chat_settings.max_steps):
             ai = await self.model.ainvoke([self.system, *msgs])
             msgs.append(ai)
 
@@ -80,21 +78,30 @@ def create_agent_system_prompt(user_profile):
 
 async def main():
 
-    db = DatabaseRepository('jobs.db')
+    db_repo = DatabaseRepository(database_settings.database_path)
+    jobs_repo = JobContactsRepository(database_settings.database_path)
 
-    user_profile = await db.get_user_profile(1)
+    publisher = RabbitMQPublisher(rabbit_mq_settings.connection_url, rabbit_mq_settings.exchange_name, [rabbit_mq_settings.jobs_queue_name, rabbit_mq_settings.reach_out_queue_name])
+    repo = JobApplicationsRepository(database_settings.database_path)
+
+    job_queue_service = JobQueueService(publisher, repo)
+    jobright_service = JobRightService(search_url, filters, timeout_seconds=workflow_settings.jobright_timeout_seconds)
+
+
+    user_profile = await db_repo.get_user_profile(chat_settings.user_id)
 
     SYSTEM_PROMPT = create_agent_system_prompt(user_profile)
     
-    jobright_service = JobRightService(search_url, filters)
     get_jobright_jobs = create_jobright_tool(jobright_service)
+    add_to_job_queue = create_add_to_job_queue_tool(job_queue_service)
+    database_tools = create_database_tools(db_repo, jobs_repo)
 
     sqlite_mcp_instance = SqliteMCP()
     mcp_client = MCPClient(sqlite_mcp=sqlite_mcp_instance)
     await mcp_client.connect()
 
     mcp_tools = mcp_client.get_tools(['sqlite'])
-    tools = [*mcp_tools, add_to_job_queue, ban_company, unban_company, update_user_name, get_banned_companies, get_job_status, get_job_events, get_jobright_jobs]
+    tools = [*mcp_tools, *database_tools, get_jobright_jobs, add_to_job_queue, get_resume]
 
     model = ChatOpenAI(**llm_model_settings.model_dump())
     agent = ChatAgent(model, tools, SYSTEM_PROMPT)

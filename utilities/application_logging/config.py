@@ -62,7 +62,10 @@ def setup_application_logging() -> None:
 
     if not any(h.get_name() == _HANDLER_NAME for h in root.handlers):
         handler = RotatingFileHandler(
-            APP_LOG_FILE_PATH, maxBytes=10_000_000, backupCount=3, encoding="utf-8"
+            APP_LOG_FILE_PATH,
+            maxBytes=int(os.getenv("JOB_AGENT_LOG_MAX_BYTES", "10000000")),
+            backupCount=int(os.getenv("JOB_AGENT_LOG_BACKUP_COUNT", "3")),
+            encoding="utf-8",
         )
         handler.set_name(_HANDLER_NAME)
         handler.setLevel(level)

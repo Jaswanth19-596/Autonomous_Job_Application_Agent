@@ -1,8 +1,9 @@
-import yaml
-from pydantic import BaseModel, Field
-from dotenv import load_dotenv
 import os
 from pathlib import Path
+
+import yaml
+from dotenv import load_dotenv
+from pydantic import BaseModel, Field
 
 load_dotenv()
 
@@ -24,11 +25,10 @@ resume_pdf_path = (PROJECT_ROOT / resume_path).resolve()
 
 
 class RabbitMQSettings(BaseModel):
-    connection_url: str 
+    connection_url: str
     jobs_queue_name: str
     reach_out_queue_name: str
     exchange_name: str
-
 
 
 class LLMModelSettings(BaseModel):
@@ -39,14 +39,43 @@ class LLMModelSettings(BaseModel):
     use_responses_api: bool
     timeout: float
     max_retries: int
-    temperature: int
+    temperature: float
+
+
+class DatabaseSettings(BaseModel):
+    database_name: Path
+
+    @property
+    def database_path(self) -> Path:
+        return PROJECT_ROOT / self.database_name
+
+
+class ChromeSettings(BaseModel):
+    ip_address: str
+    port: int = Field(ge=1, le=65535)
+    user_profile: str
+
+
+class ChatSettings(BaseModel):
+    user_id: int = Field(gt=0)
+    max_steps: int = Field(gt=0)
+    tool_timeout_seconds: float = Field(gt=0)
+
+
+class WorkflowSettings(BaseModel):
+    tool_timeout_seconds: float = Field(gt=0)
+    human_input_timeout_seconds: float = Field(gt=0)
+    jobright_timeout_seconds: float = Field(gt=0)
 
 
 llm_model_settings = LLMModelSettings(
     **config["llm"],
-    api_key = os.environ["OPENCODE_API_KEY"]
+    api_key=os.environ["OPENCODE_API_KEY"],
 )
 
-rabbit_mq_settings = RabbitMQSettings(
-    **config['rabbit_mq']
-)
+rabbit_mq_settings = RabbitMQSettings.model_validate(config["rabbit_mq"])
+database_settings = DatabaseSettings.model_validate(config["database"])
+chrome_settings = ChromeSettings.model_validate(config["chrome"])
+outreach_chrome_settings = ChromeSettings.model_validate(config["outreach_chrome"])
+chat_settings = ChatSettings.model_validate(config["chat"])
+workflow_settings = WorkflowSettings.model_validate(config["workflow"])

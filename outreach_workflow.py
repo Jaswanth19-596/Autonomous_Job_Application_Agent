@@ -25,7 +25,7 @@ from utilities.application_logging import setup_application_logging
 from workflow_observability import log_node_execution
 from pydantic import BaseModel
 from messaging.rabbitmq import RabbitMQPublisher
-from config import rabbit_mq_settings
+from config import outreach_chrome_settings, rabbit_mq_settings
 from custom_exceptions.exceptions import MessageBrokerError, MessageBrokerConsumingError, MessageBrokerConnectionError
 from utilities.contexts import OutreachWorkflowContext
 from functools import partial
@@ -275,7 +275,7 @@ async def start_workflow(model: ChatOpenAI, mcp_client: MCPClient, tools_by_name
 async def main() -> None:
     client = RabbitMQPublisher(rabbit_mq_settings.connection_url, rabbit_mq_settings.exchange_name, [rabbit_mq_settings.reach_out_queue_name])
 
-    chrome_mcp_instance = ChromeMCP(ip_address='127.0.0.1', port=18702, user_profile='outreach')
+    chrome_mcp_instance = ChromeMCP(**outreach_chrome_settings.model_dump())
     mcp_client = MCPClient(chrome_mcp_instance, GmailMCP())
 
     try:

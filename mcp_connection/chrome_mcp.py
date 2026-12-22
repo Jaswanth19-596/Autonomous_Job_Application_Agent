@@ -1,5 +1,5 @@
 
-from mcp_connection.config import CHROME_SERVER_CONFIG
+from mcp_connection.config import chrome_server_config
 import asyncio
 import random
 import shutil
@@ -102,18 +102,4 @@ class ChromeMCP:
         if not npx:
             raise RuntimeError("npx is not available in PATH")
 
-        config = CHROME_SERVER_CONFIG = {
-            "transport": "stdio",
-            "command": "npx",
-            "args": [
-                "-y",
-                "chrome-devtools-mcp@latest",
-                f"--browserUrl={self.chrome.url}",
-                "--screenshot-format=jpeg",
-                "--screenshot-quality=50",
-                "--screenshot-max-width=1280",
-                "--no-usage-statistics",
-                "--categoryExtensions=true",
-            ],
-        }
-        return config
+        return chrome_server_config(self.chrome.url)

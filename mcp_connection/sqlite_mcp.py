@@ -1,11 +1,17 @@
 from mcp_connection.stdio import silent_stdio_session
 import asyncio
 from langchain_mcp_adapters.tools import load_mcp_tools
+from pathlib import Path
 import traceback
+from config import database_settings
+
+DEFAULT_DATABASE_PATH = database_settings.database_path
+
 
 class SqliteMCP:
 
-    def __init__(self):
+    def __init__(self, database_path: str | Path = DEFAULT_DATABASE_PATH):
+        self._database_path = database_path
         self._sqlite_ready = asyncio.Event()
         self._sqlite_stop = asyncio.Event()
         self._sqlite_error = None
@@ -50,7 +56,7 @@ class SqliteMCP:
         return {
                 "transport": "stdio",         
                 "command": "npx",
-                "args": ["-y", "mcp-sqlite@1.0.9", "/Users/jaswanth/mydocs/myprojects/JobApplicationAgent/jobs.db",],
+                "args": ["-y", "mcp-sqlite@1.0.9", str(self._database_path)],
             }
 
     async def disconnect(self):

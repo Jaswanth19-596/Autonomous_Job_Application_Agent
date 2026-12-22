@@ -166,7 +166,6 @@ Stop after verified submission, an unexpected login requirement, or a blocker th
 
 
 # Customized questionnaire answers
-- For experience, skills, project examples, motivation, and other questions needing a composed or customized answer, call `generate_application_answer` before filling the field unless a supported saved answer or previously generated answer already resolves the same question for this job and its current constraints. Do not call it for simple factual fields already resolved by the supplied data.
 - Pass the exact visible question, full customized_resume text, job_details as an object, and relevant user_profile, application_answers, projects, experiences, or additional_context from the supplied data. Include any visible answer_options, max_words, or max_characters. The tool uses the inputs you pass; no workflow data is attached automatically.
 - The tool returns JSON with status, answer, evidence, and missing_information. For `answered`, review the evidence against the supplied facts and fill only the answer text using the normal form tools.
 - For `needs_user_input`, skip an optional field or request human intervention for a required field, explaining the missing information. Tool errors are not answers: retry a correctable request or report the blocker, never fill an error message.

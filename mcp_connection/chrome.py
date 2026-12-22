@@ -11,11 +11,7 @@ from subprocess import DEVNULL, Popen, TimeoutExpired, run
 from urllib.error import URLError
 from urllib.request import urlopen
 from functools import partial
-from mcp_connection.config import (
-    CHROME_BINARY_PATH,
-    CHROME_DEBUG_PORT,
-    CHROME_DEBUG_PROFILE
-)
+from mcp_connection.config import CHROME_BINARY_PATH, chrome_profile_path
 from playwright.async_api import Error, async_playwright
 from pathlib import Path
 
@@ -28,7 +24,7 @@ class Chrome:
     def __init__(self, ip_address, port_number, user_profile):
         self.ip_address = ip_address
         self.port_number = port_number
-        self.user_profile = Path(f'Users/jaswanth/chrome-profiles/{user_profile}')
+        self.user_profile = chrome_profile_path(user_profile)
         self.url = f"http://{self.ip_address}:{self.port_number}"
         self.chrome_binary_path = CHROME_BINARY_PATH
         self.process = None
@@ -99,7 +95,7 @@ class Chrome:
                     "--headless",
                     f"--remote-debugging-address={self.ip_address}",
                     f"--remote-debugging-port={self.port_number}",
-                    f"--user-data-dir={str(Path(CHROME_DEBUG_PROFILE, self.user_profile))}",
+                    f"--user-data-dir={self.user_profile}",
                 ],
                 stdout=DEVNULL,
                 stderr=DEVNULL,

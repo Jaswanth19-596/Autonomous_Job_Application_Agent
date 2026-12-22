@@ -28,6 +28,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 GMAIL_API_BASE_URL = os.environ["GMAIL_API_BASE_URL"]
+GMAIL_REQUEST_TIMEOUT_SECONDS = float(os.getenv("JOB_AGENT_GMAIL_REQUEST_TIMEOUT_SECONDS", "20"))
 DEFAULT_MAX_RESULTS = int(os.environ["DEFAULT_MAX_RESULTS"])
 MAX_SEARCH_RESULTS = int(os.environ["MAX_SEARCH_RESULTS"])
 DEFAULT_MAX_BODY_CHARACTERS = int(os.environ["DEFAULT_MAX_BODY_CHARACTERS"])
@@ -63,7 +64,7 @@ def _gmail_request(path: str, *, payload: dict | None = None, **query: object) -
         data=json.dumps(payload).encode() if payload is not None else None,
     )
     try:
-        with urlopen(request, timeout=20) as response:
+        with urlopen(request, timeout=GMAIL_REQUEST_TIMEOUT_SECONDS) as response:
             return json.load(response)
     except HTTPError as exc:
         detail = exc.read().decode("utf-8", errors="replace")

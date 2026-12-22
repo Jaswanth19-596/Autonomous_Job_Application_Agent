@@ -9,14 +9,13 @@ import logging
 from langchain_core.messages import ToolMessage
 from langgraph.runtime import Runtime
 
+from config import workflow_settings
 from utilities.contexts import AppContext
-from utilities.custom_tools import generate_application_answer
 from utilities.terminal_progress import log_node_stage, log_tool_calls
 from workflow_observability import append_run_event, await_with_progress, log_node_execution
 
 
 logger = logging.getLogger(__name__)
-tools_by_name = {generate_application_answer.name: generate_application_answer}
 
 
 @log_node_execution
@@ -65,10 +64,10 @@ async def run_tool_call(tool_call, available_tools)-> dict:
             result = await await_with_progress(
                 f"tool_call {tool_name}",
                 "Tool is executing",
-                asyncio.wait_for(tool.ainvoke(tool_call["args"]), timeout=30),
+                asyncio.wait_for(tool.ainvoke(tool_call["args"]), timeout=workflow_settings.tool_timeout_seconds),
             )
         except asyncio.TimeoutError:
-            result = {"success": False, "error": f"Tool {tool_name} timed out after 30 seconds"}
+            result = {"success": False, "error": f"Tool {tool_name} timed out after {workflow_settings.tool_timeout_seconds:g} seconds"}
             logger.exception("Tool %s timed out", tool_name)
         except Exception as exc:
             result = {"success": False, "error": f"{type(exc).__name__}: {exc}"}

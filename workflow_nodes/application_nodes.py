@@ -11,6 +11,7 @@ from langgraph.types import Overwrite, interrupt
 from langgraph.errors import GraphInterrupt
 from pydantic import ValidationError
 
+from config import workflow_settings
 from prompts import load_prompt
 from utilities.terminal_progress import log_node_stage
 from utilities.notifications import notify_human_input
@@ -718,7 +719,7 @@ async def human_in_the_loop(state, runtime: Runtime[AppContext]):
         user_input = interrupt({
             "prompt": f"{state['human_intervention_prompt']}",
             "reason": f"{state['human_intervention_reason']}",
-            "timeout_seconds": 300,
+            "timeout_seconds": workflow_settings.human_input_timeout_seconds,
         })
     except GraphInterrupt:
         # Resuming returns from interrupt instead, so it does not notify again.
