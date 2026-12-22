@@ -1,4 +1,6 @@
 
+from __future__ import annotations
+
 import json
 import os
 from typing import Any, Literal, Annotated
@@ -11,6 +13,7 @@ from langchain.tools import tool
 from pydantic import BaseModel, Field, HttpUrl, field_validator, model_validator, StringConstraints
 
 from db.repositories.job_contacts_repository import ContactInput, JobContactsRepository
+from service_layer.auth_service import AuthService
 from utilities.resume_pdf import read_resume_pdf
 
 import asyncio, aio_pika
@@ -77,6 +80,41 @@ class JobEventsArgs(JobIdArgs):
         description="Pagination cursor: return events older than this event ID",
     )
 
+
+def create_auth_tools(auth_service: AuthService):
+    @tool
+    async def login(
+        page_id: int,
+        submit_button: str,
+        username_field: str | None = None,
+        password_field: str | None = None,
+    ) -> str:
+        """Advance the sign-in form. Pass snapshot UIDs for the button and any credential fields on this page."""
+        return await auth_service.login(page_id, username_field, password_field, submit_button)
+
+    @tool
+    async def signup(
+        page_id: int,
+        submit_button: str,
+        username_field: str | None = None,
+        password_field: str | None = None,
+        confirm_password_field: str | None = None,
+        confirm_username_field: str | None = None,
+    ) -> str:
+        """Advance registration when no account exists. Use confirm_username_field for a retype-email field."""
+        return await auth_service.signup(
+            page_id, username_field, password_field, submit_button,
+            confirm_password_field=confirm_password_field, confirm_username_field=confirm_username_field,
+        )
+
+    return [login, signup]
+
+
+def get_perform_login_tools(mcp_client):
+    return [
+        *mcp_client.get_tools(["chrome", "gmail"]),
+        *create_auth_tools(AuthService(mcp_client.chrome_mcp)),
+    ]
 
 
 def create_add_to_job_queue_tool(job_queue_service: JobQueueService):

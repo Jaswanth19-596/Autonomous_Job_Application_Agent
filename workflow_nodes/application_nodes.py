@@ -22,6 +22,7 @@ from langchain_core.messages import SystemMessage, HumanMessage, convert_to_mess
 from custom_exceptions.exceptions import StructuredOutputError
 from langgraph.runtime import Runtime
 from utilities.contexts import AppContext
+from utilities.custom_tools import get_perform_login_tools
 from utilities.opencode import bind_model_and_tools, get_custom_structured_model
 from langchain_core.runnables import RunnableConfig
 
@@ -189,7 +190,7 @@ async def perform_login(state, runtime: Runtime[AppContext], config: RunnableCon
         raise ValueError("Messages are required for perform_login node")
 
 
-    tools = runtime.context.mcp_client.get_tools(['chrome', 'gmail'])
+    tools = get_perform_login_tools(runtime.context.mcp_client)
     model = runtime.context.model
 
     model_with_tools = bind_model_and_tools(model, tools, config["configurable"]["thread_id"])

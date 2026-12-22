@@ -9,20 +9,26 @@ from mcp_connection.mcp_client import MCPClient
 from utilities.opencode import opencode_session_headers
 from langchain_openai import ChatOpenAI
 from db.repositories.database_repository import DatabaseRepository
+from db.repositories.job_contacts_repository import JobContactsRepository
+from db.repositories.job_applications_repository import JobApplicationsRepository
+from service_layer.job_queue_service import JobQueueService
+from messaging.rabbitmq import RabbitMQPublisher
 from config import chat_settings, database_settings, filters, search_url, workflow_settings
 from service_layer.jobright_service import JobRightService
 from config import llm_model_settings, rabbit_mq_settings
 from mcp_connection.chrome_mcp import ChromeMCP
 from mcp_connection.sqlite_mcp import SqliteMCP
+from langchain_core.runnables import RunnableConfig
 load_dotenv()
 
 class ChatAgent:
 
-    def __init__(self, model, tools, system_prompt):
+    def __init__(self, model, tools, system_prompt, config: RunnableConfig):
         self.model = model.bind_tools(tools)
         self.tools = {t.name: t for t in tools}
         self.system = SystemMessage(content = system_prompt)
         self.history: list[BaseMessage] = [self.system]
+        self.config = config
 
 
     async def _run_tool(self, tool_call: dict) -> ToolMessage:
@@ -38,7 +44,7 @@ class ChatAgent:
             return make_tool_msg(f'Unknown tool {name}: error')
 
         try:
-            result = await asyncio.wait_for(tool.ainvoke(args), timeout=chat_settings.tool_timeout_seconds)
+            result = await asyncio.wait_for(tool.ainvoke(args, config = self.config), timeout=chat_settings.tool_timeout_seconds)
             text = result if isinstance(result, str) else json.dumps(result, default = str)
             return make_tool_msg(text)
 
@@ -103,8 +109,14 @@ async def main():
     mcp_tools = mcp_client.get_tools(['sqlite'])
     tools = [*mcp_tools, *database_tools, get_jobright_jobs, add_to_job_queue, get_resume]
 
+    config: RunnableConfig = {
+        "configurable": {
+            "user_id": chat_settings.user_id
+        }
+    }
+
     model = ChatOpenAI(**llm_model_settings.model_dump())
-    agent = ChatAgent(model, tools, SYSTEM_PROMPT)
+    agent = ChatAgent(model, tools, SYSTEM_PROMPT, config)
 
     while True:
         text = await asyncio.to_thread(input, "you> ")

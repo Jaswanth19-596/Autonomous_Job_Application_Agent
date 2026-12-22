@@ -11,6 +11,7 @@ from langgraph.runtime import Runtime
 
 from config import workflow_settings
 from utilities.contexts import AppContext
+from utilities.custom_tools import get_perform_login_tools
 from utilities.terminal_progress import log_node_stage, log_tool_calls
 from workflow_observability import append_run_event, await_with_progress, log_node_execution
 
@@ -42,11 +43,18 @@ async def tool_node(state, runtime: Runtime[AppContext]):
     log_tool_calls(origin_node, tool_calls)
 
     mcp_client = runtime.context.mcp_client
-    if origin_node == "extract_job_details":
-        available_tools = {tool.name: tool for tool in mcp_client.get_tools(["chrome"])}
+    if origin_node == "perform_login":
+        if len(tool_calls) > 1 and any(call["name"] in {"login", "signup"} for call in tool_calls):
+            return {message_key: [
+                ToolMessage(content="Call login or signup alone.", tool_call_id=call["id"], name=call["name"])
+                for call in tool_calls
+            ]}
+        tools = get_perform_login_tools(mcp_client)
+    elif origin_node == "extract_job_details":
+        tools = mcp_client.get_tools(["chrome"])
     else:
-        mcp_tools = mcp_client.get_tools(["chrome", "gmail"])
-        available_tools = {**tools_by_name, **{tool.name: tool for tool in mcp_tools}}
+        tools = mcp_client.get_tools(["chrome", "gmail"])
+    available_tools = {tool.name: tool for tool in tools}
     tool_results = await asyncio.gather(
         *(run_tool_call(tool_call, available_tools) for tool_call in tool_calls)
     )

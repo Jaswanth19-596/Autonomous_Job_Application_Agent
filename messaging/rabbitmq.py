@@ -60,6 +60,7 @@ class RabbitMQPublisher:
                 try:            
                     payload = json.loads(message.body.decode())
                     result = await handler(job_id = payload['job_id'], user_id=payload['user_id'], job_url = payload['job_url'])
+                    # result = True
                     if result:                         
                         await message.ack()
                     else:
