@@ -39,3 +39,5 @@ data/.drive-recovery/
 
 # LangSmith-derived metrics and pending imports
 data/application_metrics.db*
+
+checkpoints*

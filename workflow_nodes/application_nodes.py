@@ -18,7 +18,7 @@ from utilities.notifications import notify_human_input
 from workflow_observability import await_with_progress, trace_node
 from utilities.profile_memory import load_profile, question_context, recalled_answer, save_answer
 from utilities.jev import JevTokenLimitExceededException, use_jev
-from langchain_core.messages import SystemMessage, HumanMessage, convert_to_messages
+from langchain_core.messages import SystemMessage, HumanMessage, ToolMessage, convert_to_messages
 from custom_exceptions.exceptions import StructuredOutputError
 from langgraph.runtime import Runtime
 from utilities.contexts import AppContext
@@ -189,6 +189,21 @@ async def perform_login(state, runtime: Runtime[AppContext], config: RunnableCon
         })
         raise ValueError("Messages are required for perform_login node")
 
+    latest = messages[-1]
+    if (isinstance(latest, ToolMessage) and latest.name in {"login", "signup"}
+            and latest.content == "verification_required"):
+        await append_run_event(state, runtime, node_name, "Sign-in is waiting for a passcode.")
+        return {
+            "login_phase": "REQUIRES_HUMAN",
+            "is_authenticated": False,
+            "requires_human": True,
+            "human_intervention_reason": "OTHER",
+            "human_intervention_prompt": (
+                "Enter the passcode in the open sign-in tab and submit the form. "
+                "Reply when sign-in is complete. If sign-in fails, clear any remaining credential fields before replying."
+            ),
+            "human_intervention_origin": "perform_login",
+        }
 
     tools = get_perform_login_tools(runtime.context.mcp_client)
     model = runtime.context.model

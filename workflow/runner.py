@@ -42,7 +42,7 @@ setup_application_logging()
 
 
 async def start_workflow(job_id: int, user_id: int, job_url: str, model,
-mcp_client, repo, job_applications_repo, thread_id)-> bool:
+mcp_client, repo, job_applications_repo, thread_id, checkpointer)-> bool:
     """Run the graph from the command line.
 
     User data is loaded automatically by the initialize_user_data node,
@@ -54,7 +54,7 @@ mcp_client, repo, job_applications_repo, thread_id)-> bool:
 
     graph = build_graph()
 
-    workflow = graph.compile()
+    workflow = graph.compile(checkpointer=checkpointer)
 
     config = {
         "configurable": {

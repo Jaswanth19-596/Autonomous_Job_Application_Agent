@@ -18,7 +18,8 @@ from mcp_connection.mcp_client import MCPClient
 from mcp_connection.sqlite_mcp import SqliteMCP
 from messaging.rabbitmq import RabbitMQPublisher
 from workflow.runner import start_workflow
-
+from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
+import aiosqlite
 
 async def main():
     client = RabbitMQPublisher(
@@ -26,6 +27,11 @@ async def main():
         exchange_name=rabbit_mq_settings.exchange_name,
         queue_names=[rabbit_mq_settings.jobs_queue_name],
     )
+
+    conn = await aiosqlite.connect("checkpoints")
+    memory = AsyncSqliteSaver(conn)
+    await memory.setup()
+
 
     database_path = database_settings.database_path
     chrome_mcp_instance = ChromeMCP(**chrome_settings.model_dump())
@@ -44,7 +50,7 @@ async def main():
 
     model = ChatOpenAI(**llm_model_settings.model_dump())
 
-    handler = partial(start_workflow, model = model, mcp_client = mcp_manager_instance, repo = repo, job_applications_repo = job_applications_repo, thread_id = thread_id)
+    handler = partial(start_workflow, model = model, mcp_client = mcp_manager_instance, repo = repo, job_applications_repo = job_applications_repo, thread_id = thread_id, checkpointer = memory)
 
     try:
         await client.connect()
