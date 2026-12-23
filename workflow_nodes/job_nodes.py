@@ -9,6 +9,7 @@ import random
 import time
 from pathlib import Path
 
+from config import jev_questions
 from prompts import load_prompt
 from utilities.latex import safe_resume_filename_part
 from utilities.resume_pdf import RESUME_PDF_PATH, read_resume_pdf
@@ -22,7 +23,7 @@ from utilities.terminal_progress import log_node_stage
 from workflow_observability import await_with_progress, trace_node
 from utilities.jev import use_jev
 from langchain_core.messages import SystemMessage, HumanMessage
-from pydantic import ValidationError
+from pydantic import HttpUrl, ValidationError
 from custom_exceptions.exceptions import StructuredOutputError
 from langgraph.runtime import Runtime
 from langgraph.types import Overwrite
@@ -81,44 +82,14 @@ async def is_job_valid(state, runtime: Runtime[AppContext]):
 
     while(True):
         try:
-            jev_output = use_jev(   
-            json.dumps({
-                # Prompts are dicts, while model/tool replies are LangChain messages.
-                "conversation": [
-                    {"role": message.type, "content": message.content}
-                    for message in [*messages, response]
-                ],
-            }),
-            questions = {
-                "valid_job": {
-                    "type": "choice",
-                    "instructions": """Role: You evaluate job listing validation results into a structured decision.
-
-                    # Goal
-                    Review the browser inspection actions, page contents, and findings in the conversation history to evaluate the job's eligibility. Your strong default is to APPROVE the job. Only reject if the evidence is clear and undeniable. """,
-                    "criteria": {
-                        "ELIGIBLE": "The job is eligible for application.",
-                        "NOT_ELIGIBLE": "The job is not eligible for application."
-                    }
-                },
-                "invalid_job_reason": {
-                    "type": "choice",
-                    "instructions": """Role: You choose one reason from the following options that best explains why the job is not eligible.""",
-                    "criteria": {
-                        "US_CITIZENSHIP_REQUIRED": "U.S. citizenship is explicitly required (general U.S. work authorization is NOT a disqualifier).",
-                        "OPT_STEM_NOT_SUPPORTED": "The employer explicitly states that OPT/STEM OPT cannot be supported.",
-                        "ROLE_OUTSIDE_US": "The role is explicitly outside the United States with no U.S. location or U.S.-remote option.",
-                        "NEEDS_SECURITY_CLERANCE": "The job explicitly requires a security clearance (e.g., 'Public Trust', 'Secret', 'TS/SCI') that you do not possess.",
-                        "DOESNT_MEET_REQUIREMENTS": "The job requirements are not met with respect to your profile",
-                        "BLOCKED_BY_LOGIN": "The job is blocked by a login page and you are not able to access the job details",
-                        "JOB_CLOSED_OR_EXPIRED": "The job is closed or expired",
-                        "NOT_A_JOB_POSTING": "The page is not a job posting",
-                        "ALREADY_APPLIED": "The job is already applied",
-                        "PAGE_IN_FOREIGN_LANGUAGE": "The job posting is in a foreign language",
-                        "OTHER": "Other reason"
-                    }
-                }
-            }
+            jev_output = use_jev(
+                json.dumps({
+                    "conversation": [
+                        {"role": message.type, "content": message.content}
+                        for message in [*messages, response]
+                    ],
+                }),
+                questions=jev_questions["job_validation"],
             )
             break
         except JevTokenLimitExceededException as e:
@@ -260,9 +231,15 @@ async def customize_resume(state, runtime: Runtime[AppContext]):
         pdf_path = await _tailor_resume(state, runtime, job_details, resume_text, projects, experiences)
         resume_text = read_resume_pdf(pdf_path)
 
+    details = job_details.model_dump() if hasattr(job_details, "model_dump") else (job_details or {})
+    listing_url = state["job_url"]
+    application_url = details.get("apply_url") or listing_url
+    try:
+        HttpUrl(application_url)
+    except ValidationError:
+        application_url = listing_url
+
     return {
-        "customized_resume_path": str(pdf_path),
-        "customized_resume": resume_text,
         "submit_job_application_messages": [
             SystemMessage(content = load_prompt("apply_for_job/system.txt")),
             HumanMessage(content= load_prompt(
@@ -276,16 +253,13 @@ async def customize_resume(state, runtime: Runtime[AppContext]):
             ))
         ],
         "resolve_application_url_messages": [
-            SystemMessage(content = load_prompt("resolve_application_url/system.txt")),
-            HumanMessage(content = load_prompt(
-                    "resolve_application_url/user.txt",
-                    job_url=state['job_url'],
-                ),
-            ),
+            SystemMessage(content=load_prompt("resolve_application_url/system.txt")),
+            HumanMessage(content=load_prompt(
+                "resolve_application_url/user.txt",
+                job_url=application_url,
+                listing_url=listing_url,
+            )),
         ],
-        "perform_login_messages": [
-            SystemMessage(content = load_prompt("perform_login/system.txt")),
-        ]
     }
 
 

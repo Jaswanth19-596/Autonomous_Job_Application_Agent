@@ -11,7 +11,7 @@ from langgraph.types import Overwrite, interrupt
 from langgraph.errors import GraphInterrupt
 from pydantic import ValidationError
 
-from config import workflow_settings
+from config import jev_questions, workflow_settings
 from prompts import load_prompt
 from utilities.terminal_progress import log_node_stage
 from utilities.notifications import notify_human_input
@@ -47,8 +47,6 @@ async def resolve_application_url(state, runtime: Runtime[AppContext], config : 
     logger.debug("RESOLVE_APPLICATION_URL.models.loaded", extra = {"job_url": state.get("job_url")})
 
     messages = state.get("resolve_application_url_messages")
-
-    is_authenticated = state.get("is_authenticated", False)
 
     if messages is None :
         logger.error(f"RESOLVE_APPLICATION_URL.messages.missing", extra = {"job_url": state.get("job_url")})
@@ -133,7 +131,7 @@ async def resolve_application_url(state, runtime: Runtime[AppContext], config : 
             "resolution_phase": "REQUIRES_LOGIN",
             "actual_job_url": result.login_page_url,
             "login_return_node": "resolve_application_url",
-            "perform_login_messages": [HumanMessage(content=f"The message from the previous node is: {result.login_message}\n")]
+            "perform_login_messages": Overwrite([HumanMessage(content=result.login_message)]),
         }
 
     if result.action == "UNKNOWN_ISSUE":
@@ -148,20 +146,13 @@ async def resolve_application_url(state, runtime: Runtime[AppContext], config : 
             "human_intervention_origin": "resolve_application_url",
         }
 
-    # When the action is success
     logger.info("RESOLVE_APPLICATION_URL.success", extra={"actual_job_url": result.actual_job_url})
     return {
         "resolution_phase": "SUCCESS",
         "actual_job_url": result.actual_job_url,
         "submit_job_application_messages": [
-            HumanMessage(content=f"The Actual Job URL is : {result.actual_job_url}\n")
+            HumanMessage(content=f"Continue from this application form: {result.actual_job_url}"),
         ],
-        "perform_login_messages": [
-            {
-                "role": "user",
-                "content": load_prompt("perform_login/user.txt", job_url=result.actual_job_url or state['job_url'], user_profile = state['user_profile'])
-            }
-        ]
     }
 
 
@@ -204,6 +195,16 @@ async def perform_login(state, runtime: Runtime[AppContext], config: RunnableCon
             ),
             "human_intervention_origin": "perform_login",
         }
+
+    messages = [
+        SystemMessage(content=load_prompt("perform_login/system.txt")),
+        HumanMessage(content=load_prompt(
+            "perform_login/user.txt",
+            job_url=state["actual_job_url"],
+            user_profile=state.get("user_profile") or {},
+        )),
+        *[message for message in messages if message.type != "system"],
+    ]
 
     tools = get_perform_login_tools(runtime.context.mcp_client)
     model = runtime.context.model
@@ -284,27 +285,16 @@ async def perform_login(state, runtime: Runtime[AppContext], config: RunnableCon
             "login_message": structured_response.message,
             "requires_human": structured_response.requires_human,
         })
+        caller = state["login_return_node"]
         return {
             "login_phase": "SUCCESS",
             "actual_job_url": structured_response.logged_in_url,
             "is_authenticated": True,
             "requires_human": False,
-            "resolve_application_url_messages": ([
-                {
-                "role": "user",
-                "content": structured_response.message,
-                }
-            ] if state['login_return_node'] == 'resolve_application_url' else []),
-            "submit_job_application_messages": ([
-                HumanMessage(content=structured_response.message)
-            ] if state['login_return_node'] == 'submit_job_application' else [])
-
-            ,
-            "perform_login_messages": [{
-                "role": "user",
-                "content": f"Login successfull {structured_response.logged_in_url}. Also I have updated the caller with the logged in url. "
-                }
-            ]
+            f"{caller}_messages": [HumanMessage(content=(
+                f"Sign-in succeeded. Continue from this URL: {structured_response.logged_in_url}\n"
+                f"{structured_response.message}"
+            ))],
         }
     else:
         logger.info("PERFORM_LOGIN.requires_human", extra={
@@ -446,7 +436,6 @@ async def submit_job_application(state, runtime: Runtime[AppContext], config: Ru
         return {
             "job_application_phase": "APPLIED",
             "is_applied": True,
-            "url_applied_on": application_result.url_applied_on,
             "requires_human": False,
             "human_intervention_reason": None,
             "human_intervention_prompt": "",
@@ -474,8 +463,7 @@ async def submit_job_application(state, runtime: Runtime[AppContext], config: Ru
             "job_application_phase": "REQUIRES_LOGIN",
             "actual_job_url": application_result.login_page_url,
             "login_return_node": "submit_job_application",
-            "perform_login_messages" : [HumanMessage(application_result.login_message)]
-
+            "perform_login_messages": Overwrite([HumanMessage(content=application_result.login_message)]),
         }
 
     if application_result.action == "REQUIRES_HUMAN":
@@ -598,9 +586,6 @@ async def verify_job_status(state, runtime: Runtime[AppContext], config: Runnabl
     })
 
     verification_decision = structured_response.decision
-    job_details = state.get("job_details") or {}
-    if hasattr(job_details, "model_dump"):
-        job_details = job_details.model_dump()
     is_applied = verification_decision.action == "Applied"
     await append_run_event(state, runtime, node_name,
         f"Application verified as applied. Evidence: {verification_decision.evidence_source}"
@@ -624,12 +609,6 @@ async def verify_job_status(state, runtime: Runtime[AppContext], config: Runnabl
             else None
         ),
         "verify_job_status_messages": [response],
-        "messages": [{
-            'role': 'user',
-            "content": f"""The job {job_details.get('title') or ''}{state.get("job_url")} has been {verification_decision.action}.
-            And the status message is {verification_decision.evidence_source if is_applied else verification_decision.reason_for_not_applied}
-            """
-        }]
     }
 
 
@@ -662,7 +641,6 @@ async def update_job_status(state, runtime: Runtime[AppContext]):
         await append_run_event(state, runtime, "update_job_status", f"Saved outcome: not eligible. Reason: {reason}")
 
         return {
-            "completed_jobs": [state["job_url"]],
             "application_status": "Not Applied",
             **finish_application_tracking(state, "Not Applied"),
         }
@@ -699,12 +677,6 @@ async def update_job_status(state, runtime: Runtime[AppContext]):
     })
     return {
         "timed_out_questions": [],
-        "application_status": application_status,
-        "submit_job_application_messages": Overwrite([]),
-        "is_job_valid_messages": Overwrite([]),
-        "resolve_application_url_messages": Overwrite([]),
-        "perform_login_messages": Overwrite([]),
-        "verify_job_status_messages": Overwrite([]),
         "is_applied": False,
         "application_status": "Not Applied",
         "requires_human": False,
@@ -762,31 +734,7 @@ async def human_in_the_loop(state, runtime: Runtime[AppContext]):
                     "is_applied": state.get("is_applied", False),
                     "application_status": state.get("application_status"),
                 }),
-                questions={
-                    "next_step": {
-                        "type": "choice",
-                        "instructions": (
-                            "Choose the workflow outcome from the human's latest response. "
-                            "Use the intervention prompt and origin only as context. Classify "
-                            "the response by meaning, not by matching predefined words."
-                        ),
-                        "criteria": {
-                            "RETRY_CURRENT_STEP": (
-                                "The human supplied the requested answer, completed the manual "
-                                "action, wants the interrupted step retried, or did not clearly "
-                                "ask to stop processing this job."
-                            ),
-                            "MARK_NOT_APPLIED": (
-                                "The human clearly wants to skip, cancel, abandon, or move past "
-                                "this job, and does not say the application was submitted."
-                            ),
-                            "MARK_APPLIED": (
-                                "The human clearly confirms that this job application was "
-                                "successfully submitted or should be recorded as applied."
-                            ),
-                        },
-                    },
-                },
+                questions=jev_questions["human_intervention"],
             ),
         )
         next_step = jev_response["next_step"]["choice"]
@@ -830,7 +778,6 @@ async def human_in_the_loop(state, runtime: Runtime[AppContext]):
             )
         return {
             "user_profile": profile,
-            "application_recovery_attempts": 0,
             "submit_job_application_messages": [HumanMessage(content=user_input)],
             "requires_human": False,
             "human_intervention_reason": "",

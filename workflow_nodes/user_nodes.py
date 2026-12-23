@@ -67,11 +67,8 @@ async def initialize_user_data(state, runtime: Runtime[AppContext]):
             f"Resume LaTeX template not found: {reference_resume_path}"
         )
 
-    reference_cover_letter_path = project_root / "user/master_cover_letter.tex"
-
     logger.debug(f"The resume file path: {RESUME_PDF_PATH}")
     logger.debug(f"The reference resume path: {reference_resume_path}")
-    logger.debug(f"The reference cover letter path: {reference_cover_letter_path}")
 
     logger.info("INITIALIZE_USER_DATA.completed")
 
@@ -80,7 +77,6 @@ async def initialize_user_data(state, runtime: Runtime[AppContext]):
         "projects": projects,
         "experiences": experiences,
         "reference_resume_path": str(reference_resume_path),
-        "reference_cover_letter_path": str(reference_cover_letter_path) if reference_cover_letter_path.is_file() else "",
         "actual_job_url": "",
         "is_job_valid_messages": [
             SystemMessage(content=load_prompt("job_verifier/system.txt")),

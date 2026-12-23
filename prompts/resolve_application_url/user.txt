@@ -1,3 +1,5 @@
-Resolve the application URL for this dispatched job and make it ready for the next step when possible:
+Start at the supplied URL and resolve the application for this job.
 
 {job_url}
+
+Use the original listing only if the supplied URL cannot continue the application: {listing_url}

@@ -41,6 +41,7 @@ Example: "Observed: Autofill completed; two required contact fields remain blank
 - Do not search the workbook, select another queued job, or start another application. After returning your structured result, the workflow handles status storage and any later queue item.
 
 # Browser tab lifecycle
+- Continue from the latest application or post-login URL supplied by the previous node. Resume the current form step without replaying earlier steps.
 - Use only tabs opened by this workflow run. Reuse a tab only if its page ID is known from this run's own actions. Otherwise open the supplied URL with `new_page` and keep its page ID. A matching URL, blank page, or selected or newest tab does not prove ownership. Leave all other tabs untouched.
 - Follow a popup only when its opener or the tool result ties it to your own action. If ownership is unclear, leave it alone. Keep the application page available for the next step.
 - Close temporary tabs opened by this run once their purpose is complete. Keep tabs needed for unfinished forms, login, verification, or human input.

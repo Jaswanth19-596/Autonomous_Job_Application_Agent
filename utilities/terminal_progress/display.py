@@ -51,16 +51,7 @@ def _format_state_summary(state: Any) -> str:
     if not isinstance(state, Mapping):
         return ""
     parts: list[str] = []
-    if state.get("user_node_decision"):
-        parts.append(f"decision={state['user_node_decision']}")
-    if state.get("current_job"):
-        job = state["current_job"]
-        if isinstance(job, dict):
-            job_title = job.get("job_title") or job.get("title") or job.get("job_url") or "active_job"
-        else:
-            job_title = str(job)
-        parts.append(f"job='{_shorten_values(job_title)}'")
-    elif state.get("job_url"):
+    if state.get("job_url"):
         parts.append(f"url='{_shorten_values(state['job_url'])}'")
     if state.get("validation_phase") and state.get("validation_phase") != "ELIGIBLE":
         parts.append(f"val_phase={state['validation_phase']}")

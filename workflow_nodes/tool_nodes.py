@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 @log_node_execution
 async def tool_node(state, runtime: Runtime[AppContext]):
     await append_run_event(state, runtime, "tool_node", "Executing tools for the current application stage.")
-    origin_node = state.get("tool_call_origin", "unknown_node")
+    origin_node = state["tool_call_origin"]
     node_name = f"{origin_node} → tool_node"
     log_node_stage(node_name, "Started — executing tools")
 
@@ -34,7 +34,7 @@ async def tool_node(state, runtime: Runtime[AppContext]):
         "perform_login": "perform_login_messages",
         "verify_job_status": "verify_job_status_messages",
     }
-    message_key = message_keys.get(origin_node, "messages")
+    message_key = message_keys[origin_node]
     messages = state[message_key]
 
     last_message = messages[-1]

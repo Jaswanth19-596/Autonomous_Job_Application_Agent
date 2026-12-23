@@ -12,6 +12,9 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 with (PROJECT_ROOT / "config.yaml").open(encoding="utf-8") as f:
     config = yaml.safe_load(f)
 
+with (PROJECT_ROOT / "jev_questions.yaml").open(encoding="utf-8") as f:
+    jev_questions = yaml.safe_load(f)
+
 filters = config["jobright"]["filters"]
 search_url = config["jobright"]["search_url"]
 
