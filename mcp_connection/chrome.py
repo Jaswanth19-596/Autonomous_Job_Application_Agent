@@ -92,13 +92,12 @@ class Chrome:
             self.process = Popen(
                 [
                     str(self.chrome_binary_path),
-                    # "--headless",
+                    "--headless",
                     f"--remote-debugging-address={self.ip_address}",
                     f"--remote-debugging-port={self.port_number}",
                     f"--user-data-dir={self.user_profile}",
                 ],
                 stdout=DEVNULL,
-                stderr=DEVNULL,
                 start_new_session=True,
             )
 

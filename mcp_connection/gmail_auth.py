@@ -1,14 +1,14 @@
-"""Load and refresh Gmail OAuth credentials and configure the local server."""
+"""Authorize Gmail MCP once and load its OAuth credentials in workers."""
 
+import argparse
 import os
-import sys
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 
-from google.auth.exceptions import RefreshError
-from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
 
-from mcp_connection.config import GMAIL_TOKEN_PATH, PROJECT_ROOT
+from mcp_connection.config import GMAIL_TOKEN_PATH
 
 
 SCOPES = [
@@ -16,64 +16,56 @@ SCOPES = [
     "https://www.googleapis.com/auth/gmail.compose",
 ]
 
-client_config = {
-    "installed": {
-        "client_id": os.getenv("GOOGLE_CLIENT_ID"),
-        "client_secret": os.getenv("GOOGLE_CLIENT_SECRET"),
 
-        "auth_uri": "https://accounts.google.com/o/oauth2/auth",
-        "token_uri": "https://oauth2.googleapis.com/token",
-
-        "redirect_uris": [
-            "http://localhost"
-        ],
-    }
-}
+def load_gmail_credentials() -> Credentials:
+    try:
+        return Credentials.from_authorized_user_file(str(GMAIL_TOKEN_PATH), SCOPES)
+    except (OSError, ValueError) as exc:
+        raise RuntimeError(
+            f"Could not load Gmail credentials at {GMAIL_TOKEN_PATH}. "
+            "Run python -m mcp_connection.gmail_auth on your local machine."
+        ) from exc
 
 
-def _save_gmail_credentials(credentials: Credentials) -> None:
-    """Persist credentials with owner-only file permissions."""
-    GMAIL_TOKEN_PATH.parent.mkdir(parents=True, exist_ok=True)
-    GMAIL_TOKEN_PATH.write_text(credentials.to_json(), encoding="utf-8")
-    GMAIL_TOKEN_PATH.chmod(0o600)
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Authorize Google Gmail MCP with offline access.")
+    parser.add_argument("--web", action="store_true", help="Use a Web application OAuth client.")
+    parser.add_argument("--port", type=int, help="Loopback port (default: 8085 for web, automatic for desktop).")
+    args = parser.parse_args()
+    client_id = os.getenv("GOOGLE_CLIENT_ID")
+    client_secret = os.getenv("GOOGLE_CLIENT_SECRET")
+    if not client_id or not client_secret:
+        parser.error("Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET for your AI-agent OAuth client.")
 
-def get_gmail_credentials() -> Credentials:
-    """Load, refresh, or (only when necessary) authorize Gmail credentials."""
-    credentials = None
-    if GMAIL_TOKEN_PATH.is_file():
-        try:
-            credentials = Credentials.from_authorized_user_file(
-                str(GMAIL_TOKEN_PATH), SCOPES
-            )
-        except (OSError, ValueError):
-            # A truncated or manually edited cache cannot be trusted. Re-authorize
-            # and replace it instead of failing all Gmail-backed workflows.
-            credentials = None
-
-    if credentials and credentials.valid:
-        return credentials
-
-    if (
-        credentials
-        and credentials.expired
-        and credentials.refresh_token
-    ):
-        try:
-            credentials.refresh(Request())
-            _save_gmail_credentials(credentials)
-            return credentials
-        except RefreshError:
-            # The user revoked access or Google invalidated the refresh token.
-            # Fall through to an interactive authorization.
-            pass
-
-    flow = InstalledAppFlow.from_client_config(client_config, SCOPES)
-    credentials = flow.run_local_server(
-        port=0,
-        access_type="offline",
-        prompt="consent",
+    client_type = "web" if args.web else "installed"
+    port = args.port if args.port is not None else (8085 if args.web else 0)
+    flow = InstalledAppFlow.from_client_config(
+        {
+            client_type: {
+                "client_id": client_id,
+                "client_secret": client_secret,
+                "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+                "token_uri": "https://oauth2.googleapis.com/token",
+            }
+        },
+        SCOPES,
+        autogenerate_code_verifier=True,
     )
-    _save_gmail_credentials(credentials)
-    return credentials
+    credentials = flow.run_local_server(port=port, access_type="offline", prompt="consent")
+    if not credentials.refresh_token:
+        parser.error("Google did not return a refresh token. Check the OAuth client and grant offline access.")
+
+    GMAIL_TOKEN_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(mode="w", encoding="utf-8", dir=GMAIL_TOKEN_PATH.parent, delete=False) as file:
+        temporary_path = Path(file.name)
+        try:
+            file.write(credentials.to_json())
+            file.close()
+            temporary_path.replace(GMAIL_TOKEN_PATH)
+        finally:
+            temporary_path.unlink(missing_ok=True)
+    print(f"Gmail OAuth credentials saved to {GMAIL_TOKEN_PATH}")
 
 
+if __name__ == "__main__":
+    main()

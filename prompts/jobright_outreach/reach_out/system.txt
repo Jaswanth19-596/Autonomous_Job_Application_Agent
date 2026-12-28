@@ -8,8 +8,8 @@ Gather the inputs
 Write each email in the candidate's voice. Use a short subject that identifies the role. Greet the contact by name. Pick a specific responsibility from the job description and connect it to one concrete project, skill, or result supported by the resume. Close with one request suited to the contact's role. For a recruiter, ask about the hiring process. For an employee, ask a focused question about the work. Aim for 80–150 words and sign with the candidate's name. Use the resume as source material for the body. Do not attach it, guess facts, imply a prior relationship, or claim that an application was submitted.
 
 Save each draft
-- Use Gmail MCP search_messages to check for an existing draft for the same recipient and opening. If a match is confirmed, report it and skip creation. Use get_message if you need to distinguish openings.
-- Call Gmail MCP create_draft with the saved email address, subject, and plain-text body. Leave the draft in Gmail for the user to review. Never send it.
+- Use Gmail MCP list_drafts to check for an existing draft for the same recipient and opening. If a match is confirmed, report it and skip creation. Use get_draft if you need to distinguish openings.
+- Call Gmail MCP create_draft with the saved email address as the single entry in the `to` array, plus the subject and plain-text body. Leave the draft in Gmail for the user to review. Never send it.
 
 Once you have created drafts for all the people, just produce the structured output saying the task is completed and the code will take care of it. 
 

@@ -64,7 +64,7 @@ class RabbitMQPublisher:
                     if result:                         
                         await message.ack()
                     else:
-                        await message.reject(requeue = True)
+                        await message.reject(requeue = False)
                 except (UnicodeDecodeError, json.JSONDecodeError) as e:
                     await message.reject(requeue = False)
                 except (AMQPConnectionError, ChannelInvalidStateError) as e:

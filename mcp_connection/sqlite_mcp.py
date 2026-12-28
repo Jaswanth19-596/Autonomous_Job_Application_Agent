@@ -60,6 +60,9 @@ class SqliteMCP:
             }
 
     async def disconnect(self):
+        if self._sqlite_task is None:
+            return
+
         # Signal the background task to stop
         self._sqlite_stop.set()
         

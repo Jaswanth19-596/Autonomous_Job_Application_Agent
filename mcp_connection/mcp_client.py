@@ -1,11 +1,6 @@
-"""Start, own, and stop the agent's persistent Chrome and Gmail MCP sessions.
+"""Start and stop the agent's MCP connections.
 
-Each session is opened and closed by the same background task. Workflow nodes
-request tools or signal shutdown; they never take ownership of a session's
-async context manager. This keeps MCP's AnyIO cancel scopes in their owner task.
-
-Configuration lives in config.py; browser processes, OAuth, and MCP transport
-live in chrome.py, gmail_auth.py, and stdio.py respectively.
+Chrome's session lives in its owner task. Gmail uses stateless HTTP requests.
 """
 
 import asyncio
@@ -21,11 +16,12 @@ class MCPClient:
         self.sqlite_mcp = sqlite_mcp
 
     async def connect(self):
+        if self.gmail_mcp:
+            await self.gmail_mcp.connect()
         try:
             await asyncio.gather(
                 *[
                     self.chrome_mcp.connect() if self.chrome_mcp else asyncio.sleep(0),
-                    self.gmail_mcp.connect() if self.gmail_mcp else asyncio.sleep(0),
                     self.sqlite_mcp.connect() if self.sqlite_mcp else asyncio.sleep(0),
                 ]
             )

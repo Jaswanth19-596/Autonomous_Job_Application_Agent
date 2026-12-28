@@ -1,0 +1,11 @@
+.git
+.venv
+.env
+.env.*
+**/__pycache__
+data/
+logs/
+resumes/
+*.db*
+checkpoints*
+ui/node_modules/

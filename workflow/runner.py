@@ -1,3 +1,4 @@
+import asyncio
 from websockets.client import backoff
 from collections import deque
 import os
@@ -8,8 +9,11 @@ import traceback
 from langgraph.graph import StateGraph, START, END
 
 from typing import Any
+from config import chat_settings
 from prompts import load_prompt
+from utilities.notifications import notify_human_input
 from utilities.terminal_progress import timed_human_input
+from utilities.telegram_input import TelegramHumanInput
 
 
 
@@ -41,8 +45,11 @@ setup_application_logging()
 
 
 
-async def start_workflow(job_id: int, user_id: int, job_url: str, model,
-mcp_client, repo, job_applications_repo, thread_id, checkpointer)-> bool:
+async def start_workflow(
+    job_id: int, user_id: int, job_url: str, model, mcp_client, repo,
+    job_applications_repo, thread_id, checkpointer,
+    *, telegram: TelegramHumanInput | None = None,
+) -> bool:
     """Run the graph from the command line.
 
     User data is loaded automatically by the initialize_user_data node,
@@ -68,12 +75,16 @@ mcp_client, repo, job_applications_repo, thread_id, checkpointer)-> bool:
 
             while result.get("__interrupt__"):
                 interrupt_data = result["__interrupt__"][0].value
-                if interrupt_data.get("timeout_seconds"):
-                    user_input = await timed_human_input(
-                        interrupt_data["prompt"], interrupt_data["timeout_seconds"],
-                    )
+                prompt = interrupt_data["prompt"]
+                timeout_seconds = interrupt_data.get("timeout_seconds")
+                if telegram is not None and user_id == chat_settings.user_id:
+                    user_input = await telegram.request_reply(prompt, job_id, timeout_seconds)
                 else:
-                    user_input = input(interrupt_data["prompt"])
+                    await asyncio.to_thread(notify_human_input, prompt)
+                    if timeout_seconds:
+                        user_input = await timed_human_input(prompt, timeout_seconds)
+                    else:
+                        user_input = await asyncio.to_thread(input, prompt)
                 result = await workflow.ainvoke(Command(resume=user_input), config, context = context)
 
         return True
@@ -81,7 +92,10 @@ mcp_client, repo, job_applications_repo, thread_id, checkpointer)-> bool:
     except Exception as e:
         print(f"Exception while running the workflow : {str(e)}")
         traceback.print_exc()
+        raise
+    finally:
         return False
+    
         
 
 

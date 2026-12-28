@@ -1,0 +1,52 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+  chrome:
+    image: jlesage/chromium:v26.12.2
+    environment:
+      CHROMIUM_REMOTE_DEBUGGING: '1'
+    ports:
+      - '127.0.0.1:5800:5800'
+    volumes:
+      - resume_data:/app/user
+
+  chat_agent:
+    image: job-application-agent:local
+    command: ['python', 'chat_agent.py']
+    stdin_open: true
+    tty: true
+    env_file: .env
+    volumes:
+      - database_data:/app/data
+      - resume_data:/app/user
+    depends_on:
+      - rabbitmq
+
+  apply_workflow:
+    image: job-application-agent:local
+    command: ['python', 'apply_workflow.py']
+    env_file: .env
+    environment:
+      JOB_AGENT_CHROME_BINARY: /usr/bin/chromium
+      JOB_AGENT_GMAIL_TOKEN_PATH: /run/secrets/gmail_token.json
+    volumes:
+      - database_data:/app/data
+      - type: bind
+        source: ${JOB_AGENT_GMAIL_TOKEN_PATH:-./user/gmail_token.json}
+        target: /run/secrets/gmail_token.json
+        read_only: true
+        bind:
+          create_host_path: false
+      - resume_data:/app/user/
+    depends_on:
+      - rabbitmq
+      - chrome
+    shm_size: '1gb'
+
+volumes:
+  database_data:
+  rabbitmq_data:
+  resume_data:

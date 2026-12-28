@@ -20,7 +20,7 @@ CHROME_DEBUG_PROFILE = Path(
 ).expanduser().resolve()
 GMAIL_TOKEN_PATH = Path(
     os.getenv("JOB_AGENT_GMAIL_TOKEN_PATH", str(PROJECT_ROOT / "user" / "gmail_token.json"))
-)
+).expanduser()
 
 
 def chrome_profile_path(profile: str) -> Path:
@@ -32,19 +32,4 @@ def chrome_profile_path(profile: str) -> Path:
         return legacy_path
     return path
 
-
-def chrome_server_config(browser_url: str) -> dict:
-    return {
-        "transport": "stdio",
-        "command": "npx",
-        "args": [
-            "-y",
-            "chrome-devtools-mcp@latest",
-            f"--browserUrl={browser_url}",
-            "--screenshot-format=jpeg",
-            "--screenshot-quality=50",
-            "--screenshot-max-width=1280",
-            "--no-usage-statistics",
-            "--categoryExtensions=true",
-        ],
-    }
+    

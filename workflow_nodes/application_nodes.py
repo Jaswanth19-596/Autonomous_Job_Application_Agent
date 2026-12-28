@@ -8,13 +8,11 @@ import logging
 from pathlib import Path
 
 from langgraph.types import Overwrite, interrupt
-from langgraph.errors import GraphInterrupt
 from pydantic import ValidationError
 
 from config import jev_questions, workflow_settings
 from prompts import load_prompt
 from utilities.terminal_progress import log_node_stage
-from utilities.notifications import notify_human_input
 from workflow_observability import await_with_progress, trace_node
 from utilities.profile_memory import load_profile, question_context, recalled_answer, save_answer
 from utilities.jev import JevTokenLimitExceededException, use_jev
@@ -424,6 +422,7 @@ async def submit_job_application(state, runtime: Runtime[AppContext], config: Ru
         "REQUIRES_HUMAN": "Application needs your help: " + str(getattr(application_result, "human_intervention_prompt", "")),
         "SKIP_JOB": "Application skipped: " + str(getattr(application_result, "reason", "")),
     }.get(application_result.action, "Application not submitted: " + str(getattr(application_result, "reason", "")))
+
     await append_run_event(state, runtime, node_name, outcome)
 
     if application_result.action == "APPLICATION_APPLIED":
@@ -703,16 +702,11 @@ async def human_in_the_loop(state, runtime: Runtime[AppContext]):
     node_name = "human_in_the_loop"
     log_node_stage(node_name, "Started — human intervention")
 
-    try:
-        user_input = interrupt({
-            "prompt": f"{state['human_intervention_prompt']}",
-            "reason": f"{state['human_intervention_reason']}",
-            "timeout_seconds": workflow_settings.human_input_timeout_seconds,
-        })
-    except GraphInterrupt:
-        # Resuming returns from interrupt instead, so it does not notify again.
-        await asyncio.to_thread(notify_human_input, str(state['human_intervention_prompt']))
-        raise
+    user_input = interrupt({
+        "prompt": f"{state['human_intervention_prompt']}",
+        "reason": f"{state['human_intervention_reason']}",
+        "timeout_seconds": workflow_settings.human_input_timeout_seconds,
+    })
 
     if isinstance(user_input, dict) and user_input.get("human_input_timed_out") is True:
         await append_run_event(state, runtime, node_name, "Human input timed out; continuing through the recovery flow.")

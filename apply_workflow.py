@@ -17,11 +17,18 @@ from mcp_connection.gmail_mcp import GmailMCP
 from mcp_connection.mcp_client import MCPClient
 from mcp_connection.sqlite_mcp import SqliteMCP
 from messaging.rabbitmq import RabbitMQPublisher
+from utilities.telegram_input import TelegramHumanInput
 from workflow.runner import start_workflow
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 import aiosqlite
+import socket
+
 
 async def main():
+    telegram = TelegramHumanInput.from_env()
+    if telegram is not None:
+        await telegram.check_chat()
+
     client = RabbitMQPublisher(
         connection_url=rabbit_mq_settings.connection_url,
         exchange_name=rabbit_mq_settings.exchange_name,
@@ -34,15 +41,15 @@ async def main():
 
 
     database_path = database_settings.database_path
-    chrome_mcp_instance = ChromeMCP(**chrome_settings.model_dump())
+    chrome_config = chrome_settings.model_dump()
+    chrome_config["ip_address"] = await asyncio.to_thread(
+    socket.gethostbyname, chrome_settings.ip_address
+)
+    chrome_mcp_instance = ChromeMCP(**chrome_config)
     gmail_mcp_instance = GmailMCP()
     sqlite_mcp_instance = SqliteMCP(database_path)
 
     mcp_manager_instance = MCPClient(chrome_mcp_instance, gmail_mcp_instance, sqlite_mcp_instance)
-    await mcp_manager_instance.connect()
-    
-    print("Successfully Connected to MCP")
-
     repo = DatabaseRepository(database_path)
     job_applications_repo = JobApplicationsRepository(database_path)
 
@@ -50,9 +57,15 @@ async def main():
 
     model = ChatOpenAI(**llm_model_settings.model_dump())
 
-    handler = partial(start_workflow, model = model, mcp_client = mcp_manager_instance, repo = repo, job_applications_repo = job_applications_repo, thread_id = thread_id, checkpointer = memory)
+    handler = partial(
+        start_workflow, model=model, mcp_client=mcp_manager_instance, repo=repo,
+        job_applications_repo=job_applications_repo, thread_id=thread_id,
+        checkpointer=memory, telegram=telegram,
+    )
 
     try:
+        await mcp_manager_instance.connect()
+        print("Successfully Connected to all the MCP servers")
         await client.connect()
         print("Application Agent Worker connected to the queue : Ready to consume")
 

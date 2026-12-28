@@ -37,21 +37,50 @@ Application logging and terminal progress remain independent. `JOB_AGENT_LOG_LEV
 controls file logging; `JOB_AGENT_VERBOSE_TOOL_LOGS` controls terminal tool panels.
 Run regression checks with `uv run python -m pytest -q`.
 
-### Timed human intervention
+### Telegram replies for application prompts
 
-When running `app.py`, application intervention prompts display a 1:00 countdown.
-Replies submitted before the deadline are used normally. After 60 seconds without
-an answer, questions return to the agent for a best reasonable inference from the
-available profile and job context. These inferences are not saved as confirmed
-user answers. Unresolved blockers (including CAPTCHA and login/security issues)
-are recorded through the normal status update, and processing moves to the next
-job. A repeated timed-out question also moves on instead of retrying indefinitely.
-Initial conversation prompts remain untimed.
+1. Create a dedicated bot with [@BotFather](https://t.me/BotFather). Open a private
+   chat with your new bot and send `/start`.
+2. Add `TELEGRAM_BOT_TOKEN` to `.env`. From the project directory, run this command
+   before starting the worker to find your private chat ID.
 
-Other LangGraph clients must implement the countdown and automatic resume:
-intervention payloads include `timeout_seconds: 60`; resume with
-`{"human_input_timed_out": true}` on expiry. LangGraph Studio does not run the
-command-line input handler.
+   ```sh
+   uv run --env-file .env python - <<'PY'
+   import os
+   import httpx
+
+   token = os.environ["TELEGRAM_BOT_TOKEN"]
+   data = httpx.post(
+       f"https://api.telegram.org/bot{token}/getUpdates",
+       json={"allowed_updates": ["message"]},
+   ).json()
+   if not data.get("ok"):
+       detail = data.get("description", "Unknown API error").replace(token, "[redacted]")
+       raise SystemExit(detail)
+   chat_ids = set()
+   for update in data["result"]:
+       chat = update.get("message", {}).get("chat", {})
+       if chat.get("type") == "private":
+           chat_ids.add(chat["id"])
+   if not chat_ids:
+       raise SystemExit("Send a fresh message to your bot's private chat and run this again.")
+   for chat_id in sorted(chat_ids):
+       print(chat_id)
+   PY
+   ```
+
+3. Set `TELEGRAM_CHAT_ID` in `.env` to that ID and restart `uv run apply_workflow.py`.
+   The bot handles jobs for the `chat.user_id` configured in `config.yaml`. Run a
+   single application worker per bot token so one process polls for replies.
+
+When a job needs input, reply directly to the bot's message to resume that job.
+For a manual browser step, complete it in the worker's browser before replying.
+The deadline is `workflow.human_input_timeout_seconds` in `config.yaml` (300
+seconds by default). On expiry the workflow uses its existing recovery rules.
+Leave both Telegram settings unset to use the terminal and macOS notifications.
+
+Other LangGraph clients receive the prompt and `timeout_seconds` in the interrupt
+payload and can resume with `{"human_input_timed_out": true}` on expiry.
 
 ### Local job workbooks
 
@@ -76,9 +105,8 @@ MCP code is grouped by responsibility in `mcp_connection/`:
 - `config.py`: environment settings, project paths, and Chrome server arguments.
 - `chrome.py`: compatible Node discovery and dedicated Chrome startup/shutdown.
 - `stdio.py`: Chrome's MCP connection, workspace roots, and startup diagnostics.
-- `gmail_auth.py`: saved OAuth credentials, refresh/login, and Gmail server launch
-  configuration. Both the manager and Gmail server use this module directly.
-- `gmail_server.py`: the local MCP tools that call Gmail's REST API.
+- `gmail_auth.py`: one-time Gmail OAuth authorization and loading the saved credentials.
+- `gmail_mcp.py`: connects to Google's official Gmail MCP server over Streamable HTTP.
 
 The manager supports `chrome` and `gmail`. The unused SQLite MCP entry has been
 removed; database access continues through the application's existing tools.
@@ -97,3 +125,27 @@ After each job, the worker closes tabs opened during that job, including on
 workflow errors. Tabs already open at job start stay open. Login and CAPTCHA
 pauses keep the job's tabs available, and workers reuse their Chrome sessions
 between jobs. Use your regular Chrome window for personal browsing.
+
+### Google Gmail MCP
+
+The application and outreach workers connect to
+`https://gmailmcp.googleapis.com/mcp/v1`. They use Gmail for message lookup and
+unsent outreach drafts.
+
+1. Follow [Google's Gmail MCP setup](https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server).
+   Enable **Gmail API** and **Gmail MCP API** and select **Use this client for an
+   AI-powered agent** on the OAuth client. For one personal Gmail account,
+   Google's personal setup can create a Desktop app OAuth client.
+2. Put that client's ID and secret in `.env` as `GOOGLE_CLIENT_ID` and
+   `GOOGLE_CLIENT_SECRET`.
+3. Authorize on your local machine with `uv run python -m mcp_connection.gmail_auth`.
+   For a Web application client, register `http://localhost:8085/` as an authorized
+   redirect URI and add `--web` to the command.
+
+The command requests offline access and saves the OAuth token to
+`user/gmail_token.json` by default. The workers refresh access tokens in memory.
+Docker Compose mounts the saved token read-only into `apply_workflow`.
+`JOB_AGENT_GMAIL_TOKEN_PATH` can select a different host token file.
+
+The background workers support calls that Google allows without an interactive
+approval. If Google requires approval for a call, the tool reports that requirement.

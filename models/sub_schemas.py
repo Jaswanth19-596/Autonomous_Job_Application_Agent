@@ -70,5 +70,5 @@ class ApplicationRequiresHumanSubModel(BaseModel):
     requires_human: Literal[True] = True
     action: Literal["REQUIRES_HUMAN"] = "REQUIRES_HUMAN"
     human_intervention_reason: Literal["CAPTCHA", "QUESTION", "SECURITY", "OTHER"] = Field(default="OTHER", description="")
-    human_intervention_prompt: str = Field(default="", description="")
+    human_intervention_prompt: str = Field(description="The prompt that you want the user to see. ")
     issue_page_url: str = Field(default="", description="URL of the page that requires human intervention.")
