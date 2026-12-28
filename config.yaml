@@ -1,6 +1,6 @@
 resume:
   # Filenames are looked up in user/. Paths are relative to the project root.
-  pdf_path: '/app/user/resume.pdf'
+  pdf_path: 'resume.pdf'
 
 jobright:
   search_url: 'https://jobright.ai/swan/recommend/search'
@@ -34,16 +34,16 @@ llm:
     x-opencode-session: '111'
 
 rabbit_mq:
-  connection_url: 'amqp://guest:guest@rabbitmq:5672/'
+  connection_url: 'amqp://guest:guest@127.0.0.1:5672/'
   exchange_name: 'my_exchange'
   jobs_queue_name: 'jobs'
   reach_out_queue_name: 'reach_out'
 
 database:
-  database_name: '/app/data/jobs.db'
+  database_name: 'jobs.db'
 
 chrome:
-  ip_address: 'chrome'
+  ip_address: '127.0.0.1'
   port: 9222
   user_profile: 'apply'
 

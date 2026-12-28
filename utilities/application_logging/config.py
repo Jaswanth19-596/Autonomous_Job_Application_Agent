@@ -41,7 +41,7 @@ class AppLogFilter(logging.Filter):
 def setup_application_logging() -> None:
     """Idempotent: safe to call more than once, and never replaces other handlers."""
     LOGS_DIR.mkdir(parents=True, exist_ok=True)
-    level = getattr(logging, os.getenv("JOB_AGENT_LOG_LEVEL", "INFO").upper(), logging.INFO)
+    level = getattr(logging, os.getenv("JOB_AGENT_LOG_LEVEL", "INFO").upper(), logging.DEBUG)
 
     shared = [
         structlog.contextvars.merge_contextvars,   # node, job_id, run_id bound elsewhere

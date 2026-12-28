@@ -23,7 +23,7 @@ from utilities.contexts import AppContext
 from utilities.custom_tools import get_perform_login_tools
 from utilities.opencode import bind_model_and_tools, get_custom_structured_model
 from langchain_core.runnables import RunnableConfig
-
+from models.schemas import ApplicationUrlResolutionResult, AuthenticationResult, ApplicationResult
 
 logger = logging.getLogger(__name__)
 
@@ -35,11 +35,11 @@ async def resolve_application_url(state, runtime: Runtime[AppContext], config : 
     node_name = "resolve_application_url"
     logger.info("RESOLVE_APPLICATION_URL.entered", extra = {"job_url": state.get("job_url")})
 
-    tools = runtime.context.mcp_client.get_tools(['chrome'])
+    tools = [*runtime.context.mcp_client.get_tools(['chrome']), ApplicationUrlResolutionResult]
     model = runtime.context.model
 
     model_with_tools = bind_model_and_tools(model, tools, config['configurable']['thread_id'])
-    structured_model = get_custom_structured_model(model, "application_url_resolution_model")
+    # structured_model = get_custom_structured_model(model, "application_url_resolution_model")
     # model_with_tools = model.bind_tools(tools)
 
     logger.debug("RESOLVE_APPLICATION_URL.models.loaded", extra = {"job_url": state.get("job_url")})
@@ -60,7 +60,14 @@ async def resolve_application_url(state, runtime: Runtime[AppContext], config : 
         model_with_tools.ainvoke(messages),
     )
 
-    if response.tool_calls:
+    if response.invalid_tool_calls or not response.tool_calls:
+        raise StructuredOutputError("Expected a browser tool call or ApplicationUrlResolutionResult")
+
+    decisions = [
+        call for call in response.tool_calls
+        if call["name"] == ApplicationUrlResolutionResult.__name__
+    ]
+    if not decisions:
         logger.info(f"RESOLVE_APPLICATION_URL.tool_call", extra={"tool_calls": response.tool_calls, "job_url": state.get("job_url")})
         return {
             "resolution_phase": "NEEDS_TOOLS",
@@ -68,55 +75,54 @@ async def resolve_application_url(state, runtime: Runtime[AppContext], config : 
             "resolve_application_url_messages": [response],
         }
 
-    logger.info("RESOLVE_APPLICATION_URL.no_tool_calls", extra = {"job_url": state.get("job_url")})
+    if len(response.tool_calls) != 1:
+        raise StructuredOutputError("ApplicationUrlResolutionResult must be called alone")
 
-    structured_messages = [
-        SystemMessage(content=load_prompt("resolve_application_url/structured_system.txt")),
-        *messages[1:],
-        response,
-        HumanMessage(content="Based on the browsing evidence above, you MUST return the structured output. If the information in the browsing evidence is not enough, raise the UNKNOWN_ISSUE"),
-    ]
+    # structured_messages = [
+    #     SystemMessage(content=load_prompt("resolve_application_url/structured_system.txt")),
+    #     *messages[1:],
+    #     response,
+    #     HumanMessage(content="Based on the browsing evidence above, you MUST return the structured output. If the information in the browsing evidence is not enough, raise the UNKNOWN_ISSUE"),
+    # ]
 
-    structured_response = None
-    for attempt in range(3):
-        logger.info(f"RESOLVE_APPLICATION_URL.structured_output.request", extra={"attempt": attempt, "job_url": state.get("job_url")})
-        try:
-            structured_response = await await_with_progress(
-                node_name,
-                "Agent is evaluating the resolved application URL",
-                structured_model.ainvoke(structured_messages),
-            )
-            if structured_response is None:
-                raise StructuredOutputError("No structured tool call was returned")
-            break
+    # structured_response = None
+    # for attempt in range(3):
+    #     logger.info(f"RESOLVE_APPLICATION_URL.structured_output.request", extra={"attempt": attempt, "job_url": state.get("job_url")})
+    #     try:
+    #         structured_response = await await_with_progress(
+    #             node_name,
+    #             "Agent is evaluating the resolved application URL",
+    #             structured_model.ainvoke(structured_messages),
+    #         )
+    #         if structured_response is None:
+    #             raise StructuredOutputError("No structured tool call was returned")
+    #         break
 
-        except StructuredOutputError as error:
-            logger.warning(f"RESOLVE_APPLICATION_URL.structured_output.no_structured_output_tool_call", extra={"error": error, "job_url": state.get("job_url")})
+    #     except StructuredOutputError as error:
+    #         logger.warning(f"RESOLVE_APPLICATION_URL.structured_output.no_structured_output_tool_call", extra={"error": error, "job_url": state.get("job_url")})
 
-            structured_messages.append(HumanMessage(content=(
-                "No structured tool call was returned. "
-                "Call the ApplicationUrlResolutionResult tool "
-                "with the result as its arguments. "
-                "Do not return the JSON as ordinary response text."
-            )))
-        except ValidationError as error:
-            logger.warning(f"RESOLVE_APPLICATION_URL.structured_output.validation_failed", extra={"error": error, "job_url": state.get("job_url")})
+    #         structured_messages.append(HumanMessage(content=(
+    #             "No structured tool call was returned. "
+    #             "Call the ApplicationUrlResolutionResult tool "
+    #             "with the result as its arguments. "
+    #             "Do not return the JSON as ordinary response text."
+    #         )))
+    #     except ValidationError as error:
+    #         logger.warning(f"RESOLVE_APPLICATION_URL.structured_output.validation_failed", extra={"error": error, "job_url": state.get("job_url")})
 
-            issues = "; ".join(
-                f"{'.'.join(map(str, item['loc']))}: {item['msg']}"
-                for item in error.errors(include_input=False, include_url=False)
-            )
-            structured_messages.append(HumanMessage(content=(
-                f"The structured output failed validation: {issues}. "
-                "Return a corrected result using the browsing evidence above. "
-                "Call the ApplicationUrlResolutionResult tool "
-                "with the result as its arguments. "
-            )))
+    #         issues = "; ".join(
+    #             f"{'.'.join(map(str, item['loc']))}: {item['msg']}"
+    #             for item in error.errors(include_input=False, include_url=False)
+    #         )
+    #         structured_messages.append(HumanMessage(content=(
+    #             f"The structured output failed validation: {issues}. "
+    #             "Return a corrected result using the browsing evidence above. "
+    #             "Call the ApplicationUrlResolutionResult tool "
+    #             "with the result as its arguments. "
+    #         )))
 
 
-    if structured_response is None:
-        logger.error(f"RESOLVE_APPLICATION_URL.structured_output.missing", extra={"job_url": state.get("job_url")})
-        raise StructuredOutputError("Model didn't produce the structured output")
+    structured_response = ApplicationUrlResolutionResult.model_validate(decisions[0]["args"])
 
     logger.debug(f"RESOLVE_APPLICATION_URL.structured_output", extra={"structured_response": structured_response, "job_url": state.get("job_url")})
 
@@ -204,12 +210,10 @@ async def perform_login(state, runtime: Runtime[AppContext], config: RunnableCon
         *[message for message in messages if message.type != "system"],
     ]
 
-    tools = get_perform_login_tools(runtime.context.mcp_client)
+    tools = [*get_perform_login_tools(runtime.context.mcp_client), AuthenticationResult]
     model = runtime.context.model
 
     model_with_tools = bind_model_and_tools(model, tools, config["configurable"]["thread_id"])
-    structured_model = get_custom_structured_model(model, "authentication_model")
-    # model_with_tools = model.bind_tools(tools)
 
 
     response = await await_with_progress(
@@ -218,7 +222,14 @@ async def perform_login(state, runtime: Runtime[AppContext], config: RunnableCon
         model_with_tools.ainvoke(messages),
     )
 
-    if response.tool_calls:
+    if response.invalid_tool_calls or not response.tool_calls:
+        raise StructuredOutputError("Expected an execution tool call or AuthenticationResult")
+
+    decisions = [
+        call for call in response.tool_calls
+        if call["name"] == AuthenticationResult.__name__
+    ]
+    if not decisions:
         logger.debug("PERFORM_LOGIN.tool_calls", extra={
             "tool_calls": response.tool_calls
         })
@@ -228,52 +239,14 @@ async def perform_login(state, runtime: Runtime[AppContext], config: RunnableCon
             "perform_login_messages": [response],
         }
 
-    logger.info("PERFORM_LOGIN.completed_logging_in")
-    structured_messages = [
-        SystemMessage(content=load_prompt("perform_login/structured_system.txt")),
-        *messages[1:],
+    if len(response.tool_calls) != 1:
+        raise StructuredOutputError("AuthenticationResult must be called alone")
+
+    structured_response = AuthenticationResult.model_validate(decisions[0]["args"])
+    decision_messages = [
         response,
-        HumanMessage(content="Based on the browsing evidence above, you MUST return the structured output evaluation now."),
+        ToolMessage(content="Authentication result recorded.", tool_call_id=decisions[0]["id"], name=decisions[0]["name"]),
     ]
-    structured_response = None
-
-    for i in range(3):
-        try:
-            structured_response = await await_with_progress(
-                node_name,
-                "Agent is evaluating next step",
-                structured_model.ainvoke(structured_messages),
-            )
-            if structured_response is None:
-                raise StructuredOutputError("No structured tool call was returned")
-            break
-
-        except StructuredOutputError as error:
-            logger.warning("PERFORM_LOGIN.structured_output.no_structured_output_tool_call", extra={"error": error, "job_url": state.get("job_url")})
-            structured_messages.append(HumanMessage(content=(
-                "No structured tool call was returned. "
-                "Call the AuthenticationResult tool with the result as its arguments. "
-                "Do not return the JSON as ordinary response text."
-            )))
-        except ValidationError as error:
-            logger.warning(f"PERFORM_LOGIN.structured_output.validation_failed", extra={"error": error, "job_url": state.get("job_url")})
-
-            issues = "; ".join(
-                f"{'.'.join(map(str, item['loc']))}: {item['msg']}"
-                for item in error.errors(include_input=False, include_url=False)
-            )
-            structured_messages = [*structured_messages, {
-                "role": "user",
-                "content": (
-                    f"The structured output failed validation: {issues}. "
-                    "Return a corrected result using the browsing evidence above. "
-                    "Call the AuthenticationResult tool with the result as its arguments."
-                ),
-            }]
-
-    if structured_response is None:
-        logger.error(f"PERFORM_LOGIN.structured_output.missing", extra={"job_url": state.get("job_url")})
-        raise StructuredOutputError("Model didn't produce the structured output")
 
     if structured_response.is_logged_in:
         await append_run_event(state, runtime, node_name, "Sign-in succeeded; continuing the application.")
@@ -286,6 +259,7 @@ async def perform_login(state, runtime: Runtime[AppContext], config: RunnableCon
         caller = state["login_return_node"]
         return {
             "login_phase": "SUCCESS",
+            "perform_login_messages": decision_messages,
             "actual_job_url": structured_response.logged_in_url,
             "is_authenticated": True,
             "requires_human": False,
@@ -303,6 +277,7 @@ async def perform_login(state, runtime: Runtime[AppContext], config: RunnableCon
         await append_run_event(state, runtime, node_name, f"Sign-in needs your help: {issue_msg}")
         return {
             "login_phase": "REQUIRES_HUMAN",
+            "perform_login_messages": decision_messages,
             "is_authenticated": False,
             "requires_human": True,
             "human_intervention_reason": "OTHER",
@@ -339,11 +314,10 @@ async def submit_job_application(state, runtime: Runtime[AppContext], config: Ru
 
     redacted_messages = remove_snapshots(messages)
 
-    tools = runtime.context.mcp_client.get_tools(['chrome', 'gmail'])
+    tools = [*runtime.context.mcp_client.get_tools(['chrome', 'gmail']), ApplicationResult]
     model = runtime.context.model
     
     model_with_tools = bind_model_and_tools(model, tools, config['configurable']['thread_id'])
-    structured_model = get_custom_structured_model(model, "job_application_model")
 
     response = await await_with_progress(
         node_name,
@@ -357,7 +331,14 @@ async def submit_job_application(state, runtime: Runtime[AppContext], config: Ru
         log_node_stage(node_name, models_reason_for_tool_call)
         await append_run_event(state, runtime, node_name, models_reason_for_tool_call)
 
-    if response.tool_calls:
+    if response.invalid_tool_calls or not response.tool_calls:
+        raise StructuredOutputError("Expected an execution tool call or ApplicationResult")
+
+    decisions = [
+        call for call in response.tool_calls
+        if call["name"] == ApplicationResult.__name__
+    ]
+    if not decisions:
         logger.debug("SUBMIT_JOB_APPLICATION.tool_calls", extra={
             "tool_calls": response.tool_calls
         })
@@ -367,54 +348,15 @@ async def submit_job_application(state, runtime: Runtime[AppContext], config: Ru
             "submit_job_application_messages": [response],
         }
 
-    logger.info("SUBMIT_JOB_APPLICATION.agent_decided_next_step")
-    structured_messages = [
-        SystemMessage(content=load_prompt("apply_for_job/structured_system.txt")),
-        *redacted_messages[1:],
-        response,
-        HumanMessage(content="Based on the browsing evidence above, you MUST return the structured output evaluation now."),
-    ]
+    if len(response.tool_calls) != 1:
+        raise StructuredOutputError("ApplicationResult must be called alone")
 
-    structured_response = None
-
-    for i in range(3):
-        try:
-            structured_response = await await_with_progress(
-                node_name,
-                "Agent is evaluating next step",
-                structured_model.ainvoke(structured_messages),
-            )
-            if structured_response is None:
-                raise StructuredOutputError("No structured tool call was returned")
-            break
-
-        except StructuredOutputError as error:
-            logger.warning("SUBMIT_JOB_APPLICATION.structured_output.no_structured_output_tool_call", extra={"error": error, "job_url": state.get("job_url")})
-            structured_messages.append(HumanMessage(content=(
-                "No structured tool call was returned. "
-                "Call the ApplicationResult tool with the result as its arguments. "
-                "Do not return the JSON as ordinary response text."
-            )))
-        except ValidationError as error:
-            logger.warning(f"SUBMIT_JOB_APPLICATION.structured_output.validation_failed", extra={"error": error, "job_url": state.get("job_url")})
-
-            issues = "; ".join(
-                f"{'.'.join(map(str, item['loc']))}: {item['msg']}"
-                for item in error.errors(include_input=False, include_url=False)
-            )
-            structured_messages.append(HumanMessage(content=(
-                f"The structured output failed validation: {issues}. "
-                "Return a corrected result using the browsing evidence above. "
-                "Call the ApplicationResult tool with the result as its arguments."
-            )))
-
-    if structured_response is None:
-        logger.error(f"SUBMIT_JOB_APPLICATION.structured_output.missing", extra={"job_url": state.get("job_url")})
-        raise StructuredOutputError("Model didn't produce the structured output")
-
-    logger.debug("SUBMIT_JOB_APPLICATION.structured_response")
-
+    structured_response = ApplicationResult.model_validate(decisions[0]["args"])
     application_result = structured_response.decision
+    decision_messages = [
+        response,
+        ToolMessage(content="Application result recorded.", tool_call_id=decisions[0]["id"], name=decisions[0]["name"]),
+    ]
 
     outcome = {
         "APPLICATION_APPLIED": "Submission reported successful; verification is next.",
@@ -439,7 +381,7 @@ async def submit_job_application(state, runtime: Runtime[AppContext], config: Ru
             "human_intervention_reason": None,
             "human_intervention_prompt": "",
             "human_intervention_origin": "",
-            "submit_job_application_messages": [response],
+            "submit_job_application_messages": decision_messages,
             "verify_job_status_messages": [
                 SystemMessage(content=load_prompt("verify_application/system.txt")),
                 HumanMessage(
@@ -460,6 +402,7 @@ async def submit_job_application(state, runtime: Runtime[AppContext], config: Ru
         })
         return {
             "job_application_phase": "REQUIRES_LOGIN",
+            "submit_job_application_messages": decision_messages,
             "actual_job_url": application_result.login_page_url,
             "login_return_node": "submit_job_application",
             "perform_login_messages": Overwrite([HumanMessage(content=application_result.login_message)]),
@@ -477,7 +420,7 @@ async def submit_job_application(state, runtime: Runtime[AppContext], config: Ru
             "human_intervention_reason": application_result.human_intervention_reason,
             "human_intervention_prompt": application_result.human_intervention_prompt,
             "human_intervention_origin": "submit_job_application",
-            "submit_job_application_messages": [response],
+            "submit_job_application_messages": decision_messages,
         }
     if application_result.action == "SKIP_JOB":
         logger.info("SUBMIT_JOB_APPLICATION.skip_job", extra={
@@ -488,14 +431,14 @@ async def submit_job_application(state, runtime: Runtime[AppContext], config: Ru
             "reason_for_not_applying": application_result.reason,
             "application_status": "Not Applied",
             "is_applied": False,
-            "submit_job_application_messages": [response],
+            "submit_job_application_messages": decision_messages,
         }
     return {
         "job_application_phase": "NOT_APPLIED",
         "application_status": "Not Applied",
         "reason_for_not_applying": application_result.reason,
         "is_applied": False,
-        "submit_job_application_messages": [response],
+        "submit_job_application_messages": decision_messages,
     }
 
 
