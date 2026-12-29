@@ -4,7 +4,7 @@ from uuid import uuid4
 
 from langchain_openai import ChatOpenAI
 
-from config import chrome_settings, database_settings, llm_model_settings, rabbit_mq_settings
+from config import chrome_settings, database_path, langgraph_checkpoints_path, llm_model_settings, rabbit_mq_settings
 from custom_exceptions.exceptions import (
     MessageBrokerConnectionError,
     MessageBrokerConsumingError,
@@ -34,13 +34,13 @@ async def main():
         exchange_name=rabbit_mq_settings.exchange_name,
         queue_names=[rabbit_mq_settings.jobs_queue_name],
     )
-
-    conn = await aiosqlite.connect("checkpoints")
+    
+    langgraph_checkpoints_path.parent.mkdir(parents=True, exist_ok=True)
+    conn = await aiosqlite.connect(langgraph_checkpoints_path)
     memory = AsyncSqliteSaver(conn)
     await memory.setup()
 
 
-    database_path = database_settings.database_path
     chrome_config = chrome_settings.model_dump()
     chrome_config["ip_address"] = await asyncio.to_thread(
     socket.gethostbyname, chrome_settings.ip_address

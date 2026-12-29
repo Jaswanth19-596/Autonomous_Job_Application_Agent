@@ -22,11 +22,13 @@ spaces. Direct callers of the model factories in `nodes.py` can pass
 
 ### Resume source
 
-To switch resumes, add the new PDF to `user/` and set `resume.pdf_path` in
-`config.yaml` to its filename, for example `resume_ai.pdf`. You can also enter
-a project-relative path such as `resumes/resume_ai.pdf`. Restart any running
-application or outreach worker to load the new setting. Both workflows default
-to `user/resume.pdf`.
+To switch resumes, add the new PDF to `user/` and set `paths.resume_path` in
+`config.yaml` to its project-relative path, for example `user/resume_ai.pdf`.
+Restart any running application or outreach worker to load the new setting.
+The configured default is `user/resume.pdf`.
+
+The same `paths` section configures the user profile, job database, and LangGraph
+checkpoint database. Relative paths are resolved against the project root.
 
 Text is extracted from the selected PDF with Poppler's `pdftotext` on `PATH`.
 On macOS, install Poppler with `brew install poppler`. The PDF needs selectable text.

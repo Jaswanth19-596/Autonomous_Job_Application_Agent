@@ -1,6 +1,8 @@
-resume:
-  # Filenames are looked up in user/. Paths are relative to the project root.
-  pdf_path: 'resume.pdf'
+paths:
+  resume_path: 'user/resume.pdf'
+  user_profile_path: 'user/user_profile.json'
+  langgraph_checkpoints_path: 'data/checkpoints'
+  database_path: 'data/jobs.db'
 
 jobright:
   search_url: 'https://jobright.ai/swan/recommend/search'
@@ -24,26 +26,23 @@ jobright:
     annualSalaryMinimum: 60000
 
 llm:
-  model: 'muse-ember-1.1'
+  model: 'gpt-6-luna'
   base_url: 'https://opencode.ai/zen/go/v1'
   use_responses_api: true
   timeout: 90
   max_retries: 2
-  temperature: 0
+  # temperature: 0
   default_headers:
     x-opencode-session: '111'
 
 rabbit_mq:
-  connection_url: 'amqp://guest:guest@127.0.0.1:5672/'
+  connection_url: 'amqp://guest:guest@rabbitmq:5672/'
   exchange_name: 'my_exchange'
   jobs_queue_name: 'jobs'
   reach_out_queue_name: 'reach_out'
 
-database:
-  database_name: 'jobs.db'
-
 chrome:
-  ip_address: '127.0.0.1'
+  ip_address: 'chrome'
   port: 9222
   user_profile: 'apply'
 

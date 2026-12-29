@@ -13,21 +13,22 @@ RUN apt-get update \
 
 WORKDIR /app
 
-ENV PYTHONBUFFERED=1 \
+ENV PYTHONUNBUFFERED=1 \
     PATH="/app/.venv/bin:$PATH"
 
-
-
-COPY . .
-
-RUN useradd --create-home --uid 10001 appuser
-RUN chown -R appuser:appuser /app/
+RUN useradd --create-home --uid 10001 appuser \
+    && mkdir -p /app/data /app/user \
+    && chown -R appuser:appuser /app
 
 USER appuser
 
+# Copy dependency files first
+COPY --chown=appuser:appuser pyproject.toml uv.lock ./
 
-COPY pyproject.toml uv.lock ./
+# Install dependencies
 RUN uv sync --locked --no-dev --no-install-project
 
+# Copy application code last
+COPY --chown=appuser:appuser . .
 
 CMD ["python", "chat_agent.py"]

@@ -7,11 +7,9 @@ import os
 from pathlib import Path
 import tempfile
 from datetime import datetime, timezone
+from config import user_profile_path
 
-PROFILE_PATH = Path(__file__).resolve().parents[1] / 'user/user_profile.json'
-
-
-def load_profile(path=PROFILE_PATH):
+def load_profile(path=user_profile_path):
     with Path(path).open(encoding='utf-8') as stream:
         return json.load(stream)
 
@@ -34,7 +32,7 @@ def question_context(state, scope):
     return state.get('job_url') or state.get('actual_job_url', '')
 
 
-def save_answer(question, answer, scope='job', context='', path=PROFILE_PATH):
+def save_answer(question, answer, scope='job', context='', path=user_profile_path):
     """Atomically merge one exact reply; retries replace the same question key."""
     if not isinstance(answer, str) or not answer.strip() or not question.strip():
         raise ValueError('A question and nonempty text answer are required')

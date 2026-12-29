@@ -9,7 +9,7 @@ import random
 import time
 from pathlib import Path
 
-from config import jev_questions
+from config import PROJECT_ROOT, jev_questions
 from prompts import load_prompt
 from utilities.latex import safe_resume_filename_part
 from utilities.resume_pdf import RESUME_PDF_PATH, read_resume_pdf
@@ -217,7 +217,7 @@ async def customize_resume(state, runtime: Runtime[AppContext]):
     # from disk instead of silently omitting them when resuming customization.
     experiences = state.get("experiences")
     if not experiences:
-        experiences_dir = Path(__file__).resolve().parents[1] / "user/experience"
+        experiences_dir = PROJECT_ROOT / "user/experience"
         experiences = "\n\n".join(
             f"# {path.relative_to(experiences_dir)}\n\n{path.read_text(encoding='utf-8')}"
             for path in sorted(experiences_dir.rglob("*.md")) if path.is_file()
@@ -271,7 +271,7 @@ async def _tailor_resume(state, runtime, job_details, resume_text, projects, exp
 
     reference_resume_path = Path(
         state.get("reference_resume_path")
-        or Path(__file__).resolve().parents[1] / "user/master_resume.tex"
+        or PROJECT_ROOT / "user/master_resume.tex"
     )
     if not reference_resume_path.is_file():
         raise FileNotFoundError(
@@ -334,7 +334,7 @@ async def _tailor_resume(state, runtime, job_details, resume_text, projects, exp
     # Publish both files after the local render passes the page count check.
     company = safe_resume_filename_part(job_details.companyName or "Resume")
     title = safe_resume_filename_part(job_details.title or f"Job_{random.randint(1000, 9999)}")
-    tex_path = Path("resumes") / f"{company}_{title}/jaswanth_resume.tex"
+    tex_path = PROJECT_ROOT / "resumes" / f"{company}_{title}/jaswanth_resume.tex"
     compile_started = time.perf_counter()
     try:
         _, pdf_path = await compile_tailored_resume(

@@ -8,7 +8,7 @@ from utilities.jev import JevTokenLimitExceededException
 import asyncio
 import json
 import logging
-from pathlib import Path
+from config import PROJECT_ROOT, user_profile_path
 
 from langgraph.types import interrupt
 
@@ -31,12 +31,12 @@ async def initialize_user_data(state, runtime: Runtime[AppContext]):
     """
     await append_run_event(state, runtime, "initialize_user_data", "Loading your profile and locating your resume PDF.")
     node_name = "initialize_user_data"
-    project_root = Path(__file__).resolve().parent.parent
+    project_root = PROJECT_ROOT
 
     logger.info("INITIALIZE_USER_DATA.entered")
 
     # Load user profile
-    with (project_root / "user/user_profile.json").open(encoding="utf-8") as f:
+    with user_profile_path.open(encoding="utf-8") as f:
         user_profile = json.load(f)
 
     # Load every project brief. Keeping the filename with its content gives

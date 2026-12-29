@@ -18,14 +18,16 @@ with (PROJECT_ROOT / "jev_questions.yaml").open(encoding="utf-8") as f:
 filters = config["jobright"]["filters"]
 search_url = config["jobright"]["search_url"]
 
-resume_pdf_setting = config.get("resume", {}).get("pdf_path", "resume.pdf")
-if not isinstance(resume_pdf_setting, str) or Path(resume_pdf_setting).suffix.lower() != ".pdf":
-    raise ValueError("Set resume.pdf_path in config.yaml to a PDF filename or path.")
-resume_path = Path(resume_pdf_setting)
-if len(resume_path.parts) == 1:
-    resume_path = Path("user") / resume_path
-resume_pdf_path = (PROJECT_ROOT / resume_path).resolve()
 
+resume_path = config["paths"]["resume_path"]
+
+if not isinstance(resume_path, str):
+    raise ValueError("Invalid resume path")
+
+resume_pdf_path = (PROJECT_ROOT / resume_path).resolve()
+user_profile_path = (PROJECT_ROOT / config["paths"]["user_profile_path"]).resolve()
+langgraph_checkpoints_path = (PROJECT_ROOT / config["paths"]["langgraph_checkpoints_path"]).resolve()
+database_path = (PROJECT_ROOT / config["paths"]["database_path"]).resolve()
 
 class RabbitMQSettings(BaseModel):
     connection_url: str
@@ -42,15 +44,7 @@ class LLMModelSettings(BaseModel):
     use_responses_api: bool
     timeout: float
     max_retries: int
-    temperature: float
-
-
-class DatabaseSettings(BaseModel):
-    database_name: Path
-
-    @property
-    def database_path(self) -> Path:
-        return PROJECT_ROOT / self.database_name
+    # temperature: float
 
 
 class ChromeSettings(BaseModel):
@@ -77,7 +71,6 @@ llm_model_settings = LLMModelSettings(
 )
 
 rabbit_mq_settings = RabbitMQSettings.model_validate(config["rabbit_mq"])
-database_settings = DatabaseSettings.model_validate(config["database"])
 chrome_settings = ChromeSettings.model_validate(config["chrome"])
 outreach_chrome_settings = ChromeSettings.model_validate(config["outreach_chrome"])
 chat_settings = ChatSettings.model_validate(config["chat"])

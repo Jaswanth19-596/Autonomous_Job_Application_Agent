@@ -27,6 +27,10 @@ logs/
 /jobs.db-wal
 /jobs.db-shm
 /jobs.db-journal
+/data/jobs.db
+/data/jobs.db-wal
+/data/jobs.db-shm
+/data/jobs.db-journal
 
 my_database.db*
 problems.md

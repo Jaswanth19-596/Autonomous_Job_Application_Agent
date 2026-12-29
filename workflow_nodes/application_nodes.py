@@ -60,6 +60,7 @@ async def resolve_application_url(state, runtime: Runtime[AppContext], config : 
         model_with_tools.ainvoke(messages),
     )
 
+
     if response.invalid_tool_calls or not response.tool_calls:
         raise StructuredOutputError("Expected a browser tool call or ApplicationUrlResolutionResult")
 
@@ -78,50 +79,6 @@ async def resolve_application_url(state, runtime: Runtime[AppContext], config : 
     if len(response.tool_calls) != 1:
         raise StructuredOutputError("ApplicationUrlResolutionResult must be called alone")
 
-    # structured_messages = [
-    #     SystemMessage(content=load_prompt("resolve_application_url/structured_system.txt")),
-    #     *messages[1:],
-    #     response,
-    #     HumanMessage(content="Based on the browsing evidence above, you MUST return the structured output. If the information in the browsing evidence is not enough, raise the UNKNOWN_ISSUE"),
-    # ]
-
-    # structured_response = None
-    # for attempt in range(3):
-    #     logger.info(f"RESOLVE_APPLICATION_URL.structured_output.request", extra={"attempt": attempt, "job_url": state.get("job_url")})
-    #     try:
-    #         structured_response = await await_with_progress(
-    #             node_name,
-    #             "Agent is evaluating the resolved application URL",
-    #             structured_model.ainvoke(structured_messages),
-    #         )
-    #         if structured_response is None:
-    #             raise StructuredOutputError("No structured tool call was returned")
-    #         break
-
-    #     except StructuredOutputError as error:
-    #         logger.warning(f"RESOLVE_APPLICATION_URL.structured_output.no_structured_output_tool_call", extra={"error": error, "job_url": state.get("job_url")})
-
-    #         structured_messages.append(HumanMessage(content=(
-    #             "No structured tool call was returned. "
-    #             "Call the ApplicationUrlResolutionResult tool "
-    #             "with the result as its arguments. "
-    #             "Do not return the JSON as ordinary response text."
-    #         )))
-    #     except ValidationError as error:
-    #         logger.warning(f"RESOLVE_APPLICATION_URL.structured_output.validation_failed", extra={"error": error, "job_url": state.get("job_url")})
-
-    #         issues = "; ".join(
-    #             f"{'.'.join(map(str, item['loc']))}: {item['msg']}"
-    #             for item in error.errors(include_input=False, include_url=False)
-    #         )
-    #         structured_messages.append(HumanMessage(content=(
-    #             f"The structured output failed validation: {issues}. "
-    #             "Return a corrected result using the browsing evidence above. "
-    #             "Call the ApplicationUrlResolutionResult tool "
-    #             "with the result as its arguments. "
-    #         )))
-
-
     structured_response = ApplicationUrlResolutionResult.model_validate(decisions[0]["args"])
 
     logger.debug(f"RESOLVE_APPLICATION_URL.structured_output", extra={"structured_response": structured_response, "job_url": state.get("job_url")})
@@ -138,11 +95,11 @@ async def resolve_application_url(state, runtime: Runtime[AppContext], config : 
             "perform_login_messages": Overwrite([HumanMessage(content=result.login_message)]),
         }
 
-    if result.action == "UNKNOWN_ISSUE":
+    if result.action == "NEEDS_HUMAN":
         await append_run_event(state, runtime, node_name, f"Application page needs your help: {result.human_intervention_prompt}")
-        logger.info("RESOLVE_APPLICATION_URL.unknown_issue", extra={"issue_page_url": result.issue_page_url, "job_url": state.get("job_url")})
+        logger.info("RESOLVE_APPLICATION_URL.needs_human", extra={"issue_page_url": result.issue_page_url, "job_url": state.get("job_url")})
         return {
-            "resolution_phase": "FAILED",
+            "resolution_phase": "NEEDS_HUMAN",
             "actual_job_url": result.issue_page_url,
             "requires_human": True,
             "human_intervention_reason": result.human_intervention_reason,

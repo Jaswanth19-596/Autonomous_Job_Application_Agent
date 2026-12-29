@@ -3,9 +3,7 @@ import asyncio
 from langchain_mcp_adapters.tools import load_mcp_tools
 from pathlib import Path
 import traceback
-from config import database_settings
-
-DEFAULT_DATABASE_PATH = database_settings.database_path
+from config import database_path as DEFAULT_DATABASE_PATH
 
 
 class SqliteMCP:

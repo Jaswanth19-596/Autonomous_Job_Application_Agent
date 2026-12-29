@@ -13,7 +13,7 @@ from db.repositories.job_contacts_repository import JobContactsRepository
 from db.repositories.job_applications_repository import JobApplicationsRepository
 from service_layer.job_queue_service import JobQueueService
 from messaging.rabbitmq import RabbitMQPublisher
-from config import chat_settings, database_settings, filters, search_url, workflow_settings
+from config import chat_settings, database_path, filters, search_url, workflow_settings
 from service_layer.jobright_service import JobRightService
 from config import llm_model_settings, rabbit_mq_settings
 from mcp_connection.chrome_mcp import ChromeMCP
@@ -84,11 +84,11 @@ def create_agent_system_prompt(user_profile):
 
 async def main():
 
-    db_repo = DatabaseRepository(database_settings.database_path)
-    jobs_repo = JobContactsRepository(database_settings.database_path)
+    db_repo = DatabaseRepository(database_path)
+    jobs_repo = JobContactsRepository(database_path)
 
     publisher = RabbitMQPublisher(rabbit_mq_settings.connection_url, rabbit_mq_settings.exchange_name, [rabbit_mq_settings.jobs_queue_name, rabbit_mq_settings.reach_out_queue_name])
-    repo = JobApplicationsRepository(database_settings.database_path)
+    repo = JobApplicationsRepository(database_path)
 
     job_queue_service = JobQueueService(publisher, repo)
     jobright_service = JobRightService(search_url, filters, timeout_seconds=workflow_settings.jobright_timeout_seconds)

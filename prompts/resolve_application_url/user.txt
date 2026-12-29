@@ -1,5 +1,7 @@
-Start at the supplied URL and resolve the application for this job.
+Resolve the application for this job. On the first visit, start at the supplied URL:
 
 {job_url}
 
-Use the original listing only if the supplied URL cannot continue the application: {listing_url}
+On subsequent visits, resume from the latest workflow-provided application URL and browser state. If sign-in has succeeded, prioritize the authenticated URL over the initial URL and earlier login-gate observations.
+
+Use the original listing only if the latest relevant application URL cannot continue the application: {listing_url}

@@ -29,7 +29,7 @@ class MyState(TypedDict, total=False):
 
     validation_phase: Literal["NEEDS_TOOLS", "ELIGIBLE", "NOT_ELIGIBLE"]
     extraction_phase: Literal["NEEDS_TOOLS", "COMPLETE"]
-    resolution_phase: Literal["NEEDS_TOOLS", "REQUIRES_LOGIN", "SUCCESS", "FAILED"]
+    resolution_phase: Literal["NEEDS_TOOLS", "REQUIRES_LOGIN", "SUCCESS", "NEEDS_HUMAN"]
     login_phase: Literal["NEEDS_TOOLS", "SUCCESS", "FAILED", "REQUIRES_HUMAN"]
     login_return_node: Literal["resolve_application_url", "submit_job_application"]
     is_authenticated: bool

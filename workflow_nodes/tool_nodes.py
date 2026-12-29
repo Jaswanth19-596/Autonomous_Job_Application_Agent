@@ -60,10 +60,16 @@ async def tool_node(state, runtime: Runtime[AppContext]):
     )
     return {message_key: [tool_result["data"] if tool_result["success"] else tool_result["error"] for tool_result in tool_results]}
 
-
-async def run_tool_call(tool_call, available_tools)-> dict:
+async def run_tool_call(tool_call, available_tools) -> dict:
     tool_name = tool_call["name"]
+    tool_args = tool_call["args"].copy()
+
+    # This property is creating a new browser context everytime, which is not what we want
+    if tool_name == "new_page":
+        tool_args.pop("isolatedContext", None)
+
     tool = available_tools.get(tool_name)
+
     if tool is None:
         result = f"Unknown tool requested: {tool_name}"
         logger.warning(result)
@@ -72,13 +78,30 @@ async def run_tool_call(tool_call, available_tools)-> dict:
             result = await await_with_progress(
                 f"tool_call {tool_name}",
                 "Tool is executing",
-                asyncio.wait_for(tool.ainvoke(tool_call["args"]), timeout=workflow_settings.tool_timeout_seconds),
+                asyncio.wait_for(
+                    tool.ainvoke(tool_args),
+                    timeout=workflow_settings.tool_timeout_seconds,
+                ),
             )
         except asyncio.TimeoutError:
-            result = {"success": False, "error": f"Tool {tool_name} timed out after {workflow_settings.tool_timeout_seconds:g} seconds"}
+            result = {
+                "success": False,
+                "error": f"Tool {tool_name} timed out",
+            }
             logger.exception("Tool %s timed out", tool_name)
+
         except Exception as exc:
-            result = {"success": False, "error": f"{type(exc).__name__}: {exc}"}
+            result = {
+                "success": False,
+                "error": f"{type(exc).__name__}: {exc}",
+            }
             logger.exception("Tool %s failed", tool_name)
 
-    return {"success": True, "data" : ToolMessage(content=result, tool_call_id=tool_call["id"], name=tool_name)}
+    return {
+        "success": True,
+        "data": ToolMessage(
+            content=result,
+            tool_call_id=tool_call["id"],
+            name=tool_name,
+        ),
+    }

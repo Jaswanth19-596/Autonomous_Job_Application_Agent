@@ -29,14 +29,14 @@ class InvalidJobSubModel(BaseModel):
 
 # URL Resolution
 class ApplicationUrlResolutionIssueSubModel(BaseModel):
-    requires_human: bool = Field(default=False, description="A Boolean value indicating if human is required or not")
+    requires_human: bool = Field(description="A Boolean value indicating if human is required or not")
     human_intervention_prompt: str = Field(description="The prompt to show to the user")
     human_intervention_reason: Literal["CAPTCHA", "QUESTION", "SECURITY", "INSUFFICIENT_EVIDENCE", "OTHER"] = Field(default="OTHER", description="")
-    action: Literal["UNKNOWN_ISSUE"] = "UNKNOWN_ISSUE"
-    issue_page_url: str = Field(default="", description="URL of the page that requires human intervention.")
+    action: Literal["NEEDS_HUMAN"] = "NEEDS_HUMAN"
+    issue_page_url: str = Field(description="URL of the page that requires human intervention.")
 
 class ApplicationUrlReadySubModel(BaseModel):
-    actual_job_url: str = Field(default="", description="")
+    actual_job_url: str = Field(description="The URL to forward to the next node to continue from here")
     action: Literal["READY_TO_APPLY"] = "READY_TO_APPLY"
 
 class ApplicationUrlLoginSubModel(BaseModel):

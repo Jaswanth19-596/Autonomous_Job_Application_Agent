@@ -30,7 +30,7 @@ def route_after_resolving_url(state: dict[str, Any]) -> str:
         destination = "submit_job_application"
     elif state["resolution_phase"] == "REQUIRES_LOGIN":
         destination = "perform_login"
-    elif state["resolution_phase"] == "FAILED":
+    elif state["resolution_phase"] == "NEEDS_HUMAN":
         destination = "human_in_the_loop"
     else:
         raise ValueError(f"Unsupported resolution phase: {state['resolution_phase']}")
