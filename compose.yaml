@@ -1,37 +1,67 @@
 services:
   rabbitmq:
     image: rabbitmq:4-management
+    restart: unless-stopped
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'ping']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
 
   chrome:
     image: jlesage/chromium:v26.12.2
+    restart: unless-stopped
     environment:
       CHROMIUM_REMOTE_DEBUGGING: '1'
     ports:
       - '127.0.0.1:5800:5800'
     volumes:
       - resume_data:/app/user
+      - chrome_data:/config
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'wget',
+          '-q',
+          '-O',
+          '/dev/null',
+          'http://127.0.0.1:9222/json/version',
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
 
   chat_agent:
     image: job-application-agent:local
     command: ['python', 'chat_agent.py']
     stdin_open: true
     tty: true
+    environment:
+      RABBITMQ_CONNECTION_URL: 'amqp://guest:guest@rabbitmq:5672/'
     env_file: .env
     volumes:
       - database_data:/app/data
       - resume_data:/app/user
     depends_on:
-      - rabbitmq
+      rabbitmq:
+        condition: service_healthy
 
   apply_workflow:
     image: job-application-agent:local
+    restart: unless-stopped
     command: ['python', 'apply_workflow.py']
     env_file: .env
     environment:
       JOB_AGENT_CHROME_BINARY: /usr/bin/chromium
       JOB_AGENT_GMAIL_TOKEN_PATH: /run/secrets/gmail_token.json
+      APPLY_CHROME_IP_ADDRESS: chrome
+      APPLY_CHROME_PORT: 9222
+      RABBITMQ_CONNECTION_URL: 'amqp://guest:guest@rabbitmq:5672/'
     volumes:
       - database_data:/app/data
       - type: bind
@@ -42,11 +72,14 @@ services:
           create_host_path: false
       - resume_data:/app/user/
     depends_on:
-      - rabbitmq
-      - chrome
+      rabbitmq:
+        condition: service_healthy
+      chrome:
+        condition: service_healthy
     shm_size: '1gb'
 
 volumes:
   database_data:
   rabbitmq_data:
   resume_data:
+  chrome_data:

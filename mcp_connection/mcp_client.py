@@ -27,6 +27,7 @@ class MCPClient:
             )
         except Exception as e:
             print(f"Exception while connecting to MCP servers {str(e)}")
+            raise e
 
     def get_tools(self, servers_to_use: list[str]) -> list:
         tools = []

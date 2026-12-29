@@ -42,9 +42,10 @@ async def main():
 
 
     chrome_config = chrome_settings.model_dump()
+    # Resolving the ip address from Domain name
     chrome_config["ip_address"] = await asyncio.to_thread(
-    socket.gethostbyname, chrome_settings.ip_address
-)
+        socket.gethostbyname, chrome_settings.ip_address
+    )
     chrome_mcp_instance = ChromeMCP(**chrome_config)
     gmail_mcp_instance = GmailMCP()
     sqlite_mcp_instance = SqliteMCP(database_path)

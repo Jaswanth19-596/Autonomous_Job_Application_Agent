@@ -70,7 +70,7 @@ async def start_workflow(
     }
 
     try:
-        async with mcp_client.chrome_mcp.chrome.job_tabs():
+        async with mcp_client.chrome_mcp.job_tabs():
             result = await workflow.ainvoke({'job_url': job_url, 'job_id': job_id}, config, context=context)
 
             while result.get("__interrupt__"):
@@ -93,8 +93,6 @@ async def start_workflow(
         print(f"Exception while running the workflow : {str(e)}")
         traceback.print_exc()
         raise
-    finally:
-        return False
     
         
 

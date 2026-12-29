@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS "schema_migrations" (version varchar(128) primary key);
+CREATE TABLE "schema_migrations" (version varchar(128) primary key);
 CREATE TABLE job_applications (
     id INTEGER PRIMARY KEY,
     url TEXT NOT NULL,
@@ -92,4 +92,5 @@ INSERT INTO "schema_migrations" (version) VALUES
   ('20261112092550'),
   ('20261123191940'),
   ('20261123202319'),
-  ('20261123203000');
+  ('20261123203000'),
+  ('20261223203442');

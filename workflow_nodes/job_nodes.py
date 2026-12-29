@@ -9,7 +9,7 @@ import random
 import time
 from pathlib import Path
 
-from config import PROJECT_ROOT, jev_questions
+from config import PROJECT_ROOT, browser_resume_path, jev_questions
 from prompts import load_prompt
 from utilities.latex import safe_resume_filename_part
 from utilities.resume_pdf import RESUME_PDF_PATH, read_resume_pdf
@@ -226,10 +226,12 @@ async def customize_resume(state, runtime: Runtime[AppContext]):
     pdf_path = RESUME_PDF_PATH
     resume_text = read_resume_pdf(pdf_path)
     if _USE_PROVIDED_RESUME:
+        upload_path = browser_resume_path
         await append_run_event(state, runtime, node_name, "Using the supplied resume PDF for this application.")
     else:
         pdf_path = await _tailor_resume(state, runtime, job_details, resume_text, projects, experiences)
         resume_text = read_resume_pdf(pdf_path)
+        upload_path = pdf_path
 
     details = job_details.model_dump() if hasattr(job_details, "model_dump") else (job_details or {})
     listing_url = state["job_url"]
@@ -245,7 +247,7 @@ async def customize_resume(state, runtime: Runtime[AppContext]):
             HumanMessage(content= load_prompt(
                 "apply_for_job/user.txt",
                 user_profile=json.dumps(state.get("user_profile")),
-                resume_file_path=str(pdf_path),
+                resume_file_path=str(upload_path),
                 job_details=json.dumps(job_details, default=str),
                 customized_resume=resume_text,
                 projects=json.dumps(projects, default=str),

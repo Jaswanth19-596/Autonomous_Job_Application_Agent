@@ -260,7 +260,7 @@ async def start_workflow(model: ChatOpenAI, mcp_client: MCPClient, tools_by_name
     thread_id = f'{job_id}:{job_url}'
 
     try:
-        async with mcp_client.chrome_mcp.chrome.job_tabs():
+        async with mcp_client.chrome_mcp.job_tabs():
             return await workflow.ainvoke({
                 'extract_information_messages': extraction_messages,
                 'reach_out_messages': outreach_messages

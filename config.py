@@ -1,5 +1,5 @@
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import yaml
 from dotenv import load_dotenv
@@ -25,15 +25,25 @@ if not isinstance(resume_path, str):
     raise ValueError("Invalid resume path")
 
 resume_pdf_path = (PROJECT_ROOT / resume_path).resolve()
+# This path belongs to the remote Chromium container, not the Python worker.
+browser_resume_path = PurePosixPath(
+    os.getenv("BROWSER_RESUME_PATH", config["paths"]["browser_resume_path"])
+)
+if not browser_resume_path.is_absolute():
+    raise ValueError("browser_resume_path must be an absolute path in Chromium")
 user_profile_path = (PROJECT_ROOT / config["paths"]["user_profile_path"]).resolve()
 langgraph_checkpoints_path = (PROJECT_ROOT / config["paths"]["langgraph_checkpoints_path"]).resolve()
-database_path = (PROJECT_ROOT / config["paths"]["database_path"]).resolve()
+database_url = os.environ["DATABASE_URL"]
+database_path = (
+    PROJECT_ROOT / database_url.removeprefix("sqlite:")
+).resolve()
 
 class RabbitMQSettings(BaseModel):
     connection_url: str
     jobs_queue_name: str
     reach_out_queue_name: str
     exchange_name: str
+    retry_limit: int
 
 
 class LLMModelSettings(BaseModel):
@@ -51,6 +61,7 @@ class ChromeSettings(BaseModel):
     ip_address: str
     port: int = Field(ge=1, le=65535)
     user_profile: str
+    retry_limit: int
 
 
 class ChatSettings(BaseModel):
@@ -68,10 +79,20 @@ class WorkflowSettings(BaseModel):
 llm_model_settings = LLMModelSettings(
     **config["llm"],
     api_key=os.environ["OPENCODE_API_KEY"],
+    base_url=os.environ["OPENCODE_BASE_URL"]
 )
 
-rabbit_mq_settings = RabbitMQSettings.model_validate(config["rabbit_mq"])
-chrome_settings = ChromeSettings.model_validate(config["chrome"])
-outreach_chrome_settings = ChromeSettings.model_validate(config["outreach_chrome"])
+rabbit_mq_settings = RabbitMQSettings(
+    **config["rabbit_mq"],
+    connection_url = os.environ["RABBITMQ_CONNECTION_URL"]
+)
+
+chrome_settings = ChromeSettings(
+    ip_address = os.environ["APPLY_CHROME_IP_ADDRESS"],
+    port = os.environ["APPLY_CHROME_PORT"],
+    **config['chrome']
+)
+# outreach_chrome_settings = ChromeSettings.model_validate(config["outreach_chrome"])
+
 chat_settings = ChatSettings.model_validate(config["chat"])
 workflow_settings = WorkflowSettings.model_validate(config["workflow"])
